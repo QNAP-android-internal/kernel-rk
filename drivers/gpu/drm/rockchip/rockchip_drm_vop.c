@@ -750,7 +750,7 @@ static int vop_convert_afbc_format(uint32_t format)
 		return AFBDC_FMT_RGB565;
 	/* either of the below should not be reachable */
 	default:
-		DRM_WARN_ONCE("unsupported AFBC format[%08x]\n", format);
+		DRM_DEBUG_KMS("unsupported AFBC format[%08x]\n", format);
 		return -EINVAL;
 	}
 }
