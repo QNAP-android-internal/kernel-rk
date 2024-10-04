@@ -298,7 +298,7 @@ struct plat_stmmacenet_data {
 	bool sph_disable;
 	bool serdes_up_after_phy_linkup;
 	const struct dwmac4_addrs *dwmac4_addrs;
-	int wolirq_io;
+	struct gpio_desc *wolirq_io;
 	bool is_in_suspend;
 	int wol_irq;
 	struct wake_lock wol_wake_lock;
