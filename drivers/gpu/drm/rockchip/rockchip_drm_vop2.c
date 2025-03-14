@@ -20087,7 +20087,7 @@ static void vop2_destroy_crtc(struct drm_crtc *crtc)
 	of_node_put(crtc->port);
 
 	/*
-	 * Destroy CRTC after vop2_plane_destroy() since vop2_disable_plane()
+	 * Destroy CRTC after drm_plane_cleanup() since vop2_disable_plane()
 	 * references the CRTC.
 	 */
 	drm_crtc_cleanup(crtc);
