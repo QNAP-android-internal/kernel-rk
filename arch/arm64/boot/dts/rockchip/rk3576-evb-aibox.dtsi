@@ -248,6 +248,14 @@
 	status = "disabled";
 };
 
+&hym8563 {
+	interrupts = <RK_PA5 IRQ_TYPE_LEVEL_LOW>;
+};
+
+&hym8563_int {
+	rockchip,pins = <0 RK_PA5 RK_FUNC_GPIO &pcfg_pull_up>;
+};
+
 &hynitron {
 	status = "okay";
 	power-supply = <&vcc3v3_lcd_n>;
