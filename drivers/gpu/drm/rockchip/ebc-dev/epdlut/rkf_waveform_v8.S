@@ -223,18 +223,18 @@ rkf_wf_get_lut:
 	str	x8, [sp, #8]
 	ldr	x8, [x9, :lo12:global_waveform]
 	str	wzr, [sp, #4]
-	cbz	x8, .LBB3_17
+	cbz	x8, .LBB3_18
 	mov	x19, x0
-	cbz	x0, .LBB3_18
+	cbz	x0, .LBB3_19
 	mov	x20, x3
 	mov	w21, w1
 	ldr	w8, [x3]
 	adrp	x9, need_pic
 	cmp	w1, #10
 	str	w8, [x9, :lo12:need_pic]
-	b.ne	.LBB3_19
+	b.ne	.LBB3_20
 	ldr	x8, [x19, #32]
-	cbz	x8, .LBB3_28
+	cbz	x8, .LBB3_29
 	adrp	x22, rkf_wf_get_lut.sftemp
 	mov	w9, #26215
 	movk	w9, #26214, lsl #16
@@ -248,7 +248,7 @@ rkf_wf_get_lut:
 	asr	x8, x8, #33
 	add	w8, w8, w10
 	cmp	w8, w9, lsr #26
-	b.eq	.LBB3_28
+	b.eq	.LBB3_29
 	ldr	x0, [x19, #16]
 	ubfx	w20, w2, #8, #8
 	cbz	x0, .LBB3_7
@@ -261,68 +261,76 @@ rkf_wf_get_lut:
 	mov	w1, w21
 	mov	w2, w20
 	bl	parse_wf_data
-	tbnz	w0, #31, .LBB3_68
+	tbnz	w0, #31, .LBB3_69
 	mov	w20, w0
 	ldr	x1, [x19, #32]
 	mov	x0, x19
 	mov	w2, w20
 	bl	rkf_lut_wf_table
 	cmp	w21, #1
-	b.ne	.LBB3_16
-	ldr	x21, [x19, #32]
-	cbz	w20, .LBB3_14
+	b.ne	.LBB3_17
+	ldr	x0, [x19, #32]
+	cbz	w20, .LBB3_16
 	mov	w8, wzr
 	mov	x9, xzr
 	mov	w10, w20
-	add	x11, x21, #31
-	add	x12, x21, #992
+	add	x11, x0, #31
+	add	x12, x0, #992
+	add	x13, x0, #963
 .LBB3_11:
-	sxtw	x14, w8
-	mov	x15, #-16
-	add	x13, x11, x14
-	add	x14, x12, x14
+	lsl	w1, w9, #10
+	sxtw	x15, w8
+	add	x14, x13, x15
+	add	x16, x11, x15
+	add	x17, x12, x15
+	add	x15, x0, w1, sxtw
+	mov	x1, #-16
 .LBB3_12:
-	ldurb	w16, [x13, #-1]
-	add	x15, x15, #16
-	cmp	x15, #224
-	strb	w16, [x13]
-	sturb	w16, [x13, #-2]
-	add	x13, x13, #64
-	ldurb	w16, [x14, #-32]
-	sturb	w16, [x14, #-64]
-	strb	w16, [x14], #2
+	ldurb	w2, [x16, #-1]
+	add	x1, x1, #16
+	cmp	x1, #224
+	strb	w2, [x16]
+	sturb	w2, [x16, #-2]
+	add	x16, x16, #64
+	ldurb	w2, [x17, #-32]
+	sturb	w2, [x17, #-64]
+	strb	w2, [x17], #2
 	b.lo	.LBB3_12
+	mov	w16, #256
+.LBB3_14:
+	sub	x16, x16, #16
+	ldurb	w17, [x14, #-3]
+	and	x1, x16, #0xffffffff
+	cmp	x16, #16
+	add	x1, x15, x1, lsr #3
+	sturb	w17, [x14, #-2]
+	strb	w17, [x14], #-64
+	ldrb	w17, [x1]
+	strb	w17, [x1, #96]
+	strb	w17, [x1, #32]
+	b.hi	.LBB3_14
 	add	x9, x9, #1
 	add	w8, w8, #1024
 	cmp	x9, x10
 	b.ne	.LBB3_11
-.LBB3_14:
-	mov	x0, x21
+.LBB3_16:
 	mov	w1, w20
 	bl	epd_overlay_gray2_repair
-	cbnz	w0, .LBB3_16
-	lsl	w8, w20, #10
-	mov	w9, #2
-	sub	w8, w8, #2048
-	add	x8, x21, w8, sxtw
-	strb	w9, [x8, #991]
-	strb	w9, [x8, #959]
-	strb	w9, [x8, #1023]
-.LBB3_16:
+.LBB3_17:
 	ldrb	w8, [x22, :lo12:rkf_wf_get_lut.sftemp]
 	and	w9, w23, #0xff00
 	mov	w0, #2
 	str	w20, [x19, #4]
 	orr	w8, w8, w9
 	str	w8, [x22, :lo12:rkf_wf_get_lut.sftemp]
-	b	.LBB3_94
-.LBB3_17:
-	mov	w0, #-19
-	b	.LBB3_94
+	b	.LBB3_75
 .LBB3_18:
-	mov	w0, #-22
-	b	.LBB3_94
+	mov	w0, #-19
+	b	.LBB3_75
 .LBB3_19:
+	mov	w0, #-22
+	b	.LBB3_75
+.LBB3_20:
 	adrp	x8, rkf_wf_get_lut.sftemp
 	mov	w10, #52429
 	and	x9, x2, #0xff
@@ -335,52 +343,52 @@ rkf_wf_get_lut:
 	mul	x8, x8, x10
 	lsr	x8, x8, #34
 	cmp	w9, w8
-	b.ne	.LBB3_23
+	b.ne	.LBB3_24
 	ldr	w8, [x26, :lo12:rkf_wf_get_lut.stype]
 	cmp	w8, w21
-	b.eq	.LBB3_23
+	b.eq	.LBB3_24
 	ldr	w8, [x27, :lo12:rkf_wf_get_lut.normal_repair]
 	ldr	w9, [x20, #8]
 	cmp	w8, w9
-	b.ne	.LBB3_23
+	b.ne	.LBB3_24
 	ldr	w8, [x20, #12]
-	cbz	w8, .LBB3_28
-.LBB3_23:
+	cbz	w8, .LBB3_29
+.LBB3_24:
 	ldr	x0, [x19, #16]
 	and	w22, w2, #0xff
-	cbz	x0, .LBB3_25
+	cbz	x0, .LBB3_26
 	bl	kfree
 	str	xzr, [x19, #16]
-.LBB3_25:
+.LBB3_26:
 	mov	x0, x19
 	mov	w1, w21
 	mov	w2, w22
 	bl	parse_wf_data
-	tbnz	w0, #31, .LBB3_68
+	tbnz	w0, #31, .LBB3_69
 	mov	w23, w0
 	ldr	x1, [x19, #24]
-	cbz	w21, .LBB3_29
+	cbz	w21, .LBB3_30
 	mov	x0, x19
 	mov	w2, w23
 	bl	rkf_lut_wf_table
-	b	.LBB3_34
-.LBB3_28:
-	mov	w0, wzr
-	b	.LBB3_94
+	b	.LBB3_35
 .LBB3_29:
-	cbz	w23, .LBB3_34
+	mov	w0, wzr
+	b	.LBB3_75
+.LBB3_30:
+	cbz	w23, .LBB3_35
 	mov	w8, wzr
 	mov	w9, wzr
 	mov	x10, xzr
 	mov	w11, w23
 	add	x12, x1, #7
-.LBB3_31:
+.LBB3_32:
 	ldr	x15, [x19, #16]
 	and	x14, x8, #0x7ffffff
 	mov	x13, xzr
 	add	x14, x12, x14, lsl #5
 	add	x15, x15, w9, sxtw #2
-.LBB3_32:
+.LBB3_33:
 	add	x16, x15, x13
 	add	x13, x13, #4
 	cmp	x13, #64
@@ -433,20 +441,20 @@ rkf_wf_get_lut:
 	lsr	w16, w16, #30
 	strb	w16, [x14, #8]
 	add	x14, x14, #32
-	b.ne	.LBB3_32
+	b.ne	.LBB3_33
 	add	x10, x10, #1
 	add	w9, w9, #16
 	add	w8, w8, #32
 	cmp	x10, x11
-	b.ne	.LBB3_31
-.LBB3_34:
+	b.ne	.LBB3_32
+.LBB3_35:
 	ldr	w8, [x20, #4]
-	cbz	w8, .LBB3_93
+	cbz	w8, .LBB3_74
 	cmp	w21, #7
-	b.eq	.LBB3_37
+	b.eq	.LBB3_38
 	cmp	w21, #1
-	b.ne	.LBB3_46
-.LBB3_37:
+	b.ne	.LBB3_47
+.LBB3_38:
 	ldr	w25, [x20, #24]
 	mov	w1, wzr
 	ldr	x24, [x19, #24]
@@ -461,15 +469,15 @@ rkf_wf_get_lut:
 	str	w28, [sp, #4]
 	bl	memset
 	cmp	w23, #1
-	b.lt	.LBB3_42
+	b.lt	.LBB3_43
 	mov	w8, w23
 	cmp	w23, #1
-	b.ne	.LBB3_48
+	b.ne	.LBB3_49
 	mov	x9, xzr
-.LBB3_40:
+.LBB3_41:
 	sub	x8, x8, x9
 	lsl	w9, w9, #10
-.LBB3_41:
+.LBB3_42:
 	add	x10, x24, w9, sxtw
 	subs	x8, x8, #1
 	add	w9, w9, #1024
@@ -479,25 +487,25 @@ rkf_wf_get_lut:
 	strb	wzr, [x10, #958]
 	strb	wzr, [x10]
 	strb	wzr, [x10, #990]
-	b.ne	.LBB3_41
-.LBB3_42:
+	b.ne	.LBB3_42
+.LBB3_43:
 	add	x2, sp, #4
 	mov	x0, x24
 	mov	w1, w23
 	mov	w3, w25
 	bl	epd_gray2_last_repair
-	cbnz	w0, .LBB3_93
+	cbnz	w0, .LBB3_74
 	sub	w8, w28, #1
 	cmp	w8, w25
 	csel	w8, w8, w25, lt
 	cmp	w8, #1
-	b.lt	.LBB3_93
+	b.lt	.LBB3_74
 	mov	w9, wzr
 	mov	w10, #1
 	mov	w11, #2
 	mov	w12, w28
 	mov	w13, w8
-.LBB3_45:
+.LBB3_46:
 	lsl	w14, w9, #10
 	sdiv	w9, w12, w8
 	subs	w13, w13, #1
@@ -507,18 +515,18 @@ rkf_wf_get_lut:
 	strb	w10, [x14, #928]
 	strb	w11, [x14, #1022]
 	strb	w11, [x14, #958]
-	b.ne	.LBB3_45
-	b	.LBB3_93
-.LBB3_46:
+	b.ne	.LBB3_46
+	b	.LBB3_74
+.LBB3_47:
 	sub	w8, w21, #13
 	cmp	w8, #1
-	b.hi	.LBB3_66
+	b.hi	.LBB3_67
 	ldr	x0, [x19, #24]
 	mov	w1, w23
 	ldr	w2, [x20, #8]
 	bl	rkf_wf_normal_fix
-	b	.LBB3_93
-.LBB3_48:
+	b	.LBB3_74
+.LBB3_49:
 	sub	x11, x8, #1
 	mov	x9, xzr
 	and	x10, x11, #0xffffffff
@@ -527,44 +535,44 @@ rkf_wf_get_lut:
 	cset	w12, ne
 	cmp	xzr, x11, lsr #54
 	cset	w10, ne
-	tbnz	w13, #31, .LBB3_40
-	tbnz	w12, #0, .LBB3_40
+	tbnz	w13, #31, .LBB3_41
+	tbnz	w12, #0, .LBB3_41
 	lsr	x12, x11, #32
-	cbnz	x12, .LBB3_40
+	cbnz	x12, .LBB3_41
 	lsl	x11, x11, #10
 	add	x12, x24, x11
 	cmp	x12, x24
-	b.lo	.LBB3_40
-	tbnz	w10, #0, .LBB3_40
+	b.lo	.LBB3_41
+	tbnz	w10, #0, .LBB3_41
 	add	x12, x24, #990
 	add	x13, x12, x11
 	cmp	x13, x12
-	b.lo	.LBB3_40
-	tbnz	w10, #0, .LBB3_40
+	b.lo	.LBB3_41
+	tbnz	w10, #0, .LBB3_41
 	add	x12, x24, #958
 	add	x13, x12, x11
 	cmp	x13, x12
-	b.lo	.LBB3_40
-	tbnz	w10, #0, .LBB3_40
+	b.lo	.LBB3_41
+	tbnz	w10, #0, .LBB3_41
 	add	x12, x24, #928
 	add	x13, x12, x11
 	cmp	x13, x12
-	b.lo	.LBB3_40
-	tbnz	w10, #0, .LBB3_40
+	b.lo	.LBB3_41
+	tbnz	w10, #0, .LBB3_41
 	add	x12, x24, #1022
 	add	x13, x12, x11
 	cmp	x13, x12
-	b.lo	.LBB3_40
-	tbnz	w10, #0, .LBB3_40
+	b.lo	.LBB3_41
+	tbnz	w10, #0, .LBB3_41
 	add	x12, x24, #992
 	add	x11, x12, x11
 	cmp	x11, x12
-	b.lo	.LBB3_40
-	tbnz	w10, #0, .LBB3_40
+	b.lo	.LBB3_41
+	tbnz	w10, #0, .LBB3_41
 	and	x9, x8, #0xfffffffe
 	mov	w10, #1024
 	mov	x11, x9
-.LBB3_64:
+.LBB3_65:
 	sub	w13, w10, #1024
 	add	x12, x24, w10, sxtw
 	subs	x11, x11, #2
@@ -582,119 +590,39 @@ rkf_wf_get_lut:
 	strb	wzr, [x12]
 	strb	wzr, [x13, #990]
 	strb	wzr, [x12, #990]
-	b.ne	.LBB3_64
+	b.ne	.LBB3_65
 	cmp	x9, x8
-	b.ne	.LBB3_40
-	b	.LBB3_42
-.LBB3_66:
+	b.ne	.LBB3_41
+	b	.LBB3_43
+.LBB3_67:
 	sub	w8, w21, #5
 	cmp	w8, #1
-	b.hi	.LBB3_69
+	b.hi	.LBB3_70
 	ldr	x0, [x19, #24]
 	mov	w1, w23
 	ldr	w2, [x20, #12]
 	bl	rkf_wf_regal_fix
-	b	.LBB3_93
-.LBB3_68:
+	b	.LBB3_74
+.LBB3_69:
 	adrp	x0, .L.str.3
 	add	x0, x0, :lo12:.L.str.3
 	bl	_printk
 	mov	w0, #-5
-	b	.LBB3_94
-.LBB3_69:
+	b	.LBB3_75
+.LBB3_70:
 	cmp	w21, #15
-	b.ne	.LBB3_93
-	cmp	w23, #1
-	b.lt	.LBB3_93
-	ldr	x8, [x19, #24]
-	mov	w9, w23
-	cmp	w23, #1
-	b.ne	.LBB3_73
-	mov	x10, xzr
-	b	.LBB3_91
+	b.eq	.LBB3_73
+	cmp	w21, #3
+	b.ne	.LBB3_74
+	ldr	x0, [x19, #24]
+	mov	w1, w23
+	bl	rkf_wf_full_fix
+	b	.LBB3_74
 .LBB3_73:
-	sub	x12, x9, #1
-	mov	x10, xzr
-	and	x11, x12, #0xffffffff
-	lsl	x14, x11, #10
-	tst	x14, #0xffffffff00000000
-	cset	w13, ne
-	cmp	xzr, x12, lsr #54
-	cset	w11, ne
-	tbnz	w14, #31, .LBB3_91
-	tbnz	w13, #0, .LBB3_91
-	lsr	x13, x12, #32
-	cbnz	x13, .LBB3_91
-	add	x13, x8, #957
-	lsl	x12, x12, #10
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB3_91
-	tbnz	w11, #0, .LBB3_91
-	add	x13, x8, #1023
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB3_91
-	tbnz	w11, #0, .LBB3_91
-	add	x13, x8, #991
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB3_91
-	tbnz	w11, #0, .LBB3_91
-	add	x13, x8, #1022
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB3_91
-	tbnz	w11, #0, .LBB3_91
-	add	x13, x8, #990
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB3_91
-	tbnz	w11, #0, .LBB3_91
-	add	x13, x8, #958
-	add	x12, x13, x12
-	cmp	x12, x13
-	b.lo	.LBB3_91
-	tbnz	w11, #0, .LBB3_91
-	and	x10, x9, #0xfffffffe
-	mov	w11, #1024
-	mov	x12, x10
-.LBB3_89:
-	sub	w14, w11, #1024
-	add	x13, x8, w11, sxtw
-	subs	x12, x12, #2
-	add	w11, w11, #2048
-	add	x14, x8, w14, sxtw
-	ldrb	w15, [x13, #957]
-	ldrb	w16, [x14, #957]
-	strb	w15, [x13, #958]
-	strb	w15, [x13, #990]
-	strb	w15, [x13, #1022]
-	strb	w15, [x13, #991]
-	strb	w16, [x14, #958]
-	strb	w16, [x14, #990]
-	strb	w16, [x14, #1022]
-	strb	w16, [x14, #991]
-	strb	w16, [x14, #1023]
-	strb	w15, [x13, #1023]
-	b.ne	.LBB3_89
-	cmp	x10, x9
-	b.eq	.LBB3_93
-.LBB3_91:
-	sub	x9, x9, x10
-	lsl	w10, w10, #10
-.LBB3_92:
-	add	x11, x8, w10, sxtw
-	subs	x9, x9, #1
-	add	w10, w10, #1024
-	ldrb	w12, [x11, #957]
-	strb	w12, [x11, #958]
-	strb	w12, [x11, #990]
-	strb	w12, [x11, #1022]
-	strb	w12, [x11, #991]
-	strb	w12, [x11, #1023]
-	b.ne	.LBB3_92
-.LBB3_93:
+	ldr	x0, [x19, #24]
+	mov	w1, w23
+	bl	rkf_wf_full_use_regal
+.LBB3_74:
 	adrp	x9, rkf_wf_get_lut.sftemp
 	str	w23, [x19]
 	add	x9, x9, :lo12:rkf_wf_get_lut.sftemp
@@ -707,12 +635,12 @@ rkf_wf_get_lut:
 	bfi	w22, w10, #8, #8
 	str	w8, [x27, :lo12:rkf_wf_get_lut.normal_repair]
 	str	w22, [x9]
-.LBB3_94:
+.LBB3_75:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldr	x9, [sp, #8]
 	cmp	x8, x9
-	b.ne	.LBB3_96
+	b.ne	.LBB3_77
 	ldp	x20, x19, [sp, #96]
 	ldp	x22, x21, [sp, #80]
 	ldp	x24, x23, [sp, #64]
@@ -722,7 +650,7 @@ rkf_wf_get_lut:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #112
 	ret
-.LBB3_96:
+.LBB3_77:
 	bl	__stack_chk_fail
 .Lfunc_end3:
 	.size	rkf_wf_get_lut, .Lfunc_end3-rkf_wf_get_lut
@@ -1614,6 +1542,67 @@ rkf_wf_regal_fix:
 	ret
 .Lfunc_end7:
 	.size	rkf_wf_regal_fix, .Lfunc_end7-rkf_wf_regal_fix
+
+	.p2align	2
+	.type	rkf_wf_full_fix,@function
+rkf_wf_full_fix:
+	cmp	w1, #1
+	b.lt	.LBB8_3
+	mov	w9, w1
+	mov	x8, xzr
+	lsl	x9, x9, #10
+.LBB8_2:
+	add	x10, x0, w8, sxtw
+	add	x8, x8, #1024
+	cmp	x9, x8
+	ldrb	w11, [x10, #990]
+	ldrb	w12, [x10]
+	ldrb	w13, [x10, #960]
+	strb	w11, [x10, #958]
+	strb	w11, [x10, #1022]
+	ldrb	w11, [x10, #30]
+	strb	w12, [x10, #96]
+	strb	w12, [x10, #32]
+	strb	w13, [x10, #928]
+	strb	w13, [x10, #992]
+	strb	w11, [x10, #126]
+	strb	w11, [x10, #62]
+	b.ne	.LBB8_2
+.LBB8_3:
+	ret
+.Lfunc_end8:
+	.size	rkf_wf_full_fix, .Lfunc_end8-rkf_wf_full_fix
+
+	.p2align	2
+	.type	rkf_wf_full_use_regal,@function
+rkf_wf_full_use_regal:
+	cmp	w1, #1
+	b.lt	.LBB9_3
+	mov	w9, w1
+	mov	x8, xzr
+	lsl	x9, x9, #10
+.LBB9_2:
+	add	x10, x0, w8, sxtw
+	add	x8, x8, #1024
+	cmp	x9, x8
+	ldrb	w11, [x10, #989]
+	ldrb	w12, [x10, #3]
+	strb	w11, [x10, #958]
+	strb	w11, [x10, #990]
+	strb	w11, [x10, #1022]
+	strb	w11, [x10, #959]
+	strb	w11, [x10, #991]
+	strb	w11, [x10, #1023]
+	strb	w12, [x10, #96]
+	strb	w12, [x10]
+	strb	w12, [x10, #32]
+	strb	w12, [x10, #99]
+	strb	w12, [x10, #35]
+	b.ne	.LBB9_2
+.LBB9_3:
+	ret
+.Lfunc_end9:
+	.size	rkf_wf_full_use_regal, .Lfunc_end9-rkf_wf_full_use_regal
 
 	.type	global_waveform,@object
 	.local	global_waveform

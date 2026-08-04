@@ -131,7 +131,7 @@ pvi_wf_get_lut:
 	b	.LBB1_73
 .LBB1_11:
 	mov	w0, #-19
-	b	.LBB1_112
+	b	.LBB1_93
 .LBB1_12:
 	adrp	x8, pvi_wf_get_lut.sftemp
 	and	w25, w2, #0xff
@@ -176,13 +176,13 @@ pvi_wf_get_lut:
 	b	.LBB1_25
 .LBB1_21:
 	mov	w0, wzr
-	b	.LBB1_112
+	b	.LBB1_93
 .LBB1_22:
 	mov	w22, wzr
 	b	.LBB1_26
 .LBB1_23:
 	mov	w0, #-22
-	b	.LBB1_112
+	b	.LBB1_93
 .LBB1_24:
 	mov	w10, w9
 .LBB1_25:
@@ -195,10 +195,10 @@ pvi_wf_get_lut:
 	and	w0, w0, #0xff
 	mov	w1, w22
 	bl	get_wf_frm_num
-	tbnz	w0, #31, .LBB1_86
+	tbnz	w0, #31, .LBB1_87
 	mov	w22, w0
 	ldr	w8, [x20, #4]
-	cbz	w8, .LBB1_111
+	cbz	w8, .LBB1_92
 	cmp	w21, #7
 	b.eq	.LBB1_30
 	cmp	w21, #1
@@ -226,14 +226,14 @@ pvi_wf_get_lut:
 .LBB1_33:
 	sub	w8, w21, #13
 	cmp	w8, #1
-	b.hi	.LBB1_84
+	b.hi	.LBB1_85
 	ldr	x23, [x23, :lo12:waveformdata]
 	mov	w1, w22
 	ldr	w24, [x20, #8]
 	mov	x0, x23
 	bl	epd_normal_repair
-	cbnz	w0, .LBB1_111
-	cbz	w22, .LBB1_111
+	cbnz	w0, .LBB1_92
+	cbz	w22, .LBB1_92
 	sub	w10, w22, #3
 	sub	w11, w22, #4
 	sub	w12, w22, #5
@@ -274,7 +274,7 @@ pvi_wf_get_lut:
 	strb	w14, [x13, #963]
 	strb	w14, [x13, #995]
 	strb	w14, [x13, #931]
-	b.eq	.LBB1_111
+	b.eq	.LBB1_92
 .LBB1_41:
 	add	x13, x23, w8, sxtw
 	cbz	w24, .LBB1_40
@@ -392,12 +392,12 @@ pvi_wf_get_lut:
 	mov	w1, w22
 	mov	w3, w24
 	bl	epd_gray2_last_repair
-	cbnz	w0, .LBB1_111
+	cbnz	w0, .LBB1_92
 	sub	w8, w28, #1
 	cmp	w8, w24
 	csel	w8, w8, w24, lt
 	cmp	w8, #1
-	b.lt	.LBB1_111
+	b.lt	.LBB1_92
 	mov	w9, wzr
 	mov	w10, #1
 	mov	w11, #2
@@ -414,7 +414,7 @@ pvi_wf_get_lut:
 	strb	w11, [x14, #1022]
 	strb	w11, [x14, #958]
 	b.ne	.LBB1_71
-	b	.LBB1_111
+	b	.LBB1_92
 .LBB1_72:
 	mov	w10, w9
 .LBB1_73:
@@ -427,165 +427,94 @@ pvi_wf_get_lut:
 	and	w0, w0, #0xff
 	mov	w1, w20
 	bl	get_wf_frm_num
-	tbnz	w0, #31, .LBB1_86
+	tbnz	w0, #31, .LBB1_87
 	mov	w20, w0
 	cmp	w21, #1
-	b.ne	.LBB1_83
-	ldr	x21, [x25, :lo12:waveformdata]
-	cbz	w20, .LBB1_81
+	b.ne	.LBB1_84
+	ldr	x0, [x25, :lo12:waveformdata]
+	cbz	w20, .LBB1_83
 	mov	w8, wzr
 	mov	x9, xzr
 	mov	w10, w20
-	add	x11, x21, #31
-	add	x12, x21, #992
+	add	x11, x0, #31
+	add	x12, x0, #992
+	add	x13, x0, #963
 .LBB1_78:
-	sxtw	x14, w8
-	mov	x15, #-16
-	add	x13, x11, x14
-	add	x14, x12, x14
+	lsl	w1, w9, #10
+	sxtw	x15, w8
+	add	x14, x13, x15
+	add	x16, x11, x15
+	add	x17, x12, x15
+	add	x15, x0, w1, sxtw
+	mov	x1, #-16
 .LBB1_79:
-	ldurb	w16, [x13, #-1]
-	add	x15, x15, #16
-	cmp	x15, #224
-	strb	w16, [x13]
-	sturb	w16, [x13, #-2]
-	add	x13, x13, #64
-	ldurb	w16, [x14, #-32]
-	sturb	w16, [x14, #-64]
-	strb	w16, [x14], #2
+	ldurb	w2, [x16, #-1]
+	add	x1, x1, #16
+	cmp	x1, #224
+	strb	w2, [x16]
+	sturb	w2, [x16, #-2]
+	add	x16, x16, #64
+	ldurb	w2, [x17, #-32]
+	sturb	w2, [x17, #-64]
+	strb	w2, [x17], #2
 	b.lo	.LBB1_79
+	mov	w16, #256
+.LBB1_81:
+	sub	x16, x16, #16
+	ldurb	w17, [x14, #-3]
+	and	x1, x16, #0xffffffff
+	cmp	x16, #16
+	add	x1, x15, x1, lsr #3
+	sturb	w17, [x14, #-2]
+	strb	w17, [x14], #-64
+	ldrb	w17, [x1]
+	strb	w17, [x1, #96]
+	strb	w17, [x1, #32]
+	b.hi	.LBB1_81
 	add	x9, x9, #1
 	add	w8, w8, #1024
 	cmp	x9, x10
 	b.ne	.LBB1_78
-.LBB1_81:
-	mov	x0, x21
+.LBB1_83:
 	mov	w1, w20
 	bl	epd_overlay_gray2_repair
-	cbnz	w0, .LBB1_83
-	lsl	w8, w20, #10
-	mov	w9, #2
-	sub	w8, w8, #2048
-	add	x8, x21, w8, sxtw
-	strb	w9, [x8, #991]
-	strb	w9, [x8, #959]
-	strb	w9, [x8, #1023]
-.LBB1_83:
+.LBB1_84:
 	ldrb	w8, [x22, :lo12:pvi_wf_get_lut.sftemp]
 	and	w9, w23, #0xff00
 	mov	w0, #2
 	str	w20, [x19, #4]
 	orr	w8, w8, w9
 	str	w8, [x22, :lo12:pvi_wf_get_lut.sftemp]
-	b	.LBB1_112
-.LBB1_84:
+	b	.LBB1_93
+.LBB1_85:
 	sub	w8, w21, #5
 	cmp	w8, #1
-	b.hi	.LBB1_87
+	b.hi	.LBB1_88
 	ldr	x0, [x19, #24]
 	mov	w1, w22
 	ldr	w2, [x20, #12]
 	bl	pvi_wf_regal_fix
-	b	.LBB1_111
-.LBB1_86:
+	b	.LBB1_92
+.LBB1_87:
 	adrp	x0, .L.str
 	add	x0, x0, :lo12:.L.str
 	bl	_printk
 	mov	w0, #-5
-	b	.LBB1_112
-.LBB1_87:
+	b	.LBB1_93
+.LBB1_88:
 	cmp	w21, #15
-	b.ne	.LBB1_111
-	cbz	w22, .LBB1_111
-	ldr	x8, [x23, :lo12:waveformdata]
-	mov	w9, w22
-	cmp	w22, #1
-	b.ne	.LBB1_91
-	mov	x10, xzr
-	b	.LBB1_109
+	b.eq	.LBB1_91
+	cmp	w21, #3
+	b.ne	.LBB1_92
+	ldr	x0, [x23, :lo12:waveformdata]
+	mov	w1, w22
+	bl	pvi_wf_full_fix
+	b	.LBB1_92
 .LBB1_91:
-	sub	x12, x9, #1
-	mov	x10, xzr
-	and	x11, x12, #0xffffffff
-	lsl	x14, x11, #10
-	tst	x14, #0xffffffff00000000
-	cset	w13, ne
-	cmp	xzr, x12, lsr #54
-	cset	w11, ne
-	tbnz	w14, #31, .LBB1_109
-	tbnz	w13, #0, .LBB1_109
-	lsr	x13, x12, #32
-	cbnz	x13, .LBB1_109
-	add	x13, x8, #957
-	lsl	x12, x12, #10
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB1_109
-	tbnz	w11, #0, .LBB1_109
-	add	x13, x8, #1023
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB1_109
-	tbnz	w11, #0, .LBB1_109
-	add	x13, x8, #991
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB1_109
-	tbnz	w11, #0, .LBB1_109
-	add	x13, x8, #1022
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB1_109
-	tbnz	w11, #0, .LBB1_109
-	add	x13, x8, #990
-	add	x14, x13, x12
-	cmp	x14, x13
-	b.lo	.LBB1_109
-	tbnz	w11, #0, .LBB1_109
-	add	x13, x8, #958
-	add	x12, x13, x12
-	cmp	x12, x13
-	b.lo	.LBB1_109
-	tbnz	w11, #0, .LBB1_109
-	and	x10, x9, #0xfffffffe
-	mov	w11, #1024
-	mov	x12, x10
-.LBB1_107:
-	sub	w14, w11, #1024
-	add	x13, x8, w11, sxtw
-	subs	x12, x12, #2
-	add	w11, w11, #2048
-	add	x14, x8, w14, sxtw
-	ldrb	w15, [x13, #957]
-	ldrb	w16, [x14, #957]
-	strb	w15, [x13, #958]
-	strb	w15, [x13, #990]
-	strb	w15, [x13, #1022]
-	strb	w15, [x13, #991]
-	strb	w16, [x14, #958]
-	strb	w16, [x14, #990]
-	strb	w16, [x14, #1022]
-	strb	w16, [x14, #991]
-	strb	w16, [x14, #1023]
-	strb	w15, [x13, #1023]
-	b.ne	.LBB1_107
-	cmp	x10, x9
-	b.eq	.LBB1_111
-.LBB1_109:
-	sub	x9, x9, x10
-	lsl	w10, w10, #10
-.LBB1_110:
-	add	x11, x8, w10, sxtw
-	subs	x9, x9, #1
-	add	w10, w10, #1024
-	ldrb	w12, [x11, #957]
-	strb	w12, [x11, #958]
-	strb	w12, [x11, #990]
-	strb	w12, [x11, #1022]
-	strb	w12, [x11, #991]
-	strb	w12, [x11, #1023]
-	b.ne	.LBB1_110
-.LBB1_111:
+	ldr	x0, [x23, :lo12:waveformdata]
+	mov	w1, w22
+	bl	pvi_wf_full_use_regal
+.LBB1_92:
 	adrp	x9, pvi_wf_get_lut.sftemp
 	str	w22, [x19]
 	add	x9, x9, :lo12:pvi_wf_get_lut.sftemp
@@ -598,12 +527,12 @@ pvi_wf_get_lut:
 	bfi	w25, w10, #8, #8
 	str	w8, [x27, :lo12:pvi_wf_get_lut.normal_repair]
 	str	w25, [x9]
-.LBB1_112:
+.LBB1_93:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldr	x9, [sp, #8]
 	cmp	x8, x9
-	b.ne	.LBB1_114
+	b.ne	.LBB1_95
 	ldp	x20, x19, [sp, #96]
 	ldp	x22, x21, [sp, #80]
 	ldp	x24, x23, [sp, #64]
@@ -613,7 +542,7 @@ pvi_wf_get_lut:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #112
 	ret
-.LBB1_114:
+.LBB1_95:
 	bl	__stack_chk_fail
 .Lfunc_end1:
 	.size	pvi_wf_get_lut, .Lfunc_end1-pvi_wf_get_lut
@@ -1307,6 +1236,67 @@ pvi_wf_regal_fix:
 .Lfunc_end4:
 	.size	pvi_wf_regal_fix, .Lfunc_end4-pvi_wf_regal_fix
 
+	.p2align	2
+	.type	pvi_wf_full_fix,@function
+pvi_wf_full_fix:
+	cmp	w1, #1
+	b.lt	.LBB5_3
+	mov	w9, w1
+	mov	x8, xzr
+	lsl	x9, x9, #10
+.LBB5_2:
+	add	x10, x0, w8, sxtw
+	add	x8, x8, #1024
+	cmp	x9, x8
+	ldrb	w11, [x10, #990]
+	ldrb	w12, [x10]
+	ldrb	w13, [x10, #960]
+	strb	w11, [x10, #958]
+	strb	w11, [x10, #1022]
+	ldrb	w11, [x10, #30]
+	strb	w12, [x10, #96]
+	strb	w12, [x10, #32]
+	strb	w13, [x10, #928]
+	strb	w13, [x10, #992]
+	strb	w11, [x10, #126]
+	strb	w11, [x10, #62]
+	b.ne	.LBB5_2
+.LBB5_3:
+	ret
+.Lfunc_end5:
+	.size	pvi_wf_full_fix, .Lfunc_end5-pvi_wf_full_fix
+
+	.p2align	2
+	.type	pvi_wf_full_use_regal,@function
+pvi_wf_full_use_regal:
+	cmp	w1, #1
+	b.lt	.LBB6_3
+	mov	w9, w1
+	mov	x8, xzr
+	lsl	x9, x9, #10
+.LBB6_2:
+	add	x10, x0, w8, sxtw
+	add	x8, x8, #1024
+	cmp	x9, x8
+	ldrb	w11, [x10, #989]
+	ldrb	w12, [x10, #3]
+	strb	w11, [x10, #958]
+	strb	w11, [x10, #990]
+	strb	w11, [x10, #1022]
+	strb	w11, [x10, #959]
+	strb	w11, [x10, #991]
+	strb	w11, [x10, #1023]
+	strb	w12, [x10, #96]
+	strb	w12, [x10]
+	strb	w12, [x10, #32]
+	strb	w12, [x10, #99]
+	strb	w12, [x10, #35]
+	b.ne	.LBB6_2
+.LBB6_3:
+	ret
+.Lfunc_end6:
+	.size	pvi_wf_full_use_regal, .Lfunc_end6-pvi_wf_full_use_regal
+
 	.globl	pvi_wf_get_original_lut
 	.p2align	2
 	.type	pvi_wf_get_original_lut,@function
@@ -1317,70 +1307,70 @@ pvi_wf_get_original_lut:
 	stp	x20, x19, [sp, #16]
 	mov	x29, sp
 	ldr	x8, [x8, :lo12:global_waveform]
-	cbz	x8, .LBB5_8
+	cbz	x8, .LBB7_8
 	mov	x19, x0
-	cbnz	x0, .LBB5_3
+	cbnz	x0, .LBB7_3
 	mov	w9, #24
 	ldr	x9, [x9]
-	cbz	x9, .LBB5_15
-.LBB5_3:
+	cbz	x9, .LBB7_15
+.LBB7_3:
 	adrp	x10, need_pic
 	ldr	x11, [x19, #24]
 	adrp	x12, waveformdata
 	ldrb	w9, [x8, #38]
 	str	w3, [x10, :lo12:need_pic]
 	str	x11, [x12, :lo12:waveformdata]
-	cbz	w9, .LBB5_9
+	cbz	w9, .LBB7_9
 	mov	w10, wzr
-.LBB5_5:
+.LBB7_5:
 	add	x11, x8, w10, sxtw
 	ldrb	w11, [x11, #48]
 	cmp	w11, w2
-	b.ge	.LBB5_10
+	b.ge	.LBB7_10
 	add	w10, w10, #1
 	cmp	w9, w10
-	b.ne	.LBB5_5
+	b.ne	.LBB7_5
 	mov	w8, #-1
 	mov	w10, w9
-	b	.LBB5_11
-.LBB5_8:
+	b	.LBB7_11
+.LBB7_8:
 	mov	w0, #-19
-	b	.LBB5_14
-.LBB5_9:
+	b	.LBB7_14
+.LBB7_9:
 	mov	w20, wzr
-	b	.LBB5_12
-.LBB5_10:
+	b	.LBB7_12
+.LBB7_10:
 	mov	w8, w10
-.LBB5_11:
+.LBB7_11:
 	sub	w11, w10, #1
 	cmp	w10, w9
 	csel	w20, w11, w8, eq
-.LBB5_12:
+.LBB7_12:
 	mov	w0, w1
 	bl	get_wf_mode_index
 	and	w0, w0, #0xff
 	mov	w1, w20
 	bl	get_wf_frm_num
-	tbnz	w0, #31, .LBB5_16
+	tbnz	w0, #31, .LBB7_16
 	mov	w8, w0
 	mov	w0, wzr
 	str	w8, [x19]
-.LBB5_14:
+.LBB7_14:
 	ldp	x20, x19, [sp, #16]
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.LBB5_15:
+.LBB7_15:
 	mov	w0, #-22
-	b	.LBB5_14
-.LBB5_16:
+	b	.LBB7_14
+.LBB7_16:
 	adrp	x0, .L.str
 	add	x0, x0, :lo12:.L.str
 	bl	_printk
 	mov	w0, #-5
-	b	.LBB5_14
-.Lfunc_end5:
-	.size	pvi_wf_get_original_lut, .Lfunc_end5-pvi_wf_get_original_lut
+	b	.LBB7_14
+.Lfunc_end7:
+	.size	pvi_wf_get_original_lut, .Lfunc_end7-pvi_wf_get_original_lut
 
 	.globl	pvi_wf_input
 	.p2align	2
@@ -1392,26 +1382,26 @@ pvi_wf_input:
 	adrp	x20, global_waveform
 	mov	x29, sp
 	ldr	x8, [x20, :lo12:global_waveform]
-	cbz	x8, .LBB6_2
+	cbz	x8, .LBB8_2
 	mov	w0, #-16
-	b	.LBB6_6
-.LBB6_2:
+	b	.LBB8_6
+.LBB8_2:
 	ldrb	w1, [x0, #16]
 	mov	x19, x0
 	cmp	w1, #114
-	b.hi	.LBB6_7
-	adrp	x9, .LJTI6_0
+	b.hi	.LBB8_7
+	adrp	x9, .LJTI8_0
 	mov	w0, #-8
-	add	x9, x9, :lo12:.LJTI6_0
+	add	x9, x9, :lo12:.LJTI8_0
 	mov	w8, #32
-	adr	x10, .LBB6_4
+	adr	x10, .LBB8_4
 	ldrb	w11, [x9, x1]
 	add	x10, x10, x11, lsl #2
 	br	x10
-.LBB6_4:
+.LBB8_4:
 	adrp	x9, maxpic
 	str	w8, [x9, :lo12:maxpic]
-.LBB6_5:
+.LBB8_5:
 	adrp	x8, maxpic
 	adrp	x0, .L.str.2
 	add	x0, x0, :lo12:.L.str.2
@@ -1419,145 +1409,145 @@ pvi_wf_input:
 	bl	_printk
 	mov	w0, wzr
 	str	x19, [x20, :lo12:global_waveform]
-.LBB6_6:
+.LBB8_6:
 	ldp	x20, x19, [sp, #16]
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.LBB6_7:
+.LBB8_7:
 	adrp	x8, custom_mode_table+9
 	ldrb	w8, [x8, :lo12:custom_mode_table+9]
 	cmp	w1, w8
-	b.ne	.LBB6_9
+	b.ne	.LBB8_9
 	adrp	x8, custom_mode_table+12
 	ldr	w8, [x8, :lo12:custom_mode_table+12]
-	b	.LBB6_4
-.LBB6_9:
+	b	.LBB8_4
+.LBB8_9:
 	adrp	x0, .L.str.1
 	ldrb	w2, [x19, #22]
 	add	x0, x0, :lo12:.L.str.1
 	bl	_printk
 	mov	w0, #-8
-	b	.LBB6_6
-.Lfunc_end6:
-	.size	pvi_wf_input, .Lfunc_end6-pvi_wf_input
+	b	.LBB8_6
+.Lfunc_end8:
+	.size	pvi_wf_input, .Lfunc_end8-pvi_wf_input
 	.section	.rodata,"a",@progbits
-.LJTI6_0:
-	.byte	(.LBB6_6-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_5-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_5-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_4-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_4-.LBB6_4)>>2
-	.byte	(.LBB6_4-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_4-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_5-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_4-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_4-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_5-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_7-.LBB6_4)>>2
-	.byte	(.LBB6_4-.LBB6_4)>>2
+.LJTI8_0:
+	.byte	(.LBB8_6-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_5-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_5-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_4-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_4-.LBB8_4)>>2
+	.byte	(.LBB8_4-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_4-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_5-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_4-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_4-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_5-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_7-.LBB8_4)>>2
+	.byte	(.LBB8_4-.LBB8_4)>>2
 
 	.text
 	.globl	pvi_wf_get_version
@@ -1566,32 +1556,32 @@ pvi_wf_input:
 pvi_wf_get_version:
 	adrp	x8, global_waveform
 	ldr	x9, [x8, :lo12:global_waveform]
-	cbz	x9, .LBB7_5
+	cbz	x9, .LBB9_5
 	ldrb	w8, [x9, #64]
 	mov	w10, #63
 	adrp	x0, pvi_wf_get_version.spi_id_buffer
 	add	x0, x0, :lo12:pvi_wf_get_version.spi_id_buffer
 	cmp	w8, #63
 	csel	w8, w8, w10, lo
-	cbz	w8, .LBB7_4
+	cbz	w8, .LBB9_4
 	adrp	x11, pvi_wf_get_version.spi_id_buffer
 	add	x9, x9, #65
 	mov	x10, x8
 	add	x11, x11, :lo12:pvi_wf_get_version.spi_id_buffer
-.LBB7_3:
+.LBB9_3:
 	ldrb	w12, [x9], #1
 	subs	x10, x10, #1
 	strb	w12, [x11], #1
-	b.ne	.LBB7_3
-.LBB7_4:
+	b.ne	.LBB9_3
+.LBB9_4:
 	add	x8, x0, w8, uxtw
 	strb	wzr, [x8, #1]
 	ret
-.LBB7_5:
+.LBB9_5:
 	mov	x0, xzr
 	ret
-.Lfunc_end7:
-	.size	pvi_wf_get_version, .Lfunc_end7-pvi_wf_get_version
+.Lfunc_end9:
+	.size	pvi_wf_get_version, .Lfunc_end9-pvi_wf_get_version
 
 	.globl	pvi_wf_get_wf_bit
 	.p2align	2
@@ -1604,8 +1594,8 @@ pvi_wf_get_wf_bit:
 	cmp	x8, #0
 	csel	w0, wzr, w9, eq
 	ret
-.Lfunc_end8:
-	.size	pvi_wf_get_wf_bit, .Lfunc_end8-pvi_wf_get_wf_bit
+.Lfunc_end10:
+	.size	pvi_wf_get_wf_bit, .Lfunc_end10-pvi_wf_get_wf_bit
 
 	.type	pvi_mode_table,@object
 	.section	.rodata,"a",@progbits
