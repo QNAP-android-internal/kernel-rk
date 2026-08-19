@@ -23,6 +23,7 @@ properties:
       - rockchip,rk3399-usb2phy
       - rockchip,rk3538-usb2phy
       - rockchip,rk3568-usb2phy
+      - rockchip,rk3572-usb2phy
       - rockchip,rk3588-usb2phy
       - rockchip,rv1106-usb2phy
       - rockchip,rv1108-usb2phy
@@ -84,6 +85,10 @@ properties:
   rockchip,u2phy-tuning:
     $ref: /schemas/types.yaml#/definitions/flag
     description: when set, tuning u2phy to improve usb2 SI.
+
+  rockchip,partner-phy:
+    $ref: /schemas/types.yaml#/definitions/phandle
+    description: Phandle to the combined usb2 phy for Type-C interface.
 
   host-port:
     type: object

@@ -2993,6 +2993,7 @@ int rkcif_plat_init(struct rkcif_device *cif_dev, struct device_node *node, int 
 	cif_dev->inf_id = inf_id;
 
 	mutex_init(&cif_dev->stream_lock);
+	mutex_init(&cif_dev->quick_flip_lock);
 	mutex_init(&cif_dev->scale_lock);
 	mutex_init(&cif_dev->tools_lock);
 	spin_lock_init(&cif_dev->hdr_lock);
@@ -3283,6 +3284,7 @@ static int rkcif_get_reserved_mem(struct rkcif_device *cif_dev)
 	cif_dev->is_thunderboot = false;
 	cif_dev->is_rtt_suspend = false;
 	cif_dev->is_aov_reserved = false;
+	cif_dev->is_resmem_head_freed = false;
 	/* Get reserved memory region from Device-tree */
 	np = of_parse_phandle(dev->of_node, "memory-region-thunderboot", 0);
 	if (!np) {
@@ -3324,9 +3326,18 @@ static int rkcif_get_reserved_mem(struct rkcif_device *cif_dev)
 			 wasted);
 	}
 
+	if (cif_dev->resmem_size < SHARED_MEM_RESERVED_HEAD_SIZE) {
+		dev_err(dev,
+			"reserved memory too small: size 0x%zx < head 0x%x\n",
+			cif_dev->resmem_size, SHARED_MEM_RESERVED_HEAD_SIZE);
+		return -EINVAL;
+	}
+
 	cif_dev->resmem_addr = dma_map_single(dev, phys_to_virt(r.start),
 					      sizeof(struct rkisp_thunderboot_resmem_head),
 					      DMA_BIDIRECTIONAL);
+	cif_dev->resmem_buf_pa = cif_dev->resmem_pa + SHARED_MEM_RESERVED_HEAD_SIZE;
+	cif_dev->resmem_buf_size = cif_dev->resmem_size - SHARED_MEM_RESERVED_HEAD_SIZE;
 
 	if (device_property_read_bool(dev, "rtt-suspend"))
 		cif_dev->is_rtt_suspend = true;
