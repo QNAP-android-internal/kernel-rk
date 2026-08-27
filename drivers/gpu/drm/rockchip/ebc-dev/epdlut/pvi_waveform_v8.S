@@ -92,7 +92,7 @@ pvi_wf_get_lut:
 	str	w8, [x9, :lo12:need_pic]
 	b.ne	.LBB1_12
 	ldr	x8, [x19, #32]
-	cbz	x8, .LBB1_21
+	cbz	x8, .LBB1_16
 	adrp	x22, pvi_wf_get_lut.sftemp
 	mov	w11, #21846
 	ubfx	w10, w2, #8, #8
@@ -108,7 +108,7 @@ pvi_wf_get_lut:
 	lsr	x9, x9, #32
 	add	w9, w9, w11
 	cmp	w9, w10, lsr #17
-	b.eq	.LBB1_21
+	b.eq	.LBB1_16
 	adrp	x25, waveformdata
 	and	w23, w2, #0xffff
 	str	x8, [x25, :lo12:waveformdata]
@@ -137,25 +137,31 @@ pvi_wf_get_lut:
 	and	w25, w2, #0xff
 	add	w9, w25, #2
 	mov	w10, #43691
-	adrp	x26, pvi_wf_get_lut.stype
-	adrp	x27, pvi_wf_get_lut.normal_repair
+	adrp	x28, pvi_wf_get_lut.normal_repair
+	adrp	x26, pvi_wf_get_lut.regal_repair
 	ldrb	w8, [x8, :lo12:pvi_wf_get_lut.sftemp]
 	mul	w9, w9, w10
 	lsr	w9, w9, #17
 	add	w8, w8, #2
 	mul	w8, w8, w10
+	adrp	x10, pvi_wf_get_lut.stype
 	cmp	w9, w8, lsr #17
-	b.ne	.LBB1_16
-	ldr	w8, [x26, :lo12:pvi_wf_get_lut.stype]
+	b.ne	.LBB1_17
+	ldr	w8, [x10, :lo12:pvi_wf_get_lut.stype]
 	cmp	w8, w21
-	b.ne	.LBB1_16
-	ldr	w8, [x27, :lo12:pvi_wf_get_lut.normal_repair]
+	b.ne	.LBB1_17
+	ldr	w8, [x28, :lo12:pvi_wf_get_lut.normal_repair]
 	ldr	w9, [x20, #8]
 	cmp	w8, w9
-	b.ne	.LBB1_16
-	ldr	w8, [x20, #12]
-	cbz	w8, .LBB1_21
+	b.ne	.LBB1_17
+	ldr	w8, [x26, :lo12:pvi_wf_get_lut.regal_repair]
+	ldr	w9, [x20, #12]
+	cmp	w8, w9
+	b.ne	.LBB1_17
 .LBB1_16:
+	mov	w0, wzr
+	b	.LBB1_93
+.LBB1_17:
 	ldr	x10, [x24, :lo12:global_waveform]
 	adrp	x23, waveformdata
 	ldr	x9, [x19, #24]
@@ -163,20 +169,17 @@ pvi_wf_get_lut:
 	str	x9, [x23, :lo12:waveformdata]
 	cbz	w8, .LBB1_22
 	mov	w9, wzr
-.LBB1_18:
+.LBB1_19:
 	add	x11, x10, w9, sxtw
 	ldrb	w11, [x11, #48]
 	cmp	w11, w2, uxtb
 	b.hs	.LBB1_24
 	add	w9, w9, #1
 	cmp	w8, w9
-	b.ne	.LBB1_18
+	b.ne	.LBB1_19
 	mov	w10, #-1
 	mov	w9, w8
 	b	.LBB1_25
-.LBB1_21:
-	mov	w0, wzr
-	b	.LBB1_93
 .LBB1_22:
 	mov	w22, wzr
 	b	.LBB1_26
@@ -209,13 +212,13 @@ pvi_wf_get_lut:
 	ldr	x23, [x23, :lo12:waveformdata]
 	cmp	w24, #0
 	cset	w8, gt
-	lsl	w28, w22, w8
+	lsl	w27, w22, w8
 	lsl	w8, w22, #10
-	sub	w9, w28, w22
+	sub	w9, w27, w22
 	lsl	w9, w9, #10
 	add	x0, x23, w8, sxtw
 	sxtw	x2, w9
-	str	w28, [sp, #4]
+	str	w27, [sp, #4]
 	bl	memset
 	cbz	w22, .LBB1_68
 	mov	w8, w22
@@ -393,7 +396,7 @@ pvi_wf_get_lut:
 	mov	w3, w24
 	bl	epd_gray2_last_repair
 	cbnz	w0, .LBB1_92
-	sub	w8, w28, #1
+	sub	w8, w27, #1
 	cmp	w8, w24
 	csel	w8, w8, w24, lt
 	cmp	w8, #1
@@ -401,13 +404,13 @@ pvi_wf_get_lut:
 	mov	w9, wzr
 	mov	w10, #1
 	mov	w11, #2
-	mov	w12, w28
+	mov	w12, w27
 	mov	w13, w8
 .LBB1_71:
 	lsl	w14, w9, #10
 	sdiv	w9, w12, w8
 	subs	w13, w13, #1
-	add	w12, w12, w28
+	add	w12, w12, w27
 	add	x14, x23, w14, sxtw
 	strb	w10, [x14, #992]
 	strb	w10, [x14, #928]
@@ -490,7 +493,7 @@ pvi_wf_get_lut:
 	sub	w8, w21, #5
 	cmp	w8, #1
 	b.hi	.LBB1_88
-	ldr	x0, [x19, #24]
+	ldr	x0, [x23, :lo12:waveformdata]
 	mov	w1, w22
 	ldr	w2, [x20, #12]
 	bl	pvi_wf_regal_fix
@@ -520,13 +523,15 @@ pvi_wf_get_lut:
 	add	x9, x9, :lo12:pvi_wf_get_lut.sftemp
 	ldr	w8, [sp, #4]
 	mov	w0, #1
-	str	w21, [x26, :lo12:pvi_wf_get_lut.stype]
 	ldrb	w10, [x9, #1]
 	str	w8, [x19, #8]
-	ldr	w8, [x20, #8]
 	bfi	w25, w10, #8, #8
-	str	w8, [x27, :lo12:pvi_wf_get_lut.normal_repair]
+	adrp	x10, pvi_wf_get_lut.stype
+	str	w21, [x10, :lo12:pvi_wf_get_lut.stype]
+	ldp	w8, w10, [x20, #8]
 	str	w25, [x9]
+	str	w8, [x28, :lo12:pvi_wf_get_lut.normal_repair]
+	str	w10, [x26, :lo12:pvi_wf_get_lut.regal_repair]
 .LBB1_93:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
@@ -1636,6 +1641,9 @@ pvi_wf_get_lut.sftemp:
 	.type	pvi_wf_get_lut.normal_repair,@object
 	.local	pvi_wf_get_lut.normal_repair
 	.comm	pvi_wf_get_lut.normal_repair,4,4
+	.type	pvi_wf_get_lut.regal_repair,@object
+	.local	pvi_wf_get_lut.regal_repair
+	.comm	pvi_wf_get_lut.regal_repair,4,4
 	.type	global_waveform,@object
 	.local	global_waveform
 	.comm	global_waveform,8,8

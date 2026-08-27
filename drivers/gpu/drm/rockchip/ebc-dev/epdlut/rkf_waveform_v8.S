@@ -234,7 +234,7 @@ rkf_wf_get_lut:
 	str	w8, [x9, :lo12:need_pic]
 	b.ne	.LBB3_20
 	ldr	x8, [x19, #32]
-	cbz	x8, .LBB3_29
+	cbz	x8, .LBB3_24
 	adrp	x22, rkf_wf_get_lut.sftemp
 	mov	w9, #26215
 	movk	w9, #26214, lsl #16
@@ -248,7 +248,7 @@ rkf_wf_get_lut:
 	asr	x8, x8, #33
 	add	w8, w8, w10
 	cmp	w8, w9, lsr #26
-	b.eq	.LBB3_29
+	b.eq	.LBB3_24
 	ldr	x0, [x19, #16]
 	ubfx	w20, w2, #8, #8
 	cbz	x0, .LBB3_7
@@ -335,31 +335,37 @@ rkf_wf_get_lut:
 	mov	w10, #52429
 	and	x9, x2, #0xff
 	movk	w10, #52428, lsl #16
-	adrp	x26, rkf_wf_get_lut.stype
-	adrp	x27, rkf_wf_get_lut.normal_repair
+	adrp	x28, rkf_wf_get_lut.stype
+	adrp	x26, rkf_wf_get_lut.normal_repair
 	ldrb	w8, [x8, :lo12:rkf_wf_get_lut.sftemp]
 	mul	x9, x9, x10
 	lsr	x9, x9, #34
 	mul	x8, x8, x10
+	adrp	x10, rkf_wf_get_lut.regal_repair
 	lsr	x8, x8, #34
 	cmp	w9, w8
-	b.ne	.LBB3_24
-	ldr	w8, [x26, :lo12:rkf_wf_get_lut.stype]
+	b.ne	.LBB3_25
+	ldr	w8, [x28, :lo12:rkf_wf_get_lut.stype]
 	cmp	w8, w21
-	b.eq	.LBB3_24
-	ldr	w8, [x27, :lo12:rkf_wf_get_lut.normal_repair]
+	b.eq	.LBB3_25
+	ldr	w8, [x26, :lo12:rkf_wf_get_lut.normal_repair]
 	ldr	w9, [x20, #8]
 	cmp	w8, w9
-	b.ne	.LBB3_24
-	ldr	w8, [x20, #12]
-	cbz	w8, .LBB3_29
+	b.ne	.LBB3_25
+	ldr	w8, [x10, :lo12:rkf_wf_get_lut.regal_repair]
+	ldr	w9, [x20, #12]
+	cmp	w8, w9
+	b.ne	.LBB3_25
 .LBB3_24:
+	mov	w0, wzr
+	b	.LBB3_75
+.LBB3_25:
 	ldr	x0, [x19, #16]
 	and	w22, w2, #0xff
-	cbz	x0, .LBB3_26
+	cbz	x0, .LBB3_27
 	bl	kfree
 	str	xzr, [x19, #16]
-.LBB3_26:
+.LBB3_27:
 	mov	x0, x19
 	mov	w1, w21
 	mov	w2, w22
@@ -372,9 +378,6 @@ rkf_wf_get_lut:
 	mov	w2, w23
 	bl	rkf_lut_wf_table
 	b	.LBB3_35
-.LBB3_29:
-	mov	w0, wzr
-	b	.LBB3_75
 .LBB3_30:
 	cbz	w23, .LBB3_35
 	mov	w8, wzr
@@ -460,13 +463,13 @@ rkf_wf_get_lut:
 	ldr	x24, [x19, #24]
 	cmp	w25, #0
 	cset	w8, gt
-	lsl	w28, w23, w8
+	lsl	w27, w23, w8
 	lsl	w8, w23, #10
-	sub	w9, w28, w23
+	sub	w9, w27, w23
 	lsl	w9, w9, #10
 	add	x0, x24, w8, sxtw
 	sxtw	x2, w9
-	str	w28, [sp, #4]
+	str	w27, [sp, #4]
 	bl	memset
 	cmp	w23, #1
 	b.lt	.LBB3_43
@@ -495,7 +498,7 @@ rkf_wf_get_lut:
 	mov	w3, w25
 	bl	epd_gray2_last_repair
 	cbnz	w0, .LBB3_74
-	sub	w8, w28, #1
+	sub	w8, w27, #1
 	cmp	w8, w25
 	csel	w8, w8, w25, lt
 	cmp	w8, #1
@@ -503,13 +506,13 @@ rkf_wf_get_lut:
 	mov	w9, wzr
 	mov	w10, #1
 	mov	w11, #2
-	mov	w12, w28
+	mov	w12, w27
 	mov	w13, w8
 .LBB3_46:
 	lsl	w14, w9, #10
 	sdiv	w9, w12, w8
 	subs	w13, w13, #1
-	add	w12, w12, w28
+	add	w12, w12, w27
 	add	x14, x24, w14, sxtw
 	strb	w10, [x14, #992]
 	strb	w10, [x14, #928]
@@ -628,13 +631,15 @@ rkf_wf_get_lut:
 	add	x9, x9, :lo12:rkf_wf_get_lut.sftemp
 	ldr	w8, [sp, #4]
 	mov	w0, #1
-	str	w21, [x26, :lo12:rkf_wf_get_lut.stype]
+	str	w21, [x28, :lo12:rkf_wf_get_lut.stype]
 	ldrb	w10, [x9, #1]
 	str	w8, [x19, #8]
-	ldr	w8, [x20, #8]
 	bfi	w22, w10, #8, #8
-	str	w8, [x27, :lo12:rkf_wf_get_lut.normal_repair]
+	ldp	w8, w10, [x20, #8]
 	str	w22, [x9]
+	str	w8, [x26, :lo12:rkf_wf_get_lut.normal_repair]
+	adrp	x8, rkf_wf_get_lut.regal_repair
+	str	w10, [x8, :lo12:rkf_wf_get_lut.regal_repair]
 .LBB3_75:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
@@ -1642,6 +1647,9 @@ rkf_wf_get_lut.sftemp:
 	.type	rkf_wf_get_lut.normal_repair,@object
 	.local	rkf_wf_get_lut.normal_repair
 	.comm	rkf_wf_get_lut.normal_repair,4,4
+	.type	rkf_wf_get_lut.regal_repair,@object
+	.local	rkf_wf_get_lut.regal_repair
+	.comm	rkf_wf_get_lut.regal_repair,4,4
 	.type	need_pic,@object
 	.p2align	2
 need_pic:

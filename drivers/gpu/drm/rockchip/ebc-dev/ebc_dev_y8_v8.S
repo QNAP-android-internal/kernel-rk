@@ -9,7 +9,7 @@
 	.file	"ebc_dev_y8.c"
 
 	.section	.initcall6s.init,"a",@progbits
-__initcall__kmod_rkebc__529_4993_ebc_init6s:
+__initcall__kmod_rkebc__529_4989_ebc_init6s:
 .Ltmp0:
 	.word	ebc_init-.Ltmp0
 	.text
@@ -1113,7 +1113,7 @@ ebc_lut_table_init:
 	ldr	x0, [x19]
 	add	x1, x1, :lo12:.L.str.78
 	add	x2, x2, :lo12:.L__func__.ebc_lut_table_init
-	mov	w3, #4114
+	mov	w3, #4110
 	bl	_dev_err
 	mov	w0, #-12
 	b	.LBB6_9
@@ -5320,34 +5320,35 @@ get_auto_data:
 	ldr	w9, [x12, #8]
 	ldr	x11, [x1, #1528]
 	ldr	x19, [x1, #960]
+	stur	w10, [x29, #-12]
+	ldr	x25, [x1, #1032]
+	ldp	w10, w27, [x23, #188]
 	stp	w8, w9, [x29, #-20]
 	ldr	x8, [x1, #1536]
+	mov	x9, #1538
 	stur	x11, [x29, #-32]
-	mov	x9, #2048
-	stur	w10, [x29, #-12]
-	mov	x10, #3076
-	stp	x11, x8, [x29, #-48]
-	movk	x9, #6160, lsl #16
-	ldp	w11, w8, [x23, #188]
-	movk	x10, #7188, lsl #16
-	movk	x9, #10272, lsl #32
-	movk	x10, #11300, lsl #32
-	movk	x9, #14384, lsl #48
-	movk	x10, #15412, lsl #48
-	ldr	x25, [x1, #1032]
-	str	w11, [sp, #60]
-	lsr	w20, w11, #3
-	ldr	x11, [x23, #120]
-	cmp	w8, #0
-	cinc	w12, w8, lt
+	movk	x9, #3594, lsl #16
 	ldr	x22, [x1, #1176]
+	stp	x11, x8, [x29, #-48]
+	mov	x8, #1024
+	str	w10, [sp, #60]
+	lsr	w20, w10, #3
+	ldr	x10, [x23, #120]
+	movk	x8, #3080, lsl #16
+	cmp	w27, #0
+	movk	x8, #5136, lsl #32
+	movk	x9, #5650, lsl #32
+	cinc	w11, w27, lt
+	movk	x8, #7192, lsl #48
+	movk	x9, #7706, lsl #48
 	ldr	x23, [x1, #1248]
-	asr	w27, w12, #1
-	ldr	w26, [x11, #120]
+	asr	w28, w11, #1
+	ldr	w26, [x10, #120]
 	cmp	w2, #2
-	stur	x9, [x29, #-56]
-	str	x10, [sp, #64]
+	stur	x8, [x29, #-56]
+	str	x9, [sp, #64]
 	b.ne	.LBB18_9
+	mov	w27, w28
 	mov	w28, wzr
 	b	.LBB18_10
 .LBB18_3:
@@ -5387,14 +5388,12 @@ get_auto_data:
 	strb	w15, [x8, #111]
 	b	.LBB18_67
 .LBB18_9:
-	mul	w9, w27, w20
-	mov	w28, w27
-	mov	w27, w8
-	sbfiz	x9, x9, #3, #32
-	add	x19, x19, x9
-	add	x25, x25, x9
-	add	x22, x22, x9
-	add	x23, x23, x9
+	mul	w8, w28, w20
+	sbfiz	x8, x8, #3, #32
+	add	x19, x19, x8
+	add	x25, x25, x8
+	add	x22, x22, x8
+	add	x23, x23, x8
 .LBB18_10:
 	subs	w8, w27, w28
 	mul	w9, w28, w26
@@ -5989,33 +5988,35 @@ get_auto_data:
 	.p2align	2
 	.type	get_full_or_part_data,@function
 get_full_or_part_data:
-	sub	sp, sp, #224
+	sub	sp, sp, #208
 	str	x30, [x18], #8
 	adrp	x8, global_ebc
-	stp	x24, x23, [sp, #176]
-	stp	x20, x19, [sp, #208]
-	mov	x19, x1
-	stp	x29, x30, [sp, #128]
-	add	x29, sp, #128
+	stp	x24, x23, [sp, #160]
+	stp	x29, x30, [sp, #112]
+	add	x29, sp, #112
+	stp	x28, x27, [sp, #128]
 	ldr	x24, [x8, :lo12:global_ebc]
 	mov	w8, #18220
-	add	x23, x1, x8
-	stp	x28, x27, [sp, #144]
-	stp	x26, x25, [sp, #160]
+	stp	x20, x19, [sp, #192]
+	mov	x19, x1
+	add	x27, x1, x8
+	stp	x26, x25, [sp, #144]
 	ldr	w9, [x24, #272]
-	stp	x22, x21, [sp, #192]
+	stp	x22, x21, [sp, #176]
 	str	x0, [sp, #40]
 	str	w2, [sp, #12]
+	stur	x27, [x29, #-24]
 	cbz	w9, .LBB19_3
 	ldr	x8, [x19, #1464]
 	mov	x11, #1538
-	ldr	w25, [x23]
+	ldr	w25, [x27]
+	mov	x13, x27
+	ldr	w9, [x27, #12]
 	movk	x11, #3594, lsl #16
-	ldr	w9, [x23, #12]
-	movk	x11, #5650, lsl #32
 	ldr	x26, [x8, #8]
-	movk	x11, #7706, lsl #48
+	movk	x11, #5650, lsl #32
 	ldr	x10, [x19, #1456]
+	movk	x11, #7706, lsl #48
 	ldp	w12, w8, [x24, #188]
 	sub	w22, w25, w9
 	mov	x9, #1024
@@ -6029,7 +6030,7 @@ get_full_or_part_data:
 	cinc	w12, w8, lt
 	movk	x9, #7192, lsl #48
 	ldr	x27, [x19, #1528]
-	ldrb	w24, [x23, #77]
+	ldrb	w24, [x13, #77]
 	asr	w12, w12, #1
 	ldr	w10, [x10, #120]
 	cmp	w2, #2
@@ -6040,12 +6041,12 @@ get_full_or_part_data:
 .LBB19_3:
 	ldr	w8, [x24, #264]
 	cmp	w8, #230
-	b.ne	.LBB19_41
+	b.ne	.LBB19_43
 	ldr	x10, [x24, #120]
 	sub	x12, x29, #16
-	ldr	w8, [x23]
+	ldr	w8, [x27]
 	sub	x15, x29, #8
-	ldr	w11, [x23, #12]
+	ldr	w11, [x27, #12]
 	mov	w1, #1024
 	ldp	w10, w9, [x10, #116]
 	ldr	x13, [x19, #1464]
@@ -6054,7 +6055,7 @@ get_full_or_part_data:
 	ldr	x14, [x19, #1456]
 	movk	w1, #3080, lsl #16
 	movk	w4, #4, lsl #16
-	stur	w9, [x29, #-20]
+	stur	w9, [x29, #-28]
 	cmp	w10, #0
 	ldp	w11, w9, [x24, #188]
 	csel	x12, x15, x12, eq
@@ -6066,23 +6067,23 @@ get_full_or_part_data:
 	cmp	w9, #0
 	lsr	w0, w11, #2
 	cinc	w16, w9, lt
-	ldrb	w15, [x23, #77]
+	ldrb	w15, [x27, #77]
 	asr	w17, w16, #1
 	ldr	w16, [x24, #260]
 	cmp	w2, #2
-	b.ne	.LBB19_44
+	b.ne	.LBB19_46
 	mov	w1, wzr
 	cmp	w1, w17
-	b.lt	.LBB19_45
+	b.lt	.LBB19_47
 .LBB19_6:
 	mov	w0, #1
 .LBB19_7:
 	ldr	w11, [sp, #12]
 	and	w8, w0, #0x1
 	cmp	w11, #2
-	b.ne	.LBB19_78
-	strb	w8, [x23, #105]
-	b	.LBB19_79
+	b.ne	.LBB19_80
+	strb	w8, [x27, #105]
+	b	.LBB19_81
 .LBB19_9:
 	mul	w9, w12, w20
 	mov	w21, w12
@@ -6101,223 +6102,230 @@ get_full_or_part_data:
 	bl	memset
 	ldr	w14, [sp, #20]
 	cmp	w14, w21
-	b.le	.LBB19_35
+	b.le	.LBB19_37
 	lsl	w8, w22, #10
 	cmp	w20, #1
 	csinc	w9, w20, wzr, gt
-	mov	x17, xzr
+	mov	x15, xzr
 	add	x11, x27, w8, sxtw
 	lsl	x10, x9, #3
 	mov	w8, #1
 	sub	x0, x29, #16
 	sub	x1, x29, #8
-	mov	w15, w22
+	mov	w2, #858993459
+	mov	w16, w22
+	ldur	x20, [x29, #-24]
 	ldr	w13, [sp, #16]
 	b	.LBB19_14
 .LBB19_12:
 	ldp	w13, w14, [sp, #16]
-	add	x28, x28, x17
-	add	x26, x26, x17
-	ldr	x17, [sp, #24]
+	add	x28, x28, x1
+	add	x26, x26, x1
+	ldr	x15, [sp, #24]
 	sub	x0, x29, #16
 	sub	x1, x29, #8
+	mov	w2, #858993459
 .LBB19_13:
 	add	w21, w21, #1
 	cmp	w21, w14
-	b.eq	.LBB19_36
+	b.eq	.LBB19_38
 .LBB19_14:
 	ldr	x12, [sp, #40]
 	mul	w9, w21, w13
 	tst	w21, #0x1
-	csel	x16, x1, x0, eq
+	csel	x17, x1, x0, eq
 	add	x9, x12, x9
-	csel	x17, x9, x17, eq
+	csel	x15, x9, x15, eq
+	cinv	w9, w2, ne
+	str	w9, [sp, #56]
 	ldr	w9, [sp, #36]
 	cmp	w9, #8
 	b.lo	.LBB19_13
-	ldrb	w12, [x16, #1]
-	mov	w14, #3
-	ldrb	w13, [x16, #2]
-	mov	x9, x17
-	ldrb	w0, [x16, #3]
-	mov	x17, xzr
-	ldrb	w1, [x16, #4]
-	stp	x13, x12, [x29, #-40]
-	lsl	w12, w14, w12
-	ldrb	w2, [x16, #5]
-	str	x9, [sp, #24]
-	ldrb	w3, [x16, #6]
-	stp	x1, x0, [x29, #-56]
-	stur	w12, [x29, #-20]
-	lsl	w12, w14, w13
-	ldrb	w30, [x16, #7]
-	lsl	w13, w14, w1
-	lsl	w20, w14, w2
-	lsl	w27, w14, w3
-	stur	w12, [x29, #-24]
-	lsl	w12, w14, w0
-	lsl	w14, w14, w30
-	stp	x3, x2, [sp, #56]
-	str	w14, [sp, #52]
+	ldrb	w2, [x17, #1]
+	mov	w9, #3
+	ldrb	w3, [x17, #2]
+	mov	x1, xzr
+	ldrb	w4, [x17, #3]
+	str	x15, [sp, #24]
+	ldrb	w5, [x17, #4]
+	lsl	w13, w9, w2
+	lsl	w12, w9, w3
+	ldrb	w6, [x17, #5]
+	ldrb	w30, [x17, #6]
+	lsl	w14, w9, w4
+	stp	w12, w13, [x29, #-32]
+	ldrb	w13, [x17, #7]
+	lsl	w12, w9, w5
+	stp	w12, w14, [x29, #-44]
+	lsl	w14, w9, w6
+	lsl	w12, w9, w30
+	lsl	w9, w9, w13
+	stp	w12, w14, [x29, #-52]
+	str	w9, [sp, #52]
 	b	.LBB19_18
 .LBB19_16:
 	cmp	w25, #0
 	mov	w22, #-1
-	cset	w14, lt
-	and	w8, w14, w8
+	cset	w12, lt
+	and	w8, w12, w8
 .LBB19_17:
-	add	x9, x9, #4
-	add	x17, x17, #8
-	cmp	x10, x17
+	add	x15, x15, #4
+	add	x1, x1, #8
+	cmp	x10, x1
 	b.eq	.LBB19_12
 .LBB19_18:
-	ldr	x14, [x26, x17]
-	ldr	x0, [x28, x17]
+	ldr	x0, [x26, x1]
+	ldr	x7, [x28, x1]
 	cbz	w24, .LBB19_26
-	ldr	x1, [x19, #888]
-	cbz	x1, .LBB19_16
-	ldr	w2, [x19, #212]
-	asr	w22, w17, #1
-	asr	w2, w2, #1
-	mul	w2, w2, w21
-	add	x1, x1, w2, sxtw #1
-	ldr	w2, [x23, #84]
-	ldrh	w1, [x1, w22, sxtw #1]
-	cmp	w2, #10
+	ldr	x12, [x19, #888]
+	cbz	x12, .LBB19_16
+	ldr	w14, [x19, #212]
+	asr	w22, w1, #1
+	asr	w14, w14, #1
+	mul	w14, w14, w21
+	add	x12, x12, w14, sxtw #1
+	ldr	w14, [x20, #84]
+	ldrh	w12, [x12, w22, sxtw #1]
+	cmp	w14, #10
 	b.ne	.LBB19_22
-	ldr	w2, [x23, #80]
-	sdiv	w1, w1, w2
+	ldr	w14, [x20, #80]
+	sdiv	w12, w12, w14
 .LBB19_22:
-	ldr	w2, [x23, #92]
-	sub	w22, w2, w1
+	ldr	w14, [x20, #92]
+	sub	w22, w14, w12
 	cmp	w22, w25
-	cset	w1, ge
-	cmp	w22, w15
-	and	w8, w1, w8
+	cset	w12, ge
+	cmp	w22, w16
+	and	w8, w12, w8
 	b.eq	.LBB19_26
 	tbnz	w22, #31, .LBB19_26
 	cmp	w22, w25
 	b.ge	.LBB19_26
 	ldr	x11, [x19, #1528]
-	lsl	w15, w22, #10
-	add	x11, x11, w15, sxtw
-	mov	w15, w22
+	lsl	w12, w22, #10
+	mov	w16, w22
+	add	x11, x11, w12, sxtw
 .LBB19_26:
 	tbnz	w22, #31, .LBB19_17
 	cmp	w22, w25
 	b.ge	.LBB19_17
-	ldr	w1, [x19, #1576]
-	cmp	w1, #8
+	ldr	w12, [x19, #1576]
+	cmp	w12, #2
 	b.eq	.LBB19_30
-	cmp	w1, #2
-	b.ne	.LBB19_17
+	cmp	w12, #8
+	b.ne	.LBB19_33
 .LBB19_30:
-	and	x1, x0, #0xf8f8f8f8f8f8f8f8
-	eor	x1, x1, x14
-	cbz	x1, .LBB19_17
-	ldrb	w2, [x16]
-	mov	w3, #3
-	ldur	w4, [x29, #-20]
-	tst	w1, #0xff
-	lsl	w3, w3, w2
-	csel	w3, wzr, w3, eq
-	tst	x1, #0xff00
-	csel	w5, wzr, w4, eq
-	ldur	w4, [x29, #-24]
-	tst	x1, #0xff0000
-	csel	w4, wzr, w4, eq
-	tst	x1, #0xff000000
-	csel	w7, wzr, w12, eq
-	tst	x1, #0xff00000000
-	orr	w4, w4, w5
-	csel	w5, wzr, w13, eq
-	tst	x1, #0xff0000000000
-	orr	w4, w4, w7
-	csel	w7, wzr, w20, eq
-	tst	x1, #0xff000000000000
-	orr	w4, w4, w5
-	csel	w5, wzr, w27, eq
-	orr	w4, w4, w7
-	orr	w4, w4, w5
-	lsr	x5, x1, #56
-	orr	w1, w4, w3
-	cbnz	x5, .LBB19_33
-	cbnz	w1, .LBB19_34
-	b	.LBB19_17
+	and	x12, x7, #0xf8f8f8f8f8f8f8f8
+	eor	x12, x12, x0
+	cbz	x12, .LBB19_17
+	ldrb	w14, [x17]
+	mov	w9, #3
+	tst	w12, #0xff
+	ldur	w23, [x29, #-40]
+	lsl	w20, w9, w14
+	ldur	w9, [x29, #-28]
+	csel	w20, wzr, w20, eq
+	tst	x12, #0xff00
+	csel	w27, wzr, w9, eq
+	ldur	w9, [x29, #-32]
+	tst	x12, #0xff0000
+	csel	w9, wzr, w9, eq
+	tst	x12, #0xff000000
+	orr	w9, w9, w27
+	ldur	w27, [x29, #-44]
+	csel	w23, wzr, w23, eq
+	tst	x12, #0xff00000000
+	orr	w9, w9, w23
+	ldur	w23, [x29, #-48]
+	csel	w27, wzr, w27, eq
+	tst	x12, #0xff0000000000
+	orr	w9, w9, w27
+	ldur	w27, [x29, #-52]
+	csel	w23, wzr, w23, eq
+	tst	x12, #0xff000000000000
+	orr	w9, w9, w23
+	lsr	x23, x12, #56
+	csel	w27, wzr, w27, eq
+	orr	w9, w9, w27
+	orr	w12, w9, w20
+	cbnz	x23, .LBB19_34
+	cbnz	w12, .LBB19_35
+	b	.LBB19_36
 .LBB19_33:
-	ldr	w3, [sp, #52]
-	orr	w1, w1, w3
+	ldrb	w14, [x17]
+	ldr	w12, [sp, #56]
+	b	.LBB19_35
 .LBB19_34:
-	lsl	w3, w0, #2
-	lsr	x4, x0, #6
-	and	x3, x3, #0x3e0
-	and	x4, x4, #0x3e0
-	bfxil	x3, x14, #3, #5
-	bfxil	x4, x14, #11, #5
-	lsr	x5, x0, #14
-	ldur	x6, [x29, #-32]
-	and	x5, x5, #0x3e0
-	lsr	x7, x0, #22
-	bfxil	x5, x14, #19, #5
-	ldrb	w3, [x11, x3]
-	ldrb	w4, [x11, x4]
-	and	x7, x7, #0x3e0
-	bfxil	x7, x14, #27, #5
-	ldrb	w5, [x11, x5]
-	lsl	w2, w3, w2
-	lsr	x3, x0, #30
-	lsl	w4, w4, w6
-	ldur	x6, [x29, #-40]
-	orr	w2, w4, w2
-	lsr	x4, x0, #38
-	and	x4, x4, #0x3e0
-	ldrb	w7, [x11, x7]
-	lsl	w5, w5, w6
-	bfxil	x4, x14, #43, #5
-	orr	w2, w2, w5
-	lsr	x5, x0, #46
-	lsr	x0, x0, #54
-	and	x3, x3, #0x3e0
-	and	x5, x5, #0x3e0
-	and	x0, x0, #0x3e0
-	bfxil	x3, x14, #35, #5
-	bfxil	x5, x14, #51, #5
-	bfxil	x0, x14, #59, #5
-	ldrb	w14, [x11, x4]
-	ldur	x4, [x29, #-48]
-	ldrb	w3, [x11, x3]
-	ldrb	w5, [x11, x5]
-	lsl	w4, w7, w4
-	ldrb	w0, [x11, x0]
-	orr	w2, w2, w4
-	ldur	x4, [x29, #-56]
-	lsl	w3, w3, w4
-	lsl	w0, w0, w30
-	orr	w2, w2, w3
-	ldr	x3, [sp, #64]
-	lsl	w14, w14, w3
-	orr	w14, w2, w14
-	ldr	x2, [sp, #56]
-	lsl	w2, w5, w2
-	orr	w14, w14, w2
-	ldr	w2, [x9]
-	orr	w14, w14, w0
-	and	w14, w14, w1
-	orr	w14, w14, w2
-	str	w14, [x9]
-	b	.LBB19_17
+	ldr	w9, [sp, #52]
+	orr	w12, w12, w9
 .LBB19_35:
-	mov	w8, #1
+	lsl	w9, w7, #2
+	lsr	x20, x7, #6
+	lsr	x23, x7, #14
+	and	x9, x9, #0x3e0
+	and	x20, x20, #0x3e0
+	bfxil	x9, x0, #3, #5
+	and	x23, x23, #0x3e0
+	bfxil	x20, x0, #11, #5
+	bfxil	x23, x0, #19, #5
+	lsr	x27, x7, #22
+	ldrb	w9, [x11, x9]
+	and	x27, x27, #0x3e0
+	ldrb	w20, [x11, x20]
+	bfxil	x27, x0, #27, #5
+	ldrb	w23, [x11, x23]
+	lsl	w9, w9, w14
+	lsr	x14, x7, #30
+	lsl	w20, w20, w2
+	and	x14, x14, #0x3e0
+	lsl	w23, w23, w3
+	orr	w9, w20, w9
+	lsr	x20, x7, #38
+	bfxil	x14, x0, #35, #5
+	orr	w9, w9, w23
+	and	x20, x20, #0x3e0
+	lsr	x23, x7, #46
+	bfxil	x20, x0, #43, #5
+	and	x23, x23, #0x3e0
+	lsr	x7, x7, #54
+	ldrb	w27, [x11, x27]
+	bfxil	x23, x0, #51, #5
+	and	x7, x7, #0x3e0
+	ldrb	w14, [x11, x14]
+	bfxil	x7, x0, #59, #5
+	ldrb	w0, [x11, x20]
+	ldrb	w23, [x11, x23]
+	lsl	w20, w27, w4
+	ldrb	w7, [x11, x7]
+	orr	w9, w9, w20
+	lsl	w14, w14, w5
+	orr	w9, w9, w14
+	lsl	w14, w0, w6
+	orr	w9, w9, w14
+	lsl	w14, w23, w30
+	orr	w9, w9, w14
+	lsl	w14, w7, w13
+	ldr	w0, [x15]
+	orr	w9, w9, w14
+	and	w9, w9, w12
+	orr	w9, w9, w0
+	str	w9, [x15]
 .LBB19_36:
+	ldur	x20, [x29, #-24]
+	b	.LBB19_17
+.LBB19_37:
+	ldur	x20, [x29, #-24]
+	mov	w8, #1
+.LBB19_38:
 	ldr	w12, [sp, #12]
 	and	w9, w8, #0x1
 	cmp	w12, #2
-	b.ne	.LBB19_38
-	strb	w9, [x23, #105]
-	b	.LBB19_39
-.LBB19_38:
-	strb	w9, [x23, #104]
-.LBB19_39:
+	b.ne	.LBB19_40
+	strb	w9, [x20, #105]
+	b	.LBB19_41
+.LBB19_40:
+	strb	w9, [x20, #104]
+.LBB19_41:
 	ldr	w9, [x19, #1792]
 	cmp	w9, #2
 	b.lt	.LBB19_167
@@ -6343,13 +6351,13 @@ get_full_or_part_data:
 	mov	w3, w22
 	bl	_dev_info
 	b	.LBB19_167
-.LBB19_41:
+.LBB19_43:
 	ldr	x15, [x24, #120]
 	ldr	w8, [x15, #116]
-	cbz	w8, .LBB19_81
+	cbz	w8, .LBB19_83
 	ldp	w0, w11, [x24, #188]
-	ldr	w9, [x23]
-	ldr	w12, [x23, #12]
+	ldr	w9, [x27]
+	ldr	w12, [x27, #12]
 	ldr	x13, [x19, #1464]
 	ldr	x16, [x19, #1456]
 	cmp	w11, #0
@@ -6357,13 +6365,13 @@ get_full_or_part_data:
 	sub	w3, w9, w12
 	lsr	w1, w0, #3
 	ldr	x12, [x13, #8]
-	asr	w14, w14, #1
+	asr	w21, w14, #1
 	ldr	x13, [x16, #8]
 	cmp	w2, #2
-	b.ne	.LBB19_83
+	b.ne	.LBB19_85
 	mov	w16, wzr
-	b	.LBB19_84
-.LBB19_44:
+	b	.LBB19_86
+.LBB19_46:
 	mul	w1, w17, w0
 	sbfiz	x1, x1, #2, #32
 	add	x13, x13, x1
@@ -6372,244 +6380,247 @@ get_full_or_part_data:
 	mov	w17, w9
 	cmp	w1, w17
 	b.ge	.LBB19_6
-.LBB19_45:
+.LBB19_47:
 	lsl	w7, w3, #10
 	cmp	w0, #1
 	ldrb	w2, [x12, #1]
-	csinc	w9, w0, wzr, gt
+	csinc	w5, w0, wzr, gt
 	ldrb	w4, [x12, #2]
 	add	x7, x6, w7, sxtw
 	ldrb	w6, [x12, #3]
 	mov	w0, #1
 	mov	w20, #255
 	mov	w21, w3
-	stur	w9, [x29, #-24]
-	b	.LBB19_47
-.LBB19_46:
+	b	.LBB19_49
+.LBB19_48:
 	add	w1, w1, #1
+	ldur	x27, [x29, #-24]
 	cmp	w1, w17
 	b.eq	.LBB19_7
-.LBB19_47:
+.LBB19_49:
 	ldr	w22, [x24, #268]
 	mov	w25, w1
-	cbz	w22, .LBB19_49
+	cbz	w22, .LBB19_51
 	ldr	w22, [x24, #192]
-	mvn	w25, w1
-	add	w25, w22, w25
-.LBB19_49:
+	mvn	w23, w1
+	add	w25, w22, w23
+.LBB19_51:
 	cmp	w11, #4
-	b.lo	.LBB19_46
-	ldr	x26, [x24, #120]
+	b.lo	.LBB19_48
+	ldr	x23, [x24, #120]
 	mov	w22, wzr
-	ldur	w9, [x29, #-20]
-	ldr	w26, [x26, #104]
+	ldur	w9, [x29, #-28]
+	mov	w26, w5
+	ldr	w23, [x23, #104]
 	mul	w25, w25, w9
 	ldr	x9, [sp, #40]
-	mul	w26, w26, w10
+	mul	w23, w23, w10
 	add	x25, x9, x25
-	add	x25, x25, x26
-	ldur	w26, [x29, #-24]
-	b	.LBB19_53
-.LBB19_51:
+	add	x25, x25, x23
+	b	.LBB19_55
+.LBB19_53:
 	mov	w27, #2
 	strh	wzr, [x25]
-.LBB19_52:
+.LBB19_54:
 	add	x25, x25, x27
 	subs	w26, w26, #1
 	add	w22, w22, #8
-	b.eq	.LBB19_46
-.LBB19_53:
+	b.eq	.LBB19_48
+.LBB19_55:
 	ldr	w27, [x13]
 	ldr	w28, [x14]
-	cbz	w15, .LBB19_61
+	cbz	w15, .LBB19_63
 	ldr	x3, [x19, #888]
-	cbz	x3, .LBB19_66
-	ldr	w30, [x19, #212]
-	asr	w9, w22, #1
-	asr	w30, w30, #1
-	mul	w30, w30, w1
-	add	x3, x3, w30, sxtw #1
-	ldr	w30, [x23, #84]
-	ldrh	w3, [x3, w9, sxtw #1]
-	cmp	w30, #10
-	b.ne	.LBB19_57
-	ldr	w9, [x23, #80]
-	sdiv	w3, w3, w9
-.LBB19_57:
-	ldr	w9, [x23, #92]
-	sub	w3, w9, w3
+	cbz	x3, .LBB19_68
+	ldr	w23, [x19, #212]
+	asr	w30, w22, #1
+	ldur	x9, [x29, #-24]
+	asr	w23, w23, #1
+	mul	w23, w23, w1
+	add	x3, x3, w23, sxtw #1
+	ldr	w23, [x9, #84]
+	ldrh	w3, [x3, w30, sxtw #1]
+	cmp	w23, #10
+	b.ne	.LBB19_59
+	ldr	w23, [x9, #80]
+	sdiv	w3, w3, w23
+.LBB19_59:
+	ldr	w23, [x9, #92]
+	sub	w3, w23, w3
 	cmp	w3, w8
-	cset	w9, ge
+	cset	w23, ge
 	cmp	w3, w21
-	and	w0, w9, w0
-	b.eq	.LBB19_61
-	tbnz	w3, #31, .LBB19_61
+	and	w0, w23, w0
+	b.eq	.LBB19_63
+	tbnz	w3, #31, .LBB19_63
 	cmp	w3, w8
-	b.ge	.LBB19_61
-	ldr	x9, [x19, #1528]
-	lsl	w7, w3, #10
+	b.ge	.LBB19_63
+	ldr	x7, [x19, #1528]
+	lsl	w21, w3, #10
+	add	x7, x7, w21, sxtw
 	mov	w21, w3
-	add	x7, x9, w7, sxtw
-.LBB19_61:
-	tbnz	w3, #31, .LBB19_67
+.LBB19_63:
+	tbnz	w3, #31, .LBB19_69
 	cmp	w3, w8
-	b.ge	.LBB19_67
-	lsl	w9, w28, #2
+	b.ge	.LBB19_69
 	cmp	w10, #4
-	b.eq	.LBB19_72
+	b.eq	.LBB19_74
 	cmp	w10, #2
-	b.ne	.LBB19_75
+	b.ne	.LBB19_77
+	lsl	w23, w28, #2
 	lsr	x30, x28, #6
-	lsr	x5, x28, #14
-	and	x9, x9, #0x3e0
+	lsr	x9, x28, #14
+	and	x23, x23, #0x3e0
 	and	x30, x30, #0x3e0
 	lsr	x28, x28, #22
-	bfxil	x9, x27, #3, #5
-	and	x5, x5, #0x3e0
+	bfxil	x23, x27, #3, #5
+	and	x9, x9, #0x3e0
 	bfxil	x30, x27, #11, #5
 	and	x28, x28, #0x3e0
-	bfxil	x5, x27, #19, #5
+	bfxil	x9, x27, #19, #5
 	orr	x27, x28, x27, lsr #27
-	ldrb	w9, [x7, x9]
+	ldrb	w23, [x7, x23]
 	ldrb	w30, [x7, x30]
 	ldrb	w28, [x12]
-	ldrb	w5, [x7, x5]
+	ldrb	w9, [x7, x9]
 	ldrb	w27, [x7, x27]
-	lsl	w9, w9, w28
+	lsl	w23, w23, w28
 	lsl	w28, w30, w2
-	orr	w9, w28, w9
-	lsl	w5, w5, w4
+	orr	w23, w28, w23
+	lsl	w9, w9, w4
 	lsl	w27, w27, w6
-	orr	w9, w9, w5
+	orr	w9, w23, w9
 	orr	w9, w9, w27
 	mov	w27, #4
-	lsr	w5, w9, #8
+	lsr	w23, w9, #8
 	strb	w9, [x25, #2]
-	strb	w5, [x25]
-	b	.LBB19_52
-.LBB19_66:
+	strb	w23, [x25]
+	b	.LBB19_54
+.LBB19_68:
 	cmp	w8, #0
 	cset	w3, lt
 	and	w0, w3, w0
 	mov	w3, #-1
-.LBB19_67:
+.LBB19_69:
 	cmp	w10, #2
-	b.eq	.LBB19_71
+	b.eq	.LBB19_73
 	cmp	w10, #4
-	b.ne	.LBB19_51
-	cbz	w16, .LBB19_76
+	b.ne	.LBB19_53
+	cbz	w16, .LBB19_78
 	ldr	x9, [x24, #120]
 	ldr	w27, [x25]
-	ldp	w9, w5, [x9, #96]
-	lsl	w5, w20, w5
+	ldp	w9, w23, [x9, #96]
+	lsl	w23, w20, w23
 	lsl	w9, w20, w9
-	orr	w9, w9, w5
+	orr	w9, w9, w23
 	bic	w9, w27, w9
-	b	.LBB19_74
-.LBB19_71:
+	b	.LBB19_76
+.LBB19_73:
 	ldrb	w9, [x25, #1]
 	mov	w27, #4
-	ldrb	w5, [x25, #3]
+	ldrb	w23, [x25, #3]
 	lsl	w9, w9, #8
-	lsl	w5, w5, #8
+	lsl	w23, w23, #8
 	strh	w9, [x25]
-	strh	w5, [x25, #2]
-	b	.LBB19_52
-.LBB19_72:
-	lsr	x5, x28, #6
+	strh	w23, [x25, #2]
+	b	.LBB19_54
+.LBB19_74:
+	lsl	w9, w28, #2
+	lsr	x23, x28, #6
 	lsr	x30, x28, #14
 	and	x9, x9, #0x3e0
-	and	x5, x5, #0x3e0
+	and	x23, x23, #0x3e0
 	lsr	x28, x28, #22
 	bfxil	x9, x27, #3, #5
 	and	x30, x30, #0x3e0
-	bfxil	x5, x27, #11, #5
+	bfxil	x23, x27, #11, #5
 	and	x28, x28, #0x3e0
 	bfxil	x30, x27, #19, #5
 	orr	x27, x28, x27, lsr #27
 	ldrb	w9, [x7, x9]
-	ldrb	w5, [x7, x5]
+	ldrb	w23, [x7, x23]
 	ldrb	w28, [x12]
 	ldrb	w30, [x7, x30]
 	ldrb	w27, [x7, x27]
 	lsl	w9, w9, w28
-	lsl	w5, w5, w2
-	orr	w9, w5, w9
-	lsl	w5, w30, w4
-	orr	w9, w9, w5
-	lsl	w5, w27, w6
-	orr	w28, w9, w5
-	cbz	w16, .LBB19_77
+	lsl	w23, w23, w2
+	orr	w9, w23, w9
+	lsl	w23, w30, w4
+	orr	w9, w9, w23
+	lsl	w23, w27, w6
+	orr	w28, w9, w23
+	cbz	w16, .LBB19_79
 	ldr	x9, [x24, #120]
 	and	w27, w28, #0xff00
-	ldr	w5, [x25]
+	ldr	w23, [x25]
 	ldr	w9, [x9, #100]
 	lsl	w9, w20, w9
-	bic	w9, w5, w9
+	bic	w9, w23, w9
 	str	w9, [x25]
-	ldr	x5, [x24, #120]
-	ldr	w5, [x5, #100]
-	sub	w5, w5, #8
-	lsl	w5, w27, w5
+	ldr	x23, [x24, #120]
+	ldr	w23, [x23, #100]
+	sub	w23, w23, #8
+	lsl	w23, w27, w23
 	and	w27, w28, #0xff
-	orr	w9, w5, w9
+	orr	w9, w23, w9
 	str	w9, [x25]
-	ldr	x5, [x24, #120]
-	ldr	w5, [x5, #96]
-	lsl	w5, w20, w5
-	bic	w9, w9, w5
+	ldr	x23, [x24, #120]
+	ldr	w23, [x23, #96]
+	lsl	w23, w20, w23
+	bic	w9, w9, w23
 	str	w9, [x25]
-	ldr	x5, [x24, #120]
-	ldr	w5, [x5, #96]
-	lsl	w5, w27, w5
-	orr	w9, w5, w9
-.LBB19_74:
+	ldr	x23, [x24, #120]
+	ldr	w23, [x23, #96]
+	lsl	w23, w27, w23
+	orr	w9, w23, w9
+.LBB19_76:
 	mov	w27, #4
 	str	w9, [x25]
-	b	.LBB19_52
-.LBB19_75:
-	lsr	x5, x28, #6
+	b	.LBB19_54
+.LBB19_77:
+	lsl	w9, w28, #2
+	lsr	x23, x28, #6
 	lsr	x30, x28, #14
 	and	x9, x9, #0x3e0
-	and	x5, x5, #0x3e0
+	and	x23, x23, #0x3e0
 	lsr	x28, x28, #22
 	bfxil	x9, x27, #3, #5
 	and	x30, x30, #0x3e0
-	bfxil	x5, x27, #11, #5
+	bfxil	x23, x27, #11, #5
 	and	x28, x28, #0x3e0
 	bfxil	x30, x27, #19, #5
 	orr	x27, x28, x27, lsr #27
 	ldrb	w9, [x7, x9]
-	ldrb	w5, [x7, x5]
+	ldrb	w23, [x7, x23]
 	ldrb	w28, [x12]
 	ldrb	w30, [x7, x30]
 	ldrb	w27, [x7, x27]
 	lsl	w9, w9, w28
-	lsl	w5, w5, w2
-	orr	w9, w5, w9
-	lsl	w5, w30, w4
-	orr	w9, w9, w5
-	lsl	w5, w27, w6
-	orr	w9, w9, w5
+	lsl	w23, w23, w2
+	orr	w9, w23, w9
+	lsl	w23, w30, w4
+	orr	w9, w9, w23
+	lsl	w23, w27, w6
+	orr	w9, w9, w23
 	mov	w27, #2
 	strh	w9, [x25]
-	b	.LBB19_52
-.LBB19_76:
-	ldp	w9, w5, [x25]
+	b	.LBB19_54
+.LBB19_78:
+	ldp	w9, w23, [x25]
 	mov	w27, #8
 	and	w9, w9, #0xffffff00
-	and	w5, w5, #0xffffff00
-	stp	w9, w5, [x25]
-	b	.LBB19_52
-.LBB19_77:
+	and	w23, w23, #0xffffff00
+	stp	w9, w23, [x25]
+	b	.LBB19_54
+.LBB19_79:
 	lsr	w9, w28, #8
 	mov	w27, #8
 	strb	w28, [x25, #4]
 	strb	w9, [x25]
-	b	.LBB19_52
-.LBB19_78:
-	strb	w8, [x23, #104]
-.LBB19_79:
+	b	.LBB19_54
+.LBB19_80:
+	strb	w8, [x27, #104]
+.LBB19_81:
 	ldr	w8, [x19, #1792]
 	cmp	w8, #2
 	b.lt	.LBB19_167
@@ -6634,381 +6645,387 @@ get_full_or_part_data:
 	add	x1, x1, :lo12:.L.str.115
 	bl	_dev_info
 	b	.LBB19_167
-.LBB19_81:
-	ldp	w11, w8, [x24, #188]
-	ldr	x9, [x19, #1464]
+.LBB19_83:
 	ldr	x10, [x19, #1456]
-	ldr	w27, [x23]
+	ldp	w12, w8, [x24, #188]
+	ldr	x9, [x19, #1464]
+	ldr	x26, [x10, #8]
+	mov	x10, x27
+	ldr	w27, [x27]
 	cmp	w8, #0
 	ldr	x25, [x9, #8]
 	cinc	w9, w8, lt
-	lsr	w13, w11, #3
-	ldr	x26, [x10, #8]
-	asr	w12, w9, #1
-	ldr	w9, [x23, #12]
+	lsr	w13, w12, #3
+	asr	w23, w9, #1
+	ldr	w9, [x10, #12]
 	cmp	w2, #2
 	stur	w13, [x29, #-32]
-	b.ne	.LBB19_132
+	b.ne	.LBB19_133
 	mov	w28, wzr
-	b	.LBB19_133
-.LBB19_83:
-	mul	w16, w14, w1
+	b	.LBB19_134
+.LBB19_85:
+	mul	w16, w21, w1
 	sbfiz	x16, x16, #3, #32
 	add	x12, x12, x16
 	add	x13, x13, x16
-	mov	w16, w14
-	mov	w14, w11
-.LBB19_84:
-	ldrb	w11, [x23, #77]
-	cmp	w16, w14
-	b.ge	.LBB19_126
-	ldr	w15, [x15, #120]
+	mov	w16, w21
+	mov	w21, w11
+.LBB19_86:
+	ldrb	w11, [x27, #77]
+	cmp	w16, w21
+	b.ge	.LBB19_127
+	ldr	w14, [x15, #120]
 	cmp	w1, #1
 	ldr	x10, [x19, #1528]
 	lsl	w4, w3, #10
 	ldr	w17, [x24, #260]
-	mov	w5, #255
-	stur	w15, [x29, #-32]
-	csinc	w15, w1, wzr, gt
-	add	x4, x10, w4, sxtw
-	mov	w6, w3
-	stp	w14, w0, [x29, #-24]
-	stur	w15, [x29, #-40]
 	mov	w15, #1
-	b	.LBB19_88
-.LBB19_86:
-	ldp	w14, w0, [x29, #-24]
+	stur	w14, [x29, #-40]
+	csinc	w14, w1, wzr, gt
+	add	x4, x10, w4, sxtw
+	mov	w5, #255
+	mov	w6, w3
+	stp	w21, w0, [x29, #-32]
+	stur	w14, [x29, #-44]
+	mov	w14, #49152
+	b	.LBB19_90
+.LBB19_88:
+	ldp	w21, w0, [x29, #-32]
 	add	x13, x13, x7
 	add	x12, x12, x7
 	ldr	w2, [sp, #12]
-.LBB19_87:
+.LBB19_89:
 	add	w16, w16, #1
-	cmp	w16, w14
-	b.eq	.LBB19_127
-.LBB19_88:
+	cmp	w16, w21
+	b.eq	.LBB19_128
+.LBB19_90:
 	ldr	w7, [x24, #268]
 	mov	w20, w16
-	cbz	w7, .LBB19_90
+	cbz	w7, .LBB19_92
 	ldr	w7, [x24, #192]
 	mvn	w20, w16
 	add	w20, w7, w20
-.LBB19_90:
+.LBB19_92:
 	cmp	w0, #8
-	b.lo	.LBB19_87
+	b.lo	.LBB19_89
 	ldr	x21, [x24, #120]
 	mov	x7, xzr
-	ldur	w10, [x29, #-32]
-	mov	w2, #49152
-	ldur	w25, [x29, #-40]
+	ldp	w25, w10, [x29, #-44]
 	ldr	w21, [x21, #104]
 	mul	w20, w20, w10
 	ldr	x10, [sp, #40]
 	mul	w21, w21, w8
 	add	x20, x10, x20
 	add	x22, x20, x21
-	b	.LBB19_94
-.LBB19_92:
+	b	.LBB19_96
+.LBB19_94:
 	mov	w20, #2
 	strh	wzr, [x22]
-.LBB19_93:
+.LBB19_95:
 	add	x22, x22, x20
 	add	x7, x7, #8
 	subs	w25, w25, #1
-	b.eq	.LBB19_86
-.LBB19_94:
+	b.eq	.LBB19_88
+.LBB19_96:
 	ldr	x20, [x12, x7]
 	ldr	x21, [x13, x7]
-	cbz	w11, .LBB19_102
+	cbz	w11, .LBB19_104
 	ldr	x3, [x19, #888]
-	cbz	x3, .LBB19_109
-	ldr	w26, [x19, #212]
-	asr	w27, w7, #1
-	asr	w26, w26, #1
-	mul	w26, w26, w16
-	add	x3, x3, w26, sxtw #1
-	ldr	w26, [x23, #84]
-	ldrh	w3, [x3, w27, sxtw #1]
-	cmp	w26, #10
-	b.ne	.LBB19_98
-	ldr	w26, [x23, #80]
-	sdiv	w3, w3, w26
-.LBB19_98:
-	ldr	w26, [x23, #92]
-	sub	w3, w26, w3
+	cbz	x3, .LBB19_111
+	ldr	w23, [x19, #212]
+	asr	w26, w7, #1
+	asr	w23, w23, #1
+	mul	w23, w23, w16
+	add	x3, x3, w23, sxtw #1
+	ldr	w23, [x27, #84]
+	ldrh	w3, [x3, w26, sxtw #1]
+	cmp	w23, #10
+	b.ne	.LBB19_100
+	ldr	w23, [x27, #80]
+	sdiv	w3, w3, w23
+.LBB19_100:
+	ldr	w23, [x27, #92]
+	sub	w3, w23, w3
 	cmp	w3, w9
-	cset	w26, ge
+	cset	w23, ge
 	cmp	w3, w6
-	and	w15, w26, w15
-	b.eq	.LBB19_102
-	tbnz	w3, #31, .LBB19_102
+	and	w15, w23, w15
+	b.eq	.LBB19_104
+	tbnz	w3, #31, .LBB19_104
 	cmp	w3, w9
-	b.ge	.LBB19_102
+	b.ge	.LBB19_104
 	ldr	x4, [x19, #1528]
 	lsl	w6, w3, #10
 	add	x4, x4, w6, sxtw
 	mov	w6, w3
-.LBB19_102:
-	tbnz	w3, #31, .LBB19_110
+.LBB19_104:
+	tbnz	w3, #31, .LBB19_112
 	cmp	w3, w9
-	b.ge	.LBB19_110
+	b.ge	.LBB19_112
 	ldr	w26, [x19, #1576]
 	cmp	w26, #8
-	b.eq	.LBB19_106
+	b.eq	.LBB19_108
 	cmp	w26, #2
-	b.ne	.LBB19_115
-.LBB19_106:
-	and	x26, x21, #0xf8f8f8f8f8f8f8f8
-	eor	x26, x26, x20
-	cbz	x26, .LBB19_110
+	b.ne	.LBB19_117
+.LBB19_108:
+	and	x23, x21, #0xf8f8f8f8f8f8f8f8
+	eor	x26, x23, x20
+	cbz	x26, .LBB19_112
 	tst	w26, #0xff
-	lsr	x30, x26, #56
-	csel	w27, wzr, w2, eq
+	lsr	x28, x26, #56
+	csel	w23, wzr, w14, eq
 	tst	x26, #0xff00
-	orr	w28, w27, #0x3000
-	csel	w27, w27, w28, eq
+	orr	w27, w23, #0x3000
+	csel	w23, w23, w27, eq
 	tst	x26, #0xff0000
-	orr	w28, w27, #0xc00
-	csel	w27, w27, w28, eq
+	orr	w27, w23, #0xc00
+	csel	w23, w23, w27, eq
 	tst	x26, #0xff000000
-	orr	w28, w27, #0x300
-	csel	w27, w27, w28, eq
+	orr	w27, w23, #0x300
+	csel	w23, w23, w27, eq
 	tst	x26, #0xff00000000
-	orr	w28, w27, #0xc0
-	csel	w27, w27, w28, eq
+	orr	w27, w23, #0xc0
+	csel	w23, w23, w27, eq
 	tst	x26, #0xff0000000000
-	orr	w28, w27, #0x30
-	csel	w27, w27, w28, eq
+	orr	w27, w23, #0x30
+	csel	w23, w23, w27, eq
 	tst	x26, #0xff000000000000
-	orr	w28, w27, #0xc
-	csel	w26, w27, w28, eq
-	cbnz	x30, .LBB19_121
-	cbnz	w26, .LBB19_116
-	b	.LBB19_110
-.LBB19_109:
+	orr	w27, w23, #0xc
+	csel	w26, w23, w27, eq
+	cbnz	x28, .LBB19_123
+	ldur	x27, [x29, #-24]
+	cbnz	w26, .LBB19_118
+	b	.LBB19_112
+.LBB19_111:
 	cmp	w9, #0
 	cset	w3, lt
 	and	w15, w3, w15
 	mov	w3, #-1
-.LBB19_110:
+.LBB19_112:
 	cmp	w8, #4
-	b.eq	.LBB19_113
+	b.eq	.LBB19_115
 	cmp	w8, #2
-	b.ne	.LBB19_92
+	b.ne	.LBB19_94
 	ldrb	w10, [x22, #1]
 	mov	w20, #4
-	ldrb	w14, [x22, #3]
+	ldrb	w0, [x22, #3]
 	lsl	w10, w10, #8
-	lsl	w14, w14, #8
+	lsl	w0, w0, #8
 	strh	w10, [x22]
-	strh	w14, [x22, #2]
-	b	.LBB19_93
-.LBB19_113:
-	cbz	w17, .LBB19_119
-	ldr	x10, [x24, #120]
-	ldr	w0, [x22]
-	ldp	w10, w14, [x10, #96]
-	lsl	w14, w5, w14
-	lsl	w10, w5, w10
-	orr	w10, w10, w14
-	bic	w10, w0, w10
-	b	.LBB19_124
+	strh	w0, [x22, #2]
+	b	.LBB19_95
 .LBB19_115:
-	mov	w26, #65535
-.LBB19_116:
-	cmp	w8, #4
-	b.eq	.LBB19_122
-.LBB19_117:
-	cmp	w8, #2
-	b.ne	.LBB19_120
-	lsr	x28, x21, #6
-	lsl	w27, w21, #2
-	and	x28, x28, #0x3e0
-	lsr	x30, x21, #14
-	and	x27, x27, #0x3e0
-	bfxil	x28, x20, #11, #5
-	bfxil	x27, x20, #3, #5
-	and	x30, x30, #0x3e0
-	lsr	x0, x21, #22
-	bfxil	x30, x20, #19, #5
-	and	x0, x0, #0x3e0
-	lsr	x1, x21, #30
-	ldrb	w28, [x4, x28]
-	bfxil	x0, x20, #27, #5
-	and	x1, x1, #0x3e0
-	lsr	x10, x21, #38
-	ldrb	w27, [x4, x27]
-	bfxil	x1, x20, #35, #5
-	and	x10, x10, #0x3e0
-	lsr	x14, x21, #46
-	ldrb	w30, [x4, x30]
-	bfxil	x10, x20, #43, #5
-	and	x14, x14, #0x3e0
-	lsr	x21, x21, #54
-	bfxil	x14, x20, #51, #5
-	and	x21, x21, #0x3e0
-	ldrb	w0, [x4, x0]
-	bfxil	x21, x20, #59, #5
-	lsl	w20, w28, #12
-	ldrb	w1, [x4, x1]
-	orr	w20, w20, w27, lsl #14
-	ldrb	w10, [x4, x10]
-	orr	w20, w20, w30, lsl #10
-	ldrb	w14, [x4, x14]
-	orr	w0, w20, w0, lsl #8
-	ldrb	w20, [x4, x21]
-	orr	w0, w0, w1, lsl #6
-	orr	w10, w0, w10, lsl #4
-	orr	w10, w10, w14, lsl #2
-	orr	w10, w10, w20
+	cbz	w17, .LBB19_121
+	ldr	x10, [x24, #120]
 	mov	w20, #4
-	and	w10, w10, w26
-	lsr	w14, w10, #8
-	strb	w10, [x22, #2]
-	strb	w14, [x22]
-	b	.LBB19_93
+	ldr	w1, [x22]
+	ldp	w10, w0, [x10, #96]
+	lsl	w0, w5, w0
+	lsl	w10, w5, w10
+	orr	w10, w10, w0
+	bic	w10, w1, w10
+	str	w10, [x22]
+	b	.LBB19_95
+.LBB19_117:
+	mov	w26, #65535
+.LBB19_118:
+	cmp	w8, #4
+	b.eq	.LBB19_124
 .LBB19_119:
-	ldp	w10, w14, [x22]
+	cmp	w8, #2
+	b.ne	.LBB19_122
+	lsr	x27, x21, #6
+	lsl	w23, w21, #2
+	and	x27, x27, #0x3e0
+	lsr	x28, x21, #14
+	and	x23, x23, #0x3e0
+	bfxil	x27, x20, #11, #5
+	bfxil	x23, x20, #3, #5
+	and	x28, x28, #0x3e0
+	lsr	x30, x21, #22
+	bfxil	x28, x20, #19, #5
+	and	x30, x30, #0x3e0
+	lsr	x0, x21, #30
+	ldrb	w27, [x4, x27]
+	bfxil	x30, x20, #27, #5
+	and	x0, x0, #0x3e0
+	lsr	x1, x21, #38
+	ldrb	w23, [x4, x23]
+	bfxil	x0, x20, #35, #5
+	and	x1, x1, #0x3e0
+	lsr	x10, x21, #46
+	lsr	x21, x21, #54
+	ldrb	w28, [x4, x28]
+	bfxil	x1, x20, #43, #5
+	and	x10, x10, #0x3e0
+	and	x21, x21, #0x3e0
+	bfxil	x10, x20, #51, #5
+	bfxil	x21, x20, #59, #5
+	ldrb	w20, [x4, x30]
+	lsl	w27, w27, #12
+	ldrb	w0, [x4, x0]
+	orr	w23, w27, w23, lsl #14
+	ldrb	w1, [x4, x1]
+	orr	w23, w23, w28, lsl #10
+	ldrb	w10, [x4, x10]
+	orr	w20, w23, w20, lsl #8
+	ldrb	w21, [x4, x21]
+	orr	w0, w20, w0, lsl #6
+	ldur	x27, [x29, #-24]
+	orr	w0, w0, w1, lsl #4
+	mov	w20, #4
+	orr	w10, w0, w10, lsl #2
+	orr	w10, w10, w21
+	and	w10, w10, w26
+	lsr	w0, w10, #8
+	strb	w10, [x22, #2]
+	strb	w0, [x22]
+	b	.LBB19_95
+.LBB19_121:
+	ldp	w10, w0, [x22]
 	mov	w20, #8
 	and	w10, w10, #0xffffff00
-	and	w14, w14, #0xffffff00
-	stp	w10, w14, [x22]
-	b	.LBB19_93
-.LBB19_120:
-	lsr	x14, x21, #6
+	and	w0, w0, #0xffffff00
+	stp	w10, w0, [x22]
+	b	.LBB19_95
+.LBB19_122:
+	lsr	x0, x21, #6
 	lsl	w10, w21, #2
-	and	x14, x14, #0x3e0
-	lsr	x0, x21, #14
-	and	x10, x10, #0x3e0
-	bfxil	x14, x20, #11, #5
-	bfxil	x10, x20, #3, #5
 	and	x0, x0, #0x3e0
-	lsr	x1, x21, #22
-	bfxil	x0, x20, #19, #5
+	lsr	x1, x21, #14
+	and	x10, x10, #0x3e0
+	bfxil	x0, x20, #11, #5
+	bfxil	x10, x20, #3, #5
 	and	x1, x1, #0x3e0
+	lsr	x23, x21, #22
+	bfxil	x1, x20, #19, #5
+	and	x23, x23, #0x3e0
 	lsr	x27, x21, #30
-	ldrb	w14, [x4, x14]
-	bfxil	x1, x20, #27, #5
+	ldrb	w0, [x4, x0]
+	bfxil	x23, x20, #27, #5
 	and	x27, x27, #0x3e0
 	lsr	x28, x21, #38
 	ldrb	w10, [x4, x10]
 	bfxil	x27, x20, #35, #5
 	and	x28, x28, #0x3e0
 	lsr	x30, x21, #46
-	ldrb	w0, [x4, x0]
+	lsr	x21, x21, #54
+	ldrb	w1, [x4, x1]
 	bfxil	x28, x20, #43, #5
 	and	x30, x30, #0x3e0
-	lsr	x21, x21, #54
-	bfxil	x30, x20, #51, #5
 	and	x21, x21, #0x3e0
-	ldrb	w1, [x4, x1]
+	bfxil	x30, x20, #51, #5
 	bfxil	x21, x20, #59, #5
-	lsl	w14, w14, #12
-	ldrb	w20, [x4, x27]
-	orr	w10, w14, w10, lsl #14
-	ldrb	w14, [x4, x28]
-	orr	w10, w10, w0, lsl #10
-	ldrb	w0, [x4, x30]
-	orr	w10, w10, w1, lsl #8
-	ldrb	w1, [x4, x21]
-	orr	w10, w10, w20, lsl #6
+	ldrb	w20, [x4, x23]
+	lsl	w0, w0, #12
+	ldrb	w23, [x4, x27]
+	orr	w10, w0, w10, lsl #14
+	ldrb	w0, [x4, x28]
+	orr	w10, w10, w1, lsl #10
+	ldrb	w1, [x4, x30]
+	orr	w10, w10, w20, lsl #8
+	ldrb	w20, [x4, x21]
+	orr	w10, w10, w23, lsl #6
+	ldur	x27, [x29, #-24]
+	orr	w10, w10, w0, lsl #4
+	orr	w10, w10, w1, lsl #2
+	orr	w10, w10, w20
 	mov	w20, #2
-	orr	w10, w10, w14, lsl #4
-	orr	w10, w10, w0, lsl #2
-	orr	w10, w10, w1
 	and	w10, w10, w26
 	strh	w10, [x22]
-	b	.LBB19_93
-.LBB19_121:
+	b	.LBB19_95
+.LBB19_123:
 	orr	w26, w26, #0x3
 	cmp	w8, #4
-	b.ne	.LBB19_117
-.LBB19_122:
-	lsr	x14, x21, #6
+	b.ne	.LBB19_119
+.LBB19_124:
+	lsr	x0, x21, #6
 	lsl	w10, w21, #2
-	and	x14, x14, #0x3e0
-	lsr	x0, x21, #14
-	and	x10, x10, #0x3e0
-	bfxil	x14, x20, #11, #5
-	bfxil	x10, x20, #3, #5
 	and	x0, x0, #0x3e0
-	lsr	x1, x21, #22
-	bfxil	x0, x20, #19, #5
+	lsr	x1, x21, #14
+	and	x10, x10, #0x3e0
+	bfxil	x0, x20, #11, #5
+	bfxil	x10, x20, #3, #5
 	and	x1, x1, #0x3e0
+	lsr	x23, x21, #22
+	bfxil	x1, x20, #19, #5
+	and	x23, x23, #0x3e0
 	lsr	x27, x21, #30
-	ldrb	w14, [x4, x14]
-	bfxil	x1, x20, #27, #5
+	ldrb	w0, [x4, x0]
+	bfxil	x23, x20, #27, #5
 	and	x27, x27, #0x3e0
 	lsr	x28, x21, #38
 	ldrb	w10, [x4, x10]
 	bfxil	x27, x20, #35, #5
 	and	x28, x28, #0x3e0
 	lsr	x30, x21, #46
-	ldrb	w0, [x4, x0]
+	lsr	x21, x21, #54
+	ldrb	w1, [x4, x1]
 	bfxil	x28, x20, #43, #5
 	and	x30, x30, #0x3e0
-	lsr	x21, x21, #54
-	bfxil	x30, x20, #51, #5
 	and	x21, x21, #0x3e0
-	ldrb	w1, [x4, x1]
+	bfxil	x30, x20, #51, #5
 	bfxil	x21, x20, #59, #5
-	lsl	w14, w14, #12
-	ldrb	w20, [x4, x27]
-	orr	w10, w14, w10, lsl #14
-	ldrb	w14, [x4, x28]
-	orr	w10, w10, w0, lsl #10
-	ldrb	w0, [x4, x30]
-	orr	w10, w10, w1, lsl #8
-	ldrb	w1, [x4, x21]
-	orr	w10, w10, w20, lsl #6
-	orr	w10, w10, w14, lsl #4
-	orr	w10, w10, w0, lsl #2
-	orr	w10, w10, w1
+	ldrb	w20, [x4, x23]
+	lsl	w0, w0, #12
+	ldrb	w23, [x4, x27]
+	orr	w10, w0, w10, lsl #14
+	ldrb	w0, [x4, x28]
+	orr	w10, w10, w1, lsl #10
+	ldrb	w1, [x4, x30]
+	orr	w10, w10, w20, lsl #8
+	ldrb	w20, [x4, x21]
+	orr	w10, w10, w23, lsl #6
+	orr	w10, w10, w0, lsl #4
+	orr	w10, w10, w1, lsl #2
+	orr	w10, w10, w20
 	and	w21, w10, w26
-	cbz	w17, .LBB19_125
+	cbz	w17, .LBB19_126
 	ldr	x10, [x24, #120]
-	and	w0, w21, #0xff00
-	ldr	w14, [x22]
+	and	w1, w21, #0xff00
+	ldr	w0, [x22]
+	mov	w20, #4
+	ldur	x27, [x29, #-24]
 	ldr	w10, [x10, #100]
 	lsl	w10, w5, w10
-	bic	w10, w14, w10
+	bic	w10, w0, w10
 	str	w10, [x22]
-	ldr	x14, [x24, #120]
-	ldr	w14, [x14, #100]
-	sub	w14, w14, #8
-	lsl	w14, w0, w14
-	and	w0, w21, #0xff
-	orr	w10, w14, w10
+	ldr	x0, [x24, #120]
+	ldr	w0, [x0, #100]
+	sub	w0, w0, #8
+	lsl	w0, w1, w0
+	and	w1, w21, #0xff
+	orr	w10, w0, w10
 	str	w10, [x22]
-	ldr	x14, [x24, #120]
-	ldr	w14, [x14, #96]
-	lsl	w14, w5, w14
-	bic	w10, w10, w14
+	ldr	x0, [x24, #120]
+	ldr	w0, [x0, #96]
+	lsl	w0, w5, w0
+	bic	w10, w10, w0
 	str	w10, [x22]
-	ldr	x14, [x24, #120]
-	ldr	w14, [x14, #96]
-	lsl	w14, w0, w14
-	orr	w10, w14, w10
-.LBB19_124:
-	mov	w20, #4
+	ldr	x0, [x24, #120]
+	ldr	w0, [x0, #96]
+	lsl	w0, w1, w0
+	orr	w10, w0, w10
 	str	w10, [x22]
-	b	.LBB19_93
-.LBB19_125:
+	b	.LBB19_95
+.LBB19_126:
 	lsr	w10, w21, #8
+	ldur	x27, [x29, #-24]
 	mov	w20, #8
 	strb	w21, [x22, #4]
 	strb	w10, [x22]
-	b	.LBB19_93
-.LBB19_126:
-	mov	w15, #1
+	b	.LBB19_95
 .LBB19_127:
+	mov	w15, #1
+.LBB19_128:
 	and	w8, w15, #0x1
 	cmp	w2, #2
-	b.ne	.LBB19_129
-	strb	w8, [x23, #105]
-	b	.LBB19_130
-.LBB19_129:
-	strb	w8, [x23, #104]
+	b.ne	.LBB19_130
+	strb	w8, [x27, #105]
+	b	.LBB19_131
 .LBB19_130:
+	strb	w8, [x27, #104]
+.LBB19_131:
 	ldr	w8, [x19, #1792]
 	cmp	w8, #2
 	b.lt	.LBB19_167
@@ -7034,29 +7051,31 @@ get_full_or_part_data:
 	csel	x5, x9, x12, ne
 	add	x1, x1, :lo12:.L.str.116
 	b	.LBB19_169
-.LBB19_132:
-	mul	w10, w12, w13
-	mov	w28, w12
-	mov	w12, w8
+.LBB19_133:
+	mul	w10, w23, w13
+	mov	w28, w23
+	mov	w23, w8
 	sbfiz	x10, x10, #3, #32
 	add	x25, x25, x10
 	add	x26, x26, x10
-.LBB19_133:
+.LBB19_134:
 	ldr	x10, [x19, #1528]
 	sub	w22, w27, w9
 	ldr	w9, [x24, #268]
-	lsr	w21, w11, #2
-	ldrb	w20, [x23, #77]
-	stp	w11, w12, [x29, #-24]
+	stur	w12, [x29, #-28]
+	lsr	w12, w12, #2
 	stur	x10, [x29, #-40]
-	cbz	w9, .LBB19_135
-	sub	w8, w8, w12
-	sub	w9, w12, w28
-	ldr	x11, [sp, #40]
+	ldur	x10, [x29, #-24]
+	ldrb	w20, [x10, #77]
+	cbz	w9, .LBB19_161
+	sub	w8, w8, w23
+	sub	w9, w23, w28
+	ldr	x10, [sp, #40]
 	mov	w1, wzr
-	mul	w8, w8, w21
-	mul	w9, w9, w21
-	add	x0, x11, x8
+	mul	w8, w8, w12
+	mov	x21, x12
+	mul	w9, w9, w12
+	add	x0, x10, x8
 	sxtw	x2, w9
 	bl	memset
 	ldr	w8, [x24, #192]
@@ -7067,105 +7086,92 @@ get_full_or_part_data:
 	mul	w8, w8, w10
 	neg	w10, w10
 	add	x21, x9, x8
-	b	.LBB19_136
-.LBB19_135:
-	sub	w8, w12, w28
-	mul	w9, w28, w21
-	ldr	x10, [sp, #40]
-	mov	x24, x21
-	mul	w8, w8, w21
-	mov	w1, wzr
-	add	x21, x10, w9, sxtw
-	sxtw	x2, w8
-	mov	x0, x21
-	bl	memset
-	mov	x10, x24
-.LBB19_136:
-	ldur	w30, [x29, #-20]
-	cmp	w30, w28
+	cmp	w23, w28
 	b.le	.LBB19_162
+.LBB19_136:
+	mov	w24, w23
 	sxtw	x9, w10
-	ldur	w10, [x29, #-32]
+	ldp	w10, w23, [x29, #-32]
 	ldur	x11, [x29, #-40]
 	lsl	w8, w22, #10
 	mov	w12, #3
 	mov	w13, w22
 	cmp	w10, #1
-	ldur	w24, [x29, #-24]
-	csinc	w10, w10, wzr, gt
 	add	x11, x11, w8, sxtw
-	lsl	x10, x10, #3
+	csinc	w10, w10, wzr, gt
 	mov	w8, #1
-	b	.LBB19_140
-.LBB19_138:
+	lsl	x10, x10, #3
+	b	.LBB19_139
+.LBB19_137:
 	add	x26, x26, x14
 	add	x25, x25, x14
-.LBB19_139:
+.LBB19_138:
 	add	w28, w28, #1
 	add	x21, x21, x9
-	cmp	w28, w30
+	cmp	w28, w24
 	b.eq	.LBB19_163
-.LBB19_140:
-	cmp	w24, #8
-	b.lo	.LBB19_139
+.LBB19_139:
+	cmp	w23, #8
+	b.lo	.LBB19_138
 	mov	x14, xzr
 	mov	x15, x21
-	b	.LBB19_144
-.LBB19_142:
+	b	.LBB19_143
+.LBB19_141:
 	cmp	w27, #0
 	mov	w22, #-1
 	cset	w16, lt
 	and	w8, w16, w8
-.LBB19_143:
+.LBB19_142:
 	add	x15, x15, #2
 	add	x14, x14, #8
 	cmp	x10, x14
-	b.eq	.LBB19_138
-.LBB19_144:
+	b.eq	.LBB19_137
+.LBB19_143:
 	ldr	x16, [x25, x14]
 	ldr	x17, [x26, x14]
-	cbz	w20, .LBB19_152
+	cbz	w20, .LBB19_151
 	ldr	x0, [x19, #888]
-	cbz	x0, .LBB19_142
+	cbz	x0, .LBB19_141
 	ldr	w1, [x19, #212]
 	asr	w2, w14, #1
+	ldur	x3, [x29, #-24]
 	asr	w1, w1, #1
 	mul	w1, w1, w28
 	add	x0, x0, w1, sxtw #1
-	ldr	w1, [x23, #84]
+	ldr	w1, [x3, #84]
 	ldrh	w0, [x0, w2, sxtw #1]
 	cmp	w1, #10
-	b.ne	.LBB19_148
-	ldr	w1, [x23, #80]
+	b.ne	.LBB19_147
+	ldr	w1, [x3, #80]
 	sdiv	w0, w0, w1
-.LBB19_148:
-	ldr	w1, [x23, #92]
+.LBB19_147:
+	ldr	w1, [x3, #92]
 	sub	w22, w1, w0
 	cmp	w22, w27
 	cset	w0, ge
 	cmp	w22, w13
 	and	w8, w0, w8
-	b.eq	.LBB19_152
-	tbnz	w22, #31, .LBB19_152
+	b.eq	.LBB19_151
+	tbnz	w22, #31, .LBB19_151
 	cmp	w22, w27
-	b.ge	.LBB19_152
+	b.ge	.LBB19_151
 	ldr	x11, [x19, #1528]
 	lsl	w13, w22, #10
 	add	x11, x11, w13, sxtw
 	mov	w13, w22
-.LBB19_152:
-	tbnz	w22, #31, .LBB19_143
+.LBB19_151:
+	tbnz	w22, #31, .LBB19_142
 	cmp	w22, w27
-	b.ge	.LBB19_143
+	b.ge	.LBB19_142
 	ldr	w0, [x19, #1576]
 	cmp	w0, #8
-	b.eq	.LBB19_156
+	b.eq	.LBB19_155
 	cmp	w0, #2
-	b.ne	.LBB19_159
-.LBB19_156:
+	b.ne	.LBB19_158
+.LBB19_155:
 	and	x0, x17, #0xf8f8f8f8f8f8f8f8
 	eor	x0, x0, x16
-	cbz	x0, .LBB19_143
+	cbz	x0, .LBB19_142
 	tst	w0, #0xff
 	lsr	x3, x0, #56
 	csel	w1, wzr, w12, eq
@@ -7187,15 +7193,15 @@ get_full_or_part_data:
 	tst	x0, #0xff000000000000
 	orr	w2, w1, #0x3000
 	csel	w0, w1, w2, eq
-	cbnz	x3, .LBB19_160
-	cbnz	w0, .LBB19_161
-	b	.LBB19_143
-.LBB19_159:
+	cbnz	x3, .LBB19_159
+	cbnz	w0, .LBB19_160
+	b	.LBB19_142
+.LBB19_158:
 	mov	w0, #65535
-	b	.LBB19_161
-.LBB19_160:
+	b	.LBB19_160
+.LBB19_159:
 	orr	w0, w0, #0xc000
-.LBB19_161:
+.LBB19_160:
 	lsl	w1, w17, #2
 	lsr	x2, x17, #6
 	and	x1, x1, #0x3e0
@@ -7237,7 +7243,21 @@ get_full_or_part_data:
 	orr	w16, w16, w17, lsl #14
 	and	w16, w16, w0
 	strh	w16, [x15]
-	b	.LBB19_143
+	b	.LBB19_142
+.LBB19_161:
+	sub	w8, w23, w28
+	mul	w9, w28, w12
+	ldr	x10, [sp, #40]
+	mov	w1, wzr
+	mul	w8, w8, w12
+	mov	x24, x12
+	add	x21, x10, w9, sxtw
+	sxtw	x2, w8
+	mov	x0, x21
+	bl	memset
+	mov	x10, x24
+	cmp	w23, w28
+	b.gt	.LBB19_136
 .LBB19_162:
 	mov	w8, #1
 .LBB19_163:
@@ -7245,23 +7265,25 @@ get_full_or_part_data:
 	and	w9, w8, #0x1
 	cmp	w12, #2
 	b.ne	.LBB19_165
-	strb	w9, [x23, #105]
+	ldur	x10, [x29, #-24]
+	strb	w9, [x10, #105]
 	b	.LBB19_166
 .LBB19_165:
-	strb	w9, [x23, #104]
+	ldur	x10, [x29, #-24]
+	strb	w9, [x10, #104]
 .LBB19_166:
 	ldr	w9, [x19, #1792]
 	cmp	w9, #2
 	b.ge	.LBB19_168
 .LBB19_167:
-	ldp	x20, x19, [sp, #208]
-	ldp	x22, x21, [sp, #192]
-	ldp	x24, x23, [sp, #176]
-	ldp	x26, x25, [sp, #160]
-	ldp	x28, x27, [sp, #144]
-	ldp	x29, x30, [sp, #128]
+	ldp	x20, x19, [sp, #192]
+	ldp	x22, x21, [sp, #176]
+	ldp	x24, x23, [sp, #160]
+	ldp	x26, x25, [sp, #144]
+	ldp	x28, x27, [sp, #128]
+	ldp	x29, x30, [sp, #112]
 	ldr	x30, [x18, #-8]!
-	add	sp, sp, #224
+	add	sp, sp, #208
 	ret
 .LBB19_168:
 	adrp	x9, .L.str.111
@@ -12948,7 +12970,7 @@ ebc_pm:
 
 	.type	.L.str.2,@object
 .L.str.2:
-	.asciz	"10.10"
+	.asciz	"10.11"
 	.size	.L.str.2, 6
 
 	.type	global_ebc,@object
