@@ -1100,7 +1100,8 @@ void rkcif_write_register(struct rkcif_device *dev,
 				csi_offset = dev->csi_host_idx * 0x200;
 			else
 				csi_offset = 0x100 + dev->csi_host_idx * 0x100;
-		} else if (dev->chip_id == CHIP_RV1126B_CIF) {
+		} else if (dev->chip_id == CHIP_RV1126B_CIF ||
+			   dev->chip_id == CHIP_RK3572_CIF) {
 			csi_offset = dev->csi_host_idx * 0x200;
 		}
 	}
@@ -1144,7 +1145,8 @@ void rkcif_write_register_or(struct rkcif_device *dev,
 				csi_offset = dev->csi_host_idx * 0x200;
 			else
 				csi_offset = 0x100 + dev->csi_host_idx * 0x100;
-		} else if (dev->chip_id == CHIP_RV1126B_CIF) {
+		} else if (dev->chip_id == CHIP_RV1126B_CIF ||
+			   dev->chip_id == CHIP_RK3572_CIF) {
 			csi_offset = dev->csi_host_idx * 0x200;
 		}
 	}
@@ -1191,7 +1193,8 @@ void rkcif_write_register_and(struct rkcif_device *dev,
 				csi_offset = dev->csi_host_idx * 0x200;
 			else
 				csi_offset = 0x100 + dev->csi_host_idx * 0x100;
-		} else if (dev->chip_id == CHIP_RV1126B_CIF) {
+		} else if (dev->chip_id == CHIP_RV1126B_CIF ||
+			   dev->chip_id == CHIP_RK3572_CIF) {
 			csi_offset = dev->csi_host_idx * 0x200;
 		}
 	}
@@ -1239,7 +1242,8 @@ unsigned int rkcif_read_register(struct rkcif_device *dev,
 				csi_offset = dev->csi_host_idx * 0x200;
 			else
 				csi_offset = 0x100 + dev->csi_host_idx * 0x100;
-		} else if (dev->chip_id == CHIP_RV1126B_CIF) {
+		} else if (dev->chip_id == CHIP_RV1126B_CIF ||
+			   dev->chip_id == CHIP_RK3572_CIF) {
 			csi_offset = dev->csi_host_idx * 0x200;
 		}
 	}
@@ -1344,6 +1348,12 @@ void rkcif_enable_dvp_clk_dual_edge(struct rkcif_device *dev, bool on)
 				rkcif_write_grf_reg(dev, CIF_REG_GRF_CIFIO_CON, val);
 			else
 				rkcif_write_grf_reg(dev, CIF_REG_GRF_CIFIO_CON1, val);
+		} else if (dev->chip_id == CHIP_RK3572_CIF) {
+			if (on)
+				val = RK3572_CIF_PCLK_DUAL_EDGE;
+			else
+				val = RK3572_CIF_PCLK_SINGLE_EDGE;
+			rkcif_write_grf_reg(dev, CIF_REG_GRF_CIFIO_CON, val);
 		}
 	}
 
@@ -1402,6 +1412,11 @@ void rkcif_config_dvp_clk_sampling_edge(struct rkcif_device *dev,
 			else
 				rkcif_write_grf_reg(dev, CIF_REG_GRF_CIFIO_CON1, val);
 			return;
+		} else if (dev->chip_id == CHIP_RK3572_CIF) {
+			if (edge == RKCIF_CLK_RISING)
+				val = RK3572_CIF_PCLK_SAMPLING_EDGE_RISING;
+			else
+				val = RK3572_CIF_PCLK_SAMPLING_EDGE_FALLING;
 		}
 		rkcif_write_grf_reg(dev, CIF_REG_GRF_CIFIO_CON, val);
 	}
@@ -1494,14 +1509,61 @@ static int rkcif_pipeline_close(struct rkcif_pipeline *p)
 	return 0;
 }
 
+static void rkcif_quick_stream_one_dev(struct rkcif_device *dev, int on,
+				       bool *is_streaming, const char *role,
+				       int idx)
+{
+	int ret;
+	int j;
+
+	if (*is_streaming)
+		goto out;
+
+	if (dev->sditf_cnt == 1) {
+		/*
+		 * Skip without marking is_streaming when terminal_sensor is
+		 * not ready yet, so a later entry can retry.
+		 */
+		if (!dev->terminal_sensor.sd)
+			goto out;
+
+		ret = v4l2_subdev_call(dev->terminal_sensor.sd, core, ioctl,
+				       RKMODULE_SET_QUICK_STREAM, &on);
+		if (ret)
+			dev_info(dev->dev,
+				 "set RKMODULE_SET_QUICK_STREAM failed\n");
+	} else {
+		for (j = 0; j < dev->sditf_cnt; j++) {
+			ret = v4l2_subdev_call(dev->sditf[j]->sensor_sd, core,
+					       ioctl, RKMODULE_SET_QUICK_STREAM,
+					       &on);
+			if (ret)
+				dev_info(dev->dev,
+					 "set RKMODULE_SET_QUICK_STREAM failed\n");
+		}
+	}
+	*is_streaming = true;
+
+out:
+	v4l2_dbg(3, rkcif_debug, &dev->v4l2_dev,
+		 "quick stream in sync mode, %s[%d]\n", role, idx);
+}
+
+static void rkcif_quick_stream_sync_devs(struct rkcif_sync_dev *sync_devs,
+					 int on, const char *role)
+{
+	int i;
+
+	for (i = 0; i < sync_devs->count; i++)
+		rkcif_quick_stream_one_dev(sync_devs->cif_dev[i], on,
+					   &sync_devs->is_streaming[i],
+					   role, i);
+}
+
 void rkcif_set_sensor_streamon_in_sync_mode(struct rkcif_device *cif_dev)
 {
 	struct rkcif_hw *hw = cif_dev->hw_dev;
-	struct rkcif_device *dev = NULL;
-	int i = 0, j = 0;
 	int on = 1;
-	int ret = 0;
-	bool is_streaming = false;
 	struct rkcif_multi_sync_config *sync_config;
 
 	if (!cif_dev->sync_cfg.type)
@@ -1520,111 +1582,14 @@ void rkcif_set_sensor_streamon_in_sync_mode(struct rkcif_device *cif_dev)
 	    sync_config->mode == RKCIF_SOFT_SYNC ||
 	    sync_config->mode == RKCIF_EXT_MASTER ||
 	    sync_config->mode == RKCIF_EXT_SLAVE) {
-		for (i = 0; i < sync_config->slave.count; i++) {
-			dev = sync_config->slave.cif_dev[i];
-			is_streaming = sync_config->slave.is_streaming[i];
-			if (!is_streaming) {
-				if (dev->sditf_cnt == 1) {
-					ret = v4l2_subdev_call(dev->terminal_sensor.sd, core, ioctl,
-							       RKMODULE_SET_QUICK_STREAM, &on);
-					if (ret)
-						dev_info(dev->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				} else {
-					for (j = 0; j < dev->sditf_cnt; j++)
-						ret |= v4l2_subdev_call(dev->sditf[j]->sensor_sd,
-									core,
-									ioctl,
-									RKMODULE_SET_QUICK_STREAM,
-									&on);
-					if (ret)
-						dev_info(dev->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				}
-				sync_config->slave.is_streaming[i] = true;
-			}
-			v4l2_dbg(3, rkcif_debug, &dev->v4l2_dev,
-				 "quick stream in sync mode, slave_dev[%d]\n", i);
-
-		}
-		for (i = 0; i < sync_config->ext_master.count; i++) {
-			dev = sync_config->ext_master.cif_dev[i];
-			is_streaming = sync_config->ext_master.is_streaming[i];
-			if (!is_streaming) {
-				if (dev->sditf_cnt == 1) {
-					ret = v4l2_subdev_call(dev->terminal_sensor.sd, core, ioctl,
-							       RKMODULE_SET_QUICK_STREAM, &on);
-					if (ret)
-						dev_info(dev->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				} else {
-					for (j = 0; j < dev->sditf_cnt; j++)
-						ret |= v4l2_subdev_call(dev->sditf[j]->sensor_sd,
-									core,
-									ioctl,
-									RKMODULE_SET_QUICK_STREAM,
-									&on);
-					if (ret)
-						dev_info(dev->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				}
-				sync_config->ext_master.is_streaming[i] = true;
-			}
-			v4l2_dbg(3, rkcif_debug, &dev->v4l2_dev,
-				 "quick stream in sync mode, ext_master_dev[%d]\n", i);
-		}
-		for (i = 0; i < sync_config->int_master.count; i++) {
-			dev = sync_config->int_master.cif_dev[i];
-			is_streaming = sync_config->int_master.is_streaming[i];
-			if (!is_streaming) {
-				if (dev->sditf_cnt == 1) {
-					ret = v4l2_subdev_call(dev->terminal_sensor.sd, core, ioctl,
-							       RKMODULE_SET_QUICK_STREAM, &on);
-					if (ret)
-						dev_info(hw->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				} else {
-					for (j = 0; j < dev->sditf_cnt; j++)
-						ret |= v4l2_subdev_call(dev->sditf[j]->sensor_sd,
-									core,
-									ioctl,
-									RKMODULE_SET_QUICK_STREAM,
-									&on);
-					if (ret)
-						dev_info(dev->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				}
-				sync_config->int_master.is_streaming[i] = true;
-			}
-			v4l2_dbg(3, rkcif_debug, &dev->v4l2_dev,
-				 "quick stream in sync mode, int_master_dev[%d]\n", i);
-		}
-		for (i = 0; i < sync_config->soft_sync.count; i++) {
-			dev = sync_config->soft_sync.cif_dev[i];
-			is_streaming = sync_config->soft_sync.is_streaming[i];
-			if (!is_streaming) {
-				if (dev->sditf_cnt == 1) {
-					ret = v4l2_subdev_call(dev->terminal_sensor.sd, core, ioctl,
-							       RKMODULE_SET_QUICK_STREAM, &on);
-					if (ret)
-						dev_info(hw->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				} else {
-					for (j = 0; j < dev->sditf_cnt; j++)
-						ret |= v4l2_subdev_call(dev->sditf[j]->sensor_sd,
-									core,
-									ioctl,
-									RKMODULE_SET_QUICK_STREAM,
-									&on);
-					if (ret)
-						dev_info(dev->dev,
-							 "set RKMODULE_SET_QUICK_STREAM failed\n");
-				}
-				sync_config->soft_sync.is_streaming[i] = true;
-			}
-			v4l2_dbg(3, rkcif_debug, &dev->v4l2_dev,
-				 "quick stream in sync mode, soft_sync[%d]\n", i);
-		}
+		rkcif_quick_stream_sync_devs(&sync_config->slave, on,
+					     "slave_dev");
+		rkcif_quick_stream_sync_devs(&sync_config->ext_master, on,
+					     "ext_master_dev");
+		rkcif_quick_stream_sync_devs(&sync_config->int_master, on,
+					     "int_master_dev");
+		rkcif_quick_stream_sync_devs(&sync_config->soft_sync, on,
+					     "soft_sync");
 	}
 	mutex_unlock(&hw->dev_lock);
 }
@@ -2608,8 +2573,9 @@ static void rkcif_set_sensor_stream(struct work_struct *work)
 						    sensor_work);
 
 	mutex_lock(&cif_dev->stream_lock);
-	if ((atomic_read(&cif_dev->sensor_off) && sensor_work->on == 0) ||
-	    (!atomic_read(&cif_dev->sensor_off) && sensor_work->on == 1)) {
+	if (cif_dev->terminal_sensor.sd &&
+	    ((atomic_read(&cif_dev->sensor_off) && sensor_work->on == 0) ||
+	     (!atomic_read(&cif_dev->sensor_off) && sensor_work->on == 1))) {
 		v4l2_subdev_call(cif_dev->terminal_sensor.sd,
 				core, ioctl,
 				RKMODULE_SET_QUICK_STREAM,
@@ -2830,6 +2796,8 @@ static void rkcif_exp_work(struct work_struct *exp_work)
 			__func__, __LINE__);
 		return;
 	}
+	if (!dev->terminal_sensor.sd)
+		return;
 	priv = dev->sditf[id];
 	if (stream->frame_idx != 0)
 		sditf_event_inc_sof(priv);
@@ -3161,12 +3129,13 @@ int rkcif_plat_uninit(struct rkcif_device *cif_dev)
 {
 	int stream_num = 0;
 
-	if (cif_dev->active_sensor->mbus.type == V4L2_MBUS_CCP2)
-		rkcif_unregister_lvds_subdev(cif_dev);
-
-	if (cif_dev->active_sensor->mbus.type == V4L2_MBUS_BT656 ||
-	    cif_dev->active_sensor->mbus.type == V4L2_MBUS_PARALLEL)
-		rkcif_unregister_dvp_sof_subdev(cif_dev);
+	/*
+	 * Do not use active_sensor here: remove can run without ever
+	 * streaming / updating sensor info. Unregister helpers are
+	 * idempotent when the subdev was never registered.
+	 */
+	rkcif_unregister_lvds_subdev(cif_dev);
+	rkcif_unregister_dvp_sof_subdev(cif_dev);
 
 	media_device_unregister(&cif_dev->media_dev);
 	v4l2_device_unregister(&cif_dev->v4l2_dev);
