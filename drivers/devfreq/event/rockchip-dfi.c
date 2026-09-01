@@ -59,6 +59,10 @@
 #define RK3538_PMUGRF_OS_REG2		0x1008
 #define RK3538_PMUGRF_OS_REG3		0x100c
 
+#define RK3572_PMU1_GRF_OS_REG2		0x1008
+#define RK3572_PMU1_GRF_OS_REG3		0x100c
+#define RK3572_PMU1_GRF_OS_REG6		0x1018
+
 #define RV1126B_PMUGRF_OS_REG2		(0x208 + 0x30000)
 #define RV1126B_PMUGRF_OS_REG3		(0x20c + 0x30000)
 
@@ -106,7 +110,8 @@ enum {
 	LPDDR4 = 7,
 	LPDDR4X = 8,
 	LPDDR5 = 9,
-	DDR5 = 10,
+	LPDDR5X = 10,
+	DDR5 = 11,
 	UNUSED = 0xFF
 };
 
@@ -410,7 +415,7 @@ static void rockchip_dfi_start_hardware_counter(struct devfreq_event_dev *edev)
 	if (info->dram_dynamic_info_reg)
 		regmap_read(info->regmap_pmugrf, info->dram_dynamic_info_reg, &val_6);
 
-	if (info->dram_type == LPDDR5) {
+	if (info->dram_type == LPDDR5 || info->dram_type == LPDDR5X) {
 		info->lp5_bank_mode = READ_LP5_BANK_MODE(val_6);
 		info->lp5_ckr = READ_LP5_CKR(val_6);
 	}
@@ -434,7 +439,7 @@ static void rockchip_dfi_start_hardware_counter(struct devfreq_event_dev *edev)
 			writel_relaxed(DDR2_3_EN, dfi_regs + i * mon_idx + ctrl0);
 		} else if (info->dram_type == DDR4) {
 			writel_relaxed(DDR4_EN, dfi_regs + i * mon_idx + ctrl0);
-		} else if (info->dram_type == LPDDR5) {
+		} else if (info->dram_type == LPDDR5 || info->dram_type == LPDDR5X) {
 			if (info->mon_version < 0x40)
 				writel_relaxed(LPDDR5_EN | LPDDR5_BANK_MODE(info->lp5_bank_mode),
 					       dfi_regs + i * mon_idx + ctrl0);
@@ -498,7 +503,7 @@ static int rockchip_dfi_get_busier_ch(struct devfreq_event_dev *edev)
 				info->mon_access_num + i * mon_idx);
 		if (info->dram_type == LPDDR4 || info->dram_type == LPDDR4X)
 			tmp *= 8;
-		else if (info->dram_type == LPDDR5)
+		else if (info->dram_type == LPDDR5 || info->dram_type == LPDDR5X)
 			tmp *= 16 / (4 << info->lp5_ckr);
 		else
 			tmp *= 4;
@@ -968,6 +973,50 @@ static __maybe_unused __init int rk3562_dfi_init(struct platform_device *pdev,
 	return 0;
 }
 
+static __maybe_unused __init int rk3572_dfi_init(struct platform_device *pdev,
+						 struct rockchip_dfi *data,
+						 struct devfreq_event_desc *desc)
+{
+	struct device_node *np = pdev->dev.of_node, *node;
+	u32 val_2, val_3;
+
+	data->regs = devm_platform_ioremap_resource(pdev, 0);
+	if (IS_ERR(data->regs))
+		return PTR_ERR(data->regs);
+
+	data->clk[0] = devm_clk_get(&pdev->dev, "pclk_ddr_mon");
+	if (IS_ERR(data->clk[0]))
+		return PTR_ERR(data->clk[0]);
+
+	node = of_parse_phandle(np, "rockchip,pmu", 0);
+	if (!node)
+		return -ENODEV;
+
+	data->regmap_pmugrf = syscon_node_to_regmap(node);
+	of_node_put(node);
+	if (IS_ERR(data->regmap_pmugrf))
+		return PTR_ERR(data->regmap_pmugrf);
+
+	regmap_read(data->regmap_pmugrf, RK3572_PMU1_GRF_OS_REG2, &val_2);
+	regmap_read(data->regmap_pmugrf, RK3572_PMU1_GRF_OS_REG3, &val_3);
+	if (READ_SYSREG_VERSION(val_3) >= 0x3)
+		data->dram_type = READ_DRAMTYPE_INFO_V3(val_2, val_3);
+	else
+		data->dram_type = READ_DRAMTYPE_INFO(val_2);
+
+	data->dram_dynamic_info_reg = RK3572_PMU1_GRF_OS_REG6;
+	data->ch_msk = 1;
+
+	if (data->dram_type == LPDDR5 || data->dram_type == LPDDR5X)
+		data->count_rate = 1;
+	else
+		data->count_rate = 2;
+
+	desc->ops = &rockchip_dfi_ops;
+
+	return 0;
+}
+
 static const struct of_device_id rockchip_dfi_id_match[] = {
 #ifdef CONFIG_CPU_PX30
 	{ .compatible = "rockchip,px30-dfi", .data = px30_dfi_init },
@@ -1001,6 +1050,9 @@ static const struct of_device_id rockchip_dfi_id_match[] = {
 #endif
 #ifdef CONFIG_CPU_RK3568
 	{ .compatible = "rockchip,rk3568-dfi", .data = px30_dfi_init },
+#endif
+#ifdef CONFIG_CPU_RK3572
+	{ .compatible = "rockchip,rk3572-dfi", .data = rk3572_dfi_init },
 #endif
 #ifdef CONFIG_CPU_RK3576
 	{ .compatible = "rockchip,rk3576-dfi", .data = rk3576_dfi_init },
