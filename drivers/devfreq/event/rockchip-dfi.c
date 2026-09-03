@@ -67,6 +67,13 @@
 #define RV1126B_PMUGRF_OS_REG3		(0x20c + 0x30000)
 
 #define MAX_DMC_NUM_CH			4
+/*
+ * The window limit below which the 32 bit ddrmon counters are
+ * guaranteed not to wrap (they wrap after ~4s at a 2112MHz ddr clock in 1:1:2 mode).
+ * Windows beyond it are resampled with DFI_FALLBACK_WINDOW_MS below.
+ */
+#define DFI_COUNT_WINDOW_MAX_NS		(2 * NSEC_PER_SEC)
+#define DFI_FALLBACK_WINDOW_MS		50
 #define READ_DRAMTYPE_INFO(n)		(((n) >> 13) & 0x7)
 #define READ_CH_INFO(n)			(((n) >> 28) & 0x3)
 #define READ_DRAMTYPE_INFO_V3(n, m)	((((n) >> 13) & 0x7) | ((((m) >> 12) & 0x3) << 3))
@@ -154,6 +161,7 @@ struct rockchip_dfi {
 	 * each bit represent a channel
 	 */
 	u32 ch_msk;
+	u64 last_read_ns;
 };
 
 static void rk3128_dfi_start_hardware_counter(struct devfreq_event_dev *edev)
@@ -208,7 +216,7 @@ static int rk3128_dfi_get_event(struct devfreq_event_dev *edev,
 	regmap_read(info->regmap_grf, RK3128_GRF_DFI_RDNUM, &dfi_rd);
 	regmap_read(info->regmap_grf, RK3128_GRF_DFI_TIMERVAL, &dfi_timer);
 
-	edata->load_count = (dfi_wr + dfi_rd) * 4;
+	edata->load_count = ((u64)dfi_wr + dfi_rd) * 4;
 	edata->total_count = dfi_timer;
 
 	rk3128_dfi_start_hardware_counter(edev);
@@ -261,7 +269,7 @@ static int rk3288_dfi_set_event(struct devfreq_event_dev *edev)
 static int rk3288_dfi_get_busier_ch(struct devfreq_event_dev *edev)
 {
 	struct rockchip_dfi *info = devfreq_event_get_drvdata(edev);
-	u32 tmp, max = 0;
+	u64 tmp, max = 0;
 	u32 i, busier_ch = 0;
 	u32 rd_count, wr_count, total_count;
 
@@ -277,7 +285,7 @@ static int rk3288_dfi_get_busier_ch(struct devfreq_event_dev *edev)
 			    RK3288_GRF_SOC_STATUS(12 + i * 4), &rd_count);
 		regmap_read(info->regmap_grf,
 			    RK3288_GRF_SOC_STATUS(14 + i * 4), &total_count);
-		info->ch_usage[i].access = (wr_count + rd_count) * 4;
+		info->ch_usage[i].access = ((u64)wr_count + rd_count) * 4;
 		info->ch_usage[i].total = total_count;
 		tmp = info->ch_usage[i].access;
 		if (tmp > max) {
@@ -364,7 +372,7 @@ static int rk3368_dfi_get_event(struct devfreq_event_dev *edev,
 	regmap_read(info->regmap_grf, RK3368_GRF_SOC_STATUS10, &dfi1_rd);
 	regmap_read(info->regmap_grf, RK3368_GRF_SOC_STATUS8, &dfi_timer);
 
-	edata->load_count = (dfi0_wr + dfi0_rd + dfi1_wr + dfi1_rd) * 2;
+	edata->load_count = ((u64)dfi0_wr + dfi0_rd + dfi1_wr + dfi1_rd) * 2;
 	edata->total_count = dfi_timer;
 
 	rk3368_dfi_start_hardware_counter(edev);
@@ -477,7 +485,7 @@ static void rockchip_dfi_stop_hardware_counter(struct devfreq_event_dev *edev)
 static int rockchip_dfi_get_busier_ch(struct devfreq_event_dev *edev)
 {
 	struct rockchip_dfi *info = devfreq_event_get_drvdata(edev);
-	u32 tmp, max = 0;
+	u64 tmp, max = 0;
 	u32 i, busier_ch = 0;
 	void __iomem *dfi_regs = info->regs;
 	u32 mon_idx = 0x14, count_rate = 1;
@@ -491,16 +499,21 @@ static int rockchip_dfi_get_busier_ch(struct devfreq_event_dev *edev)
 
 	/* Find out which channel is busier */
 	for (i = 0; i < MAX_DMC_NUM_CH; i++) {
+		u32 access_num, count_num;
+
 		if (!(info->ch_msk & BIT(i)))
 			continue;
 
+		count_num = readl_relaxed(dfi_regs +
+				info->mon_count_num + i * mon_idx);
+
 		/* rk3588 counter is dfi clk rate */
-		info->ch_usage[i].total = readl_relaxed(dfi_regs +
-				info->mon_count_num + i * mon_idx) * count_rate;
+		info->ch_usage[i].total = (u64)count_num * count_rate;
 
 		/* LPDDR5 LPDDR4 and LPDDR4X BL = 16,other DDR type BL = 8 */
-		tmp = readl_relaxed(dfi_regs +
+		access_num = readl_relaxed(dfi_regs +
 				info->mon_access_num + i * mon_idx);
+		tmp = access_num;
 		if (info->dram_type == LPDDR4 || info->dram_type == LPDDR4X)
 			tmp *= 8;
 		else if (info->dram_type == LPDDR5 || info->dram_type == LPDDR5X)
@@ -514,7 +527,10 @@ static int rockchip_dfi_get_busier_ch(struct devfreq_event_dev *edev)
 			max = tmp;
 		}
 	}
+
 	rockchip_dfi_start_hardware_counter(edev);
+
+	info->last_read_ns = ktime_get_boottime_ns();
 
 	return busier_ch;
 }
@@ -596,11 +612,28 @@ static int rockchip_dfi_get_event(struct devfreq_event_dev *edev,
 	struct rockchip_dfi *info = devfreq_event_get_drvdata(edev);
 	int busier_ch;
 	unsigned long flags;
+	u64 now, window;
 	int ret;
 
 	ret = rockchip_dfi_clk_enable(info);
 	if (ret)
 		return ret;
+
+	/*
+	 * Without a periodic poller (e.g. the userspace governor) the
+	 * window since the last read is unknown or so long that the 32
+	 * bit counters have wrapped. Restart the counters and sample a
+	 * fixed short window instead, so a single read also reports a
+	 * load consistent with the periodic polling.
+	 */
+	now = ktime_get_boottime_ns();
+	window = info->last_read_ns ? now - info->last_read_ns : 0;
+	if (!window || window > DFI_COUNT_WINDOW_MAX_NS) {
+		rockchip_dfi_stop_hardware_counter(edev);
+		rockchip_dfi_start_hardware_counter(edev);
+		info->last_read_ns = ktime_get_boottime_ns();
+		msleep(DFI_FALLBACK_WINDOW_MS);
+	}
 
 	local_irq_save(flags);
 	busier_ch = rockchip_dfi_get_busier_ch(edev);
