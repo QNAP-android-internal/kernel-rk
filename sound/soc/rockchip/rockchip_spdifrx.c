@@ -15,7 +15,6 @@
 #include <linux/pm_runtime.h>
 #include <linux/regmap.h>
 #include <linux/reset.h>
-#include <linux/timer.h>
 #include <linux/workqueue.h>
 #include <sound/asoundef.h>
 #include <sound/dmaengine_pcm.h>
@@ -24,6 +23,9 @@
 #include "rockchip_spdifrx.h"
 
 #define QUIRK_ALWAYS_ON		BIT(0)
+#define WAIT_TIME_MS_MAX	10000
+#define FIFO_WORK_DELAY_MS	100
+#define NON_LINER_WORK_DELAY_MS	100
 
 struct rk_spdifrx_info {
 	int sync;
@@ -48,16 +50,16 @@ struct rk_spdifrx_dev {
 	struct rk_spdifrx_info info;
 	struct snd_soc_dai *dai;
 	struct snd_pcm_substream *substream;
-	struct timer_list debounce_timer;
-	struct timer_list non_liner_timer;
-	struct timer_list fifo_timer;
-	struct work_struct xrun_work;
+	struct delayed_work debounce_work;
+	struct delayed_work non_liner_work;
+	struct delayed_work fifo_work;
 	unsigned int mclk_rate;
 	unsigned int version;
+	unsigned int wait_time;
 	int irq;
-	bool cdr_count_avg;
 	bool need_reset;
 	bool fs_monitor;
+	bool spurious_xrun;
 };
 
 static const struct spdifrx_of_quirks {
@@ -74,8 +76,13 @@ static int rk_spdifrx_runtime_suspend(struct device *dev)
 {
 	struct rk_spdifrx_dev *spdifrx = dev_get_drvdata(dev);
 
+	regcache_cache_only(spdifrx->regmap, true);
 	clk_disable_unprepare(spdifrx->mclk);
 	clk_disable_unprepare(spdifrx->hclk);
+
+	reset_control_assert(spdifrx->reset);
+	udelay(1);
+	reset_control_deassert(spdifrx->reset);
 
 	return 0;
 }
@@ -93,11 +100,22 @@ static int rk_spdifrx_runtime_resume(struct device *dev)
 
 	ret = clk_prepare_enable(spdifrx->hclk);
 	if (ret) {
+		clk_disable_unprepare(spdifrx->mclk);
 		dev_err(spdifrx->dev, "hclk clock enable failed %d\n", ret);
 		return ret;
 	}
 
-	return 0;
+	regcache_cache_only(spdifrx->regmap, false);
+	regcache_mark_dirty(spdifrx->regmap);
+
+	ret = regcache_sync(spdifrx->regmap);
+	if (ret) {
+		clk_disable_unprepare(spdifrx->mclk);
+		clk_disable_unprepare(spdifrx->hclk);
+		regcache_cache_only(spdifrx->regmap, true);
+	}
+
+	return ret;
 }
 
 static int rk_spdifrx_hw_params(struct snd_pcm_substream *substream,
@@ -107,22 +125,16 @@ static int rk_spdifrx_hw_params(struct snd_pcm_substream *substream,
 	struct rk_spdifrx_dev *spdifrx = snd_soc_dai_get_drvdata(dai);
 
 	regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
-			   SPDIFRX_INTEN_SYNCIE_MASK |
-			   SPDIFRX_INTEN_NSYNCIE_MASK |
-			   SPDIFRX_INTEN_BTEIE_MASK |
-			   SPDIFRX_INTEN_NPSPIE_MASK |
-			   SPDIFRX_INTEN_BMDEIE_MASK |
-			   SPDIFRX_INTEN_PEIE_MASK |
-			   SPDIFRX_INTEN_CSCIE_MASK |
-			   SPDIFRX_INTEN_NVLDIE_MASK,
-			   SPDIFRX_INTEN_SYNCIE_EN |
-			   SPDIFRX_INTEN_NSYNCIE_EN |
-			   SPDIFRX_INTEN_BTEIE_EN |
-			   SPDIFRX_INTEN_NPSPIE_EN |
-			   SPDIFRX_INTEN_BMDEIE_EN |
-			   SPDIFRX_INTEN_PEIE_EN |
-			   SPDIFRX_INTEN_CSCIE_EN |
-			   SPDIFRX_INTEN_NVLDIE_EN);
+			   SPDIFRX_INTEN_SYNCIE_MASK | SPDIFRX_INTEN_NSYNCIE_MASK |
+			   SPDIFRX_INTEN_BTEIE_MASK | SPDIFRX_INTEN_NPSPIE_MASK |
+			   SPDIFRX_INTEN_BMDEIE_MASK | SPDIFRX_INTEN_PEIE_MASK |
+			   SPDIFRX_INTEN_CSCIE_MASK | SPDIFRX_INTEN_NVLDIE_MASK |
+			   SPDIFRX_INTEN_FSCHGIE_MASK,
+			   SPDIFRX_INTEN_SYNCIE_EN | SPDIFRX_INTEN_NSYNCIE_EN |
+			   SPDIFRX_INTEN_BTEIE_EN | SPDIFRX_INTEN_NPSPIE_EN |
+			   SPDIFRX_INTEN_BMDEIE_EN | SPDIFRX_INTEN_PEIE_EN |
+			   SPDIFRX_INTEN_CSCIE_EN | SPDIFRX_INTEN_NVLDIE_EN |
+			   SPDIFRX_INTEN_FSCHGIE_EN);
 	regmap_update_bits(spdifrx->regmap, SPDIFRX_DMACR,
 			   SPDIFRX_DMACR_RDL_MASK, SPDIFRX_DMACR_RDL(8));
 	regmap_update_bits(spdifrx->regmap, SPDIFRX_CDR,
@@ -135,6 +147,9 @@ static int rk_spdifrx_hw_params(struct snd_pcm_substream *substream,
 	spdifrx->info.sample_width_last = 0;
 	spdifrx->info.liner_pcm_last = 1;
 	spdifrx->substream = substream;
+
+	if (spdifrx->wait_time)
+		substream->wait_time = spdifrx->wait_time;
 
 	if (spdifrx->version >= SPDIFRX_VER_2312) {
 		switch (params_format(params)) {
@@ -151,11 +166,6 @@ static int rk_spdifrx_hw_params(struct snd_pcm_substream *substream,
 			break;
 		}
 	}
-
-	if (params_rate(params) >= 44100)
-		spdifrx->cdr_count_avg = true;
-	else
-		spdifrx->cdr_count_avg = false;
 
 	return 0;
 }
@@ -189,13 +199,15 @@ static int rk_spdifrx_trigger(struct snd_pcm_substream *substream,
 					 SPDIFRX_EN_MASK,
 					 SPDIFRX_EN);
 		if (!spdifrx->fs_monitor) {
-			mod_timer(&spdifrx->fifo_timer, jiffies + msecs_to_jiffies(1000));
-			dev_dbg(spdifrx->dev, "start fifo timer\n");
+			mod_delayed_work(system_unbound_wq, &spdifrx->fifo_work,
+					 msecs_to_jiffies(FIFO_WORK_DELAY_MS));
+			dev_dbg(spdifrx->dev, "trigger start fifo work\n");
 		}
 		break;
 	case SNDRV_PCM_TRIGGER_SUSPEND:
 	case SNDRV_PCM_TRIGGER_STOP:
 	case SNDRV_PCM_TRIGGER_PAUSE_PUSH:
+		cancel_delayed_work(&spdifrx->fifo_work);
 		ret = regmap_update_bits(spdifrx->regmap, SPDIFRX_DMACR,
 					 SPDIFRX_DMACR_RDE_MASK,
 					 SPDIFRX_DMACR_RDE_DISABLE);
@@ -226,22 +238,16 @@ static int rk_spdifrx_parse_quirks(struct rk_spdifrx_dev *spdifrx)
 
 	if (quirks & QUIRK_ALWAYS_ON) {
 		regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
-				   SPDIFRX_INTEN_SYNCIE_MASK |
-				   SPDIFRX_INTEN_NSYNCIE_MASK |
-				   SPDIFRX_INTEN_BTEIE_MASK |
-				   SPDIFRX_INTEN_NPSPIE_MASK |
-				   SPDIFRX_INTEN_BMDEIE_MASK |
-				   SPDIFRX_INTEN_PEIE_MASK |
-				   SPDIFRX_INTEN_CSCIE_MASK |
-				   SPDIFRX_INTEN_NVLDIE_MASK,
-				   SPDIFRX_INTEN_SYNCIE_EN |
-				   SPDIFRX_INTEN_NSYNCIE_EN |
-				   SPDIFRX_INTEN_BTEIE_EN |
-				   SPDIFRX_INTEN_NPSPIE_EN |
-				   SPDIFRX_INTEN_BMDEIE_EN |
-				   SPDIFRX_INTEN_PEIE_EN |
-				   SPDIFRX_INTEN_CSCIE_EN |
-				   SPDIFRX_INTEN_NVLDIE_EN);
+				   SPDIFRX_INTEN_SYNCIE_MASK | SPDIFRX_INTEN_NSYNCIE_MASK |
+				   SPDIFRX_INTEN_BTEIE_MASK | SPDIFRX_INTEN_NPSPIE_MASK |
+				   SPDIFRX_INTEN_BMDEIE_MASK | SPDIFRX_INTEN_PEIE_MASK |
+				   SPDIFRX_INTEN_CSCIE_MASK | SPDIFRX_INTEN_NVLDIE_MASK |
+				   SPDIFRX_INTEN_FSCHGIE_MASK,
+				   SPDIFRX_INTEN_SYNCIE_EN | SPDIFRX_INTEN_NSYNCIE_EN |
+				   SPDIFRX_INTEN_BTEIE_EN | SPDIFRX_INTEN_NPSPIE_EN |
+				   SPDIFRX_INTEN_BMDEIE_EN | SPDIFRX_INTEN_PEIE_EN |
+				   SPDIFRX_INTEN_CSCIE_EN | SPDIFRX_INTEN_NVLDIE_EN |
+				   SPDIFRX_INTEN_FSCHGIE_EN);
 
 		pm_runtime_forbid(spdifrx->dev);
 	}
@@ -256,6 +262,7 @@ static int rk_spdifrx_sync_get(struct snd_kcontrol *kcontrol,
 	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
 
 	ucontrol->value.integer.value[0] = spdifrx->info.sync;
+
 	return 0;
 }
 
@@ -267,6 +274,7 @@ static int rk_spdifrx_sample_rate_get(struct snd_kcontrol *kcontrol,
 
 	ucontrol->value.integer.value[0] = spdifrx->info.sample_rate_src;
 	ucontrol->value.integer.value[1] = spdifrx->info.sample_rate_cal;
+
 	return 0;
 }
 
@@ -277,6 +285,7 @@ static int rk_spdifrx_debounce_time_get(struct snd_kcontrol *kcontrol,
 	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
 
 	ucontrol->value.integer.value[0] = spdifrx->info.debounce_time_ms;
+
 	return 0;
 }
 
@@ -287,6 +296,7 @@ static int rk_spdifrx_debounce_time_put(struct snd_kcontrol *kcontrol,
 	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
 
 	spdifrx->info.debounce_time_ms = ucontrol->value.integer.value[0];
+
 	return 0;
 }
 
@@ -297,6 +307,7 @@ static int rk_spdifrx_sample_width_get(struct snd_kcontrol *kcontrol,
 	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
 
 	ucontrol->value.integer.value[0] = spdifrx->info.sample_width;
+
 	return 0;
 }
 
@@ -307,6 +318,92 @@ static int rk_spdifrx_liner_pcm_get(struct snd_kcontrol *kcontrol,
 	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
 
 	ucontrol->value.integer.value[0] = spdifrx->info.liner_pcm;
+
+	return 0;
+}
+
+static int rk_spdifrx_wait_time_get(struct snd_kcontrol *kcontrol,
+				    struct snd_ctl_elem_value *ucontrol)
+{
+	struct snd_soc_component *compnt = snd_soc_kcontrol_component(kcontrol);
+	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
+
+	ucontrol->value.integer.value[0] = spdifrx->wait_time;
+
+	return 0;
+}
+
+static int rk_spdifrx_wait_time_put(struct snd_kcontrol *kcontrol,
+				    struct snd_ctl_elem_value *ucontrol)
+{
+	struct snd_soc_component *compnt = snd_soc_kcontrol_component(kcontrol);
+	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
+
+	if (ucontrol->value.integer.value[0] > WAIT_TIME_MS_MAX)
+		return -EINVAL;
+
+	spdifrx->wait_time = ucontrol->value.integer.value[0];
+
+	return 0;
+}
+
+static int rk_spdifrx_usync_threshold_get(struct snd_kcontrol *kcontrol,
+					  struct snd_ctl_elem_value *ucontrol)
+{
+	struct snd_soc_component *compnt = snd_soc_kcontrol_component(kcontrol);
+	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
+	unsigned int val;
+	int ret;
+
+	ret = pm_runtime_resume_and_get(spdifrx->dev);
+	if (ret < 0)
+		return ret;
+
+	regmap_read(spdifrx->regmap, SPDIFRX_CDRST, &val);
+	pm_runtime_put(spdifrx->dev);
+
+	ucontrol->value.integer.value[0] = (val & SPDIFRX_CDRST_NOSTRTHR_MASK) >> 16;
+
+	return 0;
+}
+
+static int rk_spdifrx_usync_threshold_put(struct snd_kcontrol *kcontrol,
+					  struct snd_ctl_elem_value *ucontrol)
+{
+	struct snd_soc_component *compnt = snd_soc_kcontrol_component(kcontrol);
+	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
+	int ret;
+
+	ret = pm_runtime_resume_and_get(spdifrx->dev);
+	if (ret < 0)
+		return ret;
+
+	regmap_update_bits(spdifrx->regmap, SPDIFRX_CDRST, SPDIFRX_CDRST_NOSTRTHR_MASK,
+			   SPDIFRX_CDRST_NOSTRTHR(ucontrol->value.integer.value[0]));
+	pm_runtime_put(spdifrx->dev);
+
+	return 0;
+}
+
+static int rk_spdifrx_spurious_xrun_get(struct snd_kcontrol *kcontrol,
+					struct snd_ctl_elem_value *ucontrol)
+{
+	struct snd_soc_component *compnt = snd_soc_kcontrol_component(kcontrol);
+	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
+
+	ucontrol->value.integer.value[0] = spdifrx->spurious_xrun;
+
+	return 0;
+}
+
+static int rk_spdifrx_spurious_xrun_put(struct snd_kcontrol *kcontrol,
+					struct snd_ctl_elem_value *ucontrol)
+{
+	struct snd_soc_component *compnt = snd_soc_kcontrol_component(kcontrol);
+	struct rk_spdifrx_dev *spdifrx = snd_soc_component_get_drvdata(compnt);
+
+	spdifrx->spurious_xrun = ucontrol->value.integer.value[0];
+
 	return 0;
 }
 
@@ -365,9 +462,43 @@ static int rk_spdifrx_liner_pcm_info(struct snd_kcontrol *kcontrol,
 	return 0;
 }
 
+static int rk_spdifrx_wait_time_info(struct snd_kcontrol *kcontrol,
+				     struct snd_ctl_elem_info *uinfo)
+{
+	uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
+	uinfo->count = 1;
+	uinfo->value.integer.min = 0;
+	uinfo->value.integer.max = WAIT_TIME_MS_MAX;
+	uinfo->value.integer.step = 1;
+
+	return 0;
+}
+
+static int rk_spdifrx_usync_threshold_info(struct snd_kcontrol *kcontrol,
+					  struct snd_ctl_elem_info *uinfo)
+{
+	uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
+	uinfo->count = 1;
+	uinfo->value.integer.min = 0;
+	uinfo->value.integer.max = 0xffff;
+
+	return 0;
+}
+
+static int rk_spdifrx_spurious_xrun_info(struct snd_kcontrol *kcontrol,
+					 struct snd_ctl_elem_info *uinfo)
+{
+	uinfo->type = SNDRV_CTL_ELEM_TYPE_BOOLEAN;
+	uinfo->count = 1;
+	uinfo->value.integer.min = 0;
+	uinfo->value.integer.max = 1;
+
+	return 0;
+}
+
 static struct snd_kcontrol_new rk_spdifrx_controls[] = {
 	{
-		.iface = SNDRV_CTL_ELEM_IFACE_PCM,
+		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
 		.name = "RK SPDIFRX SYNC STATUS",
 		.access = SNDRV_CTL_ELEM_ACCESS_READ |
 			  SNDRV_CTL_ELEM_ACCESS_VOLATILE,
@@ -375,7 +506,7 @@ static struct snd_kcontrol_new rk_spdifrx_controls[] = {
 		.get = rk_spdifrx_sync_get,
 	},
 	{
-		.iface = SNDRV_CTL_ELEM_IFACE_PCM,
+		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
 		.name = "RK SPDIFRX SAMPLE RATE",
 		.access = SNDRV_CTL_ELEM_ACCESS_READ |
 			  SNDRV_CTL_ELEM_ACCESS_VOLATILE,
@@ -390,7 +521,7 @@ static struct snd_kcontrol_new rk_spdifrx_controls[] = {
 		.put = rk_spdifrx_debounce_time_put,
 	},
 	{
-		.iface = SNDRV_CTL_ELEM_IFACE_PCM,
+		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
 		.name = "RK SPDIFRX SAMPLE WIDTH",
 		.access = SNDRV_CTL_ELEM_ACCESS_READ |
 			  SNDRV_CTL_ELEM_ACCESS_VOLATILE,
@@ -398,14 +529,34 @@ static struct snd_kcontrol_new rk_spdifrx_controls[] = {
 		.get = rk_spdifrx_sample_width_get,
 	},
 	{
-		.iface = SNDRV_CTL_ELEM_IFACE_PCM,
+		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
 		.name = "RK SPDIFRX LINER PCM",
 		.access = SNDRV_CTL_ELEM_ACCESS_READ |
 			  SNDRV_CTL_ELEM_ACCESS_VOLATILE,
 		.info = rk_spdifrx_liner_pcm_info,
 		.get = rk_spdifrx_liner_pcm_get,
 	},
-	SOC_SINGLE("RK SPDIFRX USYNC THRESHOLD CNT", SPDIFRX_CDRST, 16, 0xffff, 0),
+	{
+		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
+		.name = "RK SPDIFRX WAIT TIME MS",
+		.info = rk_spdifrx_wait_time_info,
+		.get = rk_spdifrx_wait_time_get,
+		.put = rk_spdifrx_wait_time_put,
+	},
+	{
+		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
+		.name = "RK SPDIFRX USYNC THRESHOLD CNT",
+		.info = rk_spdifrx_usync_threshold_info,
+		.get = rk_spdifrx_usync_threshold_get,
+		.put = rk_spdifrx_usync_threshold_put,
+	},
+	{
+		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
+		.name = "RK SPDIFRX SPURIOUS XRUN",
+		.info = rk_spdifrx_spurious_xrun_info,
+		.get = rk_spdifrx_spurious_xrun_get,
+		.put = rk_spdifrx_spurious_xrun_put,
+	},
 };
 
 static struct snd_kcontrol_new rk_spdifrx_v2312_controls[] = {
@@ -424,6 +575,7 @@ static struct snd_kcontrol_new rk_spdifrx_v2508_controls[] = {
 static int rk_spdifrx_dai_probe(struct snd_soc_dai *dai)
 {
 	struct rk_spdifrx_dev *spdifrx = snd_soc_dai_get_drvdata(dai);
+	int ret;
 
 	dai->capture_dma_data = &spdifrx->capture_dma_data;
 	spdifrx->dai = dai;
@@ -443,7 +595,13 @@ static int rk_spdifrx_dai_probe(struct snd_soc_dai *dai)
 					       rk_spdifrx_v2508_controls,
 					       ARRAY_SIZE(rk_spdifrx_v2508_controls));
 
+	ret = pm_runtime_resume_and_get(spdifrx->dev);
+	if (ret < 0)
+		return ret;
+
 	rk_spdifrx_parse_quirks(spdifrx);
+	pm_runtime_put(spdifrx->dev);
+
 	spdifrx->need_reset = true;
 
 	return 0;
@@ -557,11 +715,17 @@ static bool rk_spdifrx_precious_reg(struct device *dev, unsigned int reg)
 	}
 }
 
+static const struct reg_default rk_spdifrx_reg_defaults[] = {
+	{ SPDIFRX_CDRTIME, 0x03ff03ff },
+};
+
 static const struct regmap_config rk_spdifrx_regmap_config = {
 	.reg_bits = 32,
 	.reg_stride = 4,
 	.val_bits = 32,
 	.max_register = SPDIFRX_BURSTINFO,
+	.reg_defaults = rk_spdifrx_reg_defaults,
+	.num_reg_defaults = ARRAY_SIZE(rk_spdifrx_reg_defaults),
 	.writeable_reg = rk_spdifrx_wr_reg,
 	.readable_reg = rk_spdifrx_rd_reg,
 	.volatile_reg = rk_spdifrx_volatile_reg,
@@ -698,6 +862,49 @@ static int rk_spdifrx_disable_dma(struct rk_spdifrx_dev *spdifrx)
 	return ret;
 }
 
+static bool rk_spdifrx_is_locked(struct rk_spdifrx_dev *spdifrx)
+{
+	u32 val = 0;
+
+	regmap_read(spdifrx->regmap, SPDIFRX_CDR, &val);
+
+	return (val & SPDIFRX_CDR_CS_MASK) == SPDIFRX_CDR_CS_LOCKED;
+}
+
+static u32 rk_spdifrx_get_cdr_count(struct rk_spdifrx_dev *spdifrx, u32 *mincnt, u32 *maxcnt)
+{
+	u32 val, min_cnt, max_cnt, count;
+
+	if (spdifrx->version >= SPDIFRX_VER_2505) {
+		regmap_read(spdifrx->regmap, SPDIFRX_CNTINFO, &val);
+		min_cnt = (val & SPDIFRX_CNTINFO_MINCNT_MASK) + 1;
+		max_cnt = ((val & SPDIFRX_CNTINFO_MAXCNT_MASK) >> 10) + 1;
+		count = (min_cnt + max_cnt) / 4;
+	} else {
+		regmap_read(spdifrx->regmap, SPDIFRX_CDRST, &val);
+		min_cnt = (val & SPDIFRX_CDRST_MINCNT_MASK) + 1;
+		max_cnt = ((val & SPDIFRX_CDRST_MAXCNT_MASK) >> 8) + 1;
+		/*
+		 * For 8-bit CDR counters (version < SPDIFRX_VER_2505), maxcnt is
+		 * theoretically 3 * mincnt in the adjusted (+1) count domain. Average
+		 * the min/max counts only when maxcnt is still greater than 2 * mincnt
+		 * and 3 * mincnt fits within the adjusted count range (whose maximum
+		 * less than 256), indicating that maxcnt has not overflowed.
+		 */
+		if ((max_cnt > 2 * min_cnt) && (3 * min_cnt < 256))
+			count = (min_cnt + max_cnt) / 4;
+		else
+			count = min_cnt;
+	}
+
+	if (mincnt)
+		*mincnt = min_cnt;
+	if (maxcnt)
+		*maxcnt = max_cnt;
+
+	return count;
+}
+
 static irqreturn_t rk_spdifrx_isr(int irq, void *dev_id)
 {
 	struct rk_spdifrx_dev *spdifrx = dev_id;
@@ -711,26 +918,28 @@ static irqreturn_t rk_spdifrx_isr(int irq, void *dev_id)
 	u32 intsr;
 	u32 val;
 	u32 count, mincnt, maxcnt;
+	bool reset_now = false;
+	bool locked;
 
 	if (pm_runtime_resume_and_get(spdifrx->dev) < 0)
 		return IRQ_NONE;
 
 	regmap_read(spdifrx->regmap, SPDIFRX_INTSR, &intsr);
+	regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, intsr);
+	locked = rk_spdifrx_is_locked(spdifrx);
 
 	if (intsr & SPDIFRX_INTSR_FSCHGISR_ACTIVE) {
 		dev_dbg(spdifrx->dev, "FS Changed\n");
 		spdifrx->need_reset = true;
-		rk_spdifrx_disable_dma(spdifrx);
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_FSCHGICLR);
+		if (spdifrx->spurious_xrun)
+			rk_spdifrx_disable_dma(spdifrx);
 	}
 
 	if (intsr & SPDIFRX_INTSR_NVLDISR_ACTIVE) {
 		dev_dbg(spdifrx->dev, "No Valid Error\n");
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_NVLDICLR);
 		if (!spdifrx->fs_monitor) {
-			rk_spdifrx_reset(spdifrx);
+			reset_now = true;
 			spdifrx->need_reset = true;
-			rk_spdifrx_disable_dma(spdifrx);
 			regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 					   SPDIFRX_INTEN_NVLDIE_MASK, SPDIFRX_INTEN_NVLDIE_DIS);
 		}
@@ -740,16 +949,13 @@ static irqreturn_t rk_spdifrx_isr(int irq, void *dev_id)
 		dev_dbg(spdifrx->dev, "CSC Changed\n");
 		regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 				   SPDIFRX_INTEN_BTEIE_MASK, SPDIFRX_INTEN_BTEIE_EN);
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_CSCICLR);
 	}
 
 	if (intsr & SPDIFRX_INTSR_PEISR_ACTIVE) {
 		dev_dbg(spdifrx->dev, "Parity Error\n");
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_PEICLR);
 		if (!spdifrx->fs_monitor) {
-			rk_spdifrx_reset(spdifrx);
+			reset_now = true;
 			spdifrx->need_reset = true;
-			rk_spdifrx_disable_dma(spdifrx);
 		}
 	}
 
@@ -761,34 +967,32 @@ static irqreturn_t rk_spdifrx_isr(int irq, void *dev_id)
 			spdifrx->info.liner_pcm_last = spdifrx->info.liner_pcm;
 			dev_dbg(spdifrx->dev, "non liner data\n");
 		}
-		mod_timer(&spdifrx->non_liner_timer, jiffies + msecs_to_jiffies(100));
+		mod_delayed_work(system_unbound_wq, &spdifrx->non_liner_work,
+				 msecs_to_jiffies(NON_LINER_WORK_DELAY_MS));
 		regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 				   SPDIFRX_INTEN_NVLDIE_MASK, SPDIFRX_INTEN_NVLDIE_DIS);
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_NPSPICLR);
 	}
 
 	if (intsr & SPDIFRX_INTSR_BMDEISR_ACTIVE) {
 		dev_dbg(spdifrx->dev, "BMD Error\n");
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_BMDEICLR);
 		if (!spdifrx->fs_monitor) {
-			rk_spdifrx_reset(spdifrx);
+			reset_now = true;
 			spdifrx->need_reset = true;
-			rk_spdifrx_disable_dma(spdifrx);
 		}
 	}
 
-	if (intsr & SPDIFRX_INTSR_NSYNCISR_ACTIVE) {
+	if ((intsr & SPDIFRX_INTSR_NSYNCISR_ACTIVE) && !locked) {
 		spdifrx->info.sync = 0;
-		spdifrx->need_reset = true;
-		mod_timer(&spdifrx->debounce_timer, jiffies +
-			  msecs_to_jiffies(spdifrx->info.debounce_time_ms));
+		mod_delayed_work(system_unbound_wq, &spdifrx->debounce_work,
+				 msecs_to_jiffies(spdifrx->info.debounce_time_ms));
 		dev_dbg(spdifrx->dev, "NSYNC\n");
-		if (spdifrx->version < SPDIFRX_VER_2505)
+		if (!spdifrx->fs_monitor) {
+			spdifrx->need_reset = true;
+			regmap_write(spdifrx->regmap, SPDIFRX_CLR, SPDIFRX_CLR_RXSC);
 			regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 					   SPDIFRX_INTEN_NSYNCIE_MASK,
 					   SPDIFRX_INTEN_NSYNCIE_DIS);
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_NSYNCICLR);
-		regmap_write(spdifrx->regmap, SPDIFRX_CLR, SPDIFRX_CLR_RXSC);
+		}
 	}
 
 	if (intsr & SPDIFRX_INTSR_BTEISR_ACTIVE) {
@@ -796,21 +1000,7 @@ static irqreturn_t rk_spdifrx_isr(int irq, void *dev_id)
 		spdifrx->info.sample_rate_src =
 			rk_spdifrx_get_sample_rate((val & SPDIFRX_CHNSR1_SAMPLE_RATE_MASK) >> 8);
 
-		if (spdifrx->version >= SPDIFRX_VER_2505) {
-			regmap_read(spdifrx->regmap, SPDIFRX_CNTINFO, &val);
-			mincnt = (val & SPDIFRX_CNTINFO_MINCNT_MASK) + 1;
-			maxcnt = ((val & SPDIFRX_CNTINFO_MAXCNT_MASK) >> 10) + 1;
-			count = (mincnt + maxcnt) / 4;
-		} else {
-			regmap_read(spdifrx->regmap, SPDIFRX_CDRST, &val);
-			mincnt = (val & SPDIFRX_CDRST_MINCNT_MASK) + 1;
-			maxcnt = ((val & SPDIFRX_CDRST_MAXCNT_MASK) >> 8) + 1;
-			if (spdifrx->cdr_count_avg)
-				count = (mincnt + maxcnt) / 4;
-			else
-				count = mincnt;
-		}
-
+		count = rk_spdifrx_get_cdr_count(spdifrx, NULL, NULL);
 		if (count > 0)
 			spdifrx->info.sample_rate_cal =
 				rk_spdifrx_convert_sample_rate(spdifrx->mclk_rate, count);
@@ -842,30 +1032,28 @@ static irqreturn_t rk_spdifrx_isr(int irq, void *dev_id)
 
 		dev_dbg(spdifrx->dev, "BTEIE\n");
 
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_BTECLR);
 		regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 				   SPDIFRX_INTEN_BTEIE_MASK, SPDIFRX_INTEN_BTEIE_DIS);
 	}
 
-	if (intsr & SPDIFRX_INTSR_SYNCISR_ACTIVE) {
+	if ((intsr & SPDIFRX_INTSR_SYNCISR_ACTIVE) && locked) {
 		spdifrx->info.sync = 1;
-		mod_timer(&spdifrx->debounce_timer, jiffies +
-			  msecs_to_jiffies(spdifrx->info.debounce_time_ms));
-		if (spdifrx->version >= SPDIFRX_VER_2505) {
-			regmap_read(spdifrx->regmap, SPDIFRX_CNTINFO, &val);
-			mincnt = (val & SPDIFRX_CNTINFO_MINCNT_MASK) + 1;
-			maxcnt = ((val & SPDIFRX_CNTINFO_MAXCNT_MASK) >> 10) + 1;
-		} else {
-			regmap_read(spdifrx->regmap, SPDIFRX_CDRST, &val);
-			mincnt = (val & SPDIFRX_CDRST_MINCNT_MASK) + 1;
-			maxcnt = ((val & SPDIFRX_CDRST_MAXCNT_MASK) >> 8) + 1;
+		mod_delayed_work(system_unbound_wq, &spdifrx->debounce_work,
+				 msecs_to_jiffies(spdifrx->info.debounce_time_ms));
+		rk_spdifrx_get_cdr_count(spdifrx, &mincnt, &maxcnt);
+		if (spdifrx->version < SPDIFRX_VER_2505)
 			regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 					   SPDIFRX_INTEN_NSYNCIE_MASK, SPDIFRX_INTEN_NSYNCIE_EN);
-		}
 		dev_dbg(spdifrx->dev, "SYNC: MINCNT = %u, MAXCNT = %u\n", mincnt, maxcnt);
 		regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 				   SPDIFRX_INTEN_BTEIE_MASK, SPDIFRX_INTEN_BTEIE_EN);
-		regmap_write(spdifrx->regmap, SPDIFRX_INTCLR, SPDIFRX_INTCLR_SYNCICLR);
+	}
+
+	if (reset_now) {
+		dev_dbg(spdifrx->dev, "irq reset spdifrx\n");
+		rk_spdifrx_reset(spdifrx);
+		if (spdifrx->spurious_xrun)
+			rk_spdifrx_disable_dma(spdifrx);
 	}
 
 	pm_runtime_put(spdifrx->dev);
@@ -887,30 +1075,51 @@ static irqreturn_t rk_spdifrx_isr(int irq, void *dev_id)
  *
  * If the actual polling duration exceeds the timeout_us by a
  * predefined threshold, the current detection result is invalidated,
- * and the system proceeds to the next scheduled timer interval.
+ * and the system proceeds to the next scheduled work interval.
  */
-static void rk_spdifrx_fifo_timer_isr(struct timer_list *timer)
+static void rk_spdifrx_fifo_work(struct work_struct *work)
 {
-	struct rk_spdifrx_dev *spdifrx = from_timer(spdifrx, timer, fifo_timer);
+	struct rk_spdifrx_dev *spdifrx = container_of(to_delayed_work(work),
+						      struct rk_spdifrx_dev, fifo_work);
 	unsigned int val, timeout_us;
 	unsigned int fifo_cnt;
+	unsigned int sample_rate;
+	unsigned int src_rate = spdifrx->info.sample_rate_src;
+	unsigned int cal_rate = spdifrx->info.sample_rate_cal;
 	ktime_t start, end;
 	int ret;
 
-	if (spdifrx->info.sync == 0 || spdifrx->need_reset || spdifrx->info.sample_rate_src == 0) {
-		dev_dbg(spdifrx->dev, "exit fifo timer\n");
-		dev_dbg(spdifrx->dev, "sync: %d, need_reset: %d, sample_rate_src: %u\n",
-			spdifrx->info.sync, spdifrx->need_reset, spdifrx->info.sample_rate_src);
+	/*
+	 * A sample rate reported in the channel status is more accurate than the
+	 * CDR estimate. However, some transmitters leave the channel status unset,
+	 * which is parsed as the default rate of 44.1 kHz. Prefer the CDR estimate
+	 * for that ambiguous value when available, as an unset value cannot be
+	 * distinguished from a genuine 44.1 kHz report. When both indicate
+	 * 44.1 kHz, the selected rate is unchanged. Use the reported source rate
+	 * otherwise.
+	 */
+	if (cal_rate && (src_rate == 0 || src_rate == 44100))
+		sample_rate = cal_rate;
+	else
+		sample_rate = src_rate;
+
+	if (spdifrx->info.sync == 0 || spdifrx->need_reset || sample_rate == 0) {
+		dev_dbg(spdifrx->dev, "exit fifo work\n");
+		dev_dbg(spdifrx->dev, "sync: %d, need_reset: %d, sample_rate: %u\n",
+			spdifrx->info.sync, spdifrx->need_reset, sample_rate);
 		return;
 	}
+
+	if (pm_runtime_resume_and_get(spdifrx->dev) < 0)
+		return;
 
 	regmap_read(spdifrx->regmap, SPDIFRX_DMACR, &val);
 	if ((val & SPDIFRX_DMACR_RDE_MASK) == 0) {
-		dev_dbg(spdifrx->dev, "exit fifo timer: rxdma disabled\n");
-		return;
+		dev_dbg(spdifrx->dev, "exit fifo work: rxdma disabled\n");
+		goto out;
 	}
 
-	timeout_us = DIV_ROUND_UP(500000, spdifrx->info.sample_rate_src);
+	timeout_us = DIV_ROUND_UP(500000, sample_rate);
 	if (spdifrx->version >= SPDIFRX_VER_2312) {
 		regmap_read(spdifrx->regmap, SPDIFRX_CFGR, &val);
 		if (val & SPDIFRX_CFGR_DAT_JOIN)
@@ -927,22 +1136,30 @@ static void rk_spdifrx_fifo_timer_isr(struct timer_list *timer)
 						      fifo_cnt, 1, timeout_us);
 		end = ktime_get();
 		if (ret == -ETIMEDOUT && ktime_us_delta(end, start) < 8 * timeout_us) {
-			dev_info(spdifrx->dev, "no data to fifo, reset\n");
+			dev_dbg(spdifrx->dev, "no data to fifo, reset\n");
 			rk_spdifrx_reset(spdifrx);
 			spdifrx->need_reset = true;
-			rk_spdifrx_disable_dma(spdifrx);
-			return;
+			if (spdifrx->spurious_xrun)
+				rk_spdifrx_disable_dma(spdifrx);
+			goto out;
 		}
 	}
-	mod_timer(&spdifrx->fifo_timer, jiffies + msecs_to_jiffies(100));
+	mod_delayed_work(system_unbound_wq, &spdifrx->fifo_work,
+			 msecs_to_jiffies(FIFO_WORK_DELAY_MS));
+out:
+	pm_runtime_put(spdifrx->dev);
 }
 
-static void rk_spdifrx_non_liner_timer_isr(struct timer_list *timer)
+static void rk_spdifrx_non_liner_work(struct work_struct *work)
 {
-	struct rk_spdifrx_dev *spdifrx = from_timer(spdifrx, timer, non_liner_timer);
+	struct rk_spdifrx_dev *spdifrx = container_of(to_delayed_work(work),
+						      struct rk_spdifrx_dev, non_liner_work);
 	struct snd_soc_dai *dai = spdifrx->dai;
 	struct snd_kcontrol *liner_pcm_kctl = snd_soc_card_get_kcontrol(dai->component->card,
 									"RK SPDIFRX LINER PCM");
+
+	if (pm_runtime_resume_and_get(spdifrx->dev) < 0)
+		return;
 
 	spdifrx->info.liner_pcm = 1;
 	snd_ctl_notify(dai->component->card->snd_card,
@@ -951,50 +1168,73 @@ static void rk_spdifrx_non_liner_timer_isr(struct timer_list *timer)
 	regmap_update_bits(spdifrx->regmap, SPDIFRX_INTEN,
 			   SPDIFRX_INTEN_NVLDIE_MASK, SPDIFRX_INTEN_NVLDIE_EN);
 	dev_dbg(spdifrx->dev, "liner data\n");
+
+	pm_runtime_put(spdifrx->dev);
 }
 
-static void rk_spdifrx_debounce_timer_isr(struct timer_list *timer)
+static void rk_spdifrx_spurious_xrun(struct rk_spdifrx_dev *spdifrx)
 {
-	struct rk_spdifrx_dev *spdifrx = from_timer(spdifrx, timer, debounce_timer);
+	int ret;
+	u32 val;
+
+	if (!spdifrx->spurious_xrun)
+		return;
+
+	ret = regmap_read_poll_timeout(spdifrx->regmap, SPDIFRX_CDR, val,
+				       (val & SPDIFRX_CDR_CS_MASK) == SPDIFRX_CDR_CS_LOCKED,
+				       300, 3000);
+	if (!ret) {
+		if (spdifrx->substream) {
+			dev_dbg(spdifrx->dev, "spdifrx spurious stop xrun\n");
+			snd_pcm_stop_xrun(spdifrx->substream);
+		}
+	} else {
+		dev_dbg(spdifrx->dev, "reset enter sync failed\n");
+	}
+}
+
+static void rk_spdifrx_debounce_work(struct work_struct *work)
+{
+	struct rk_spdifrx_dev *spdifrx = container_of(to_delayed_work(work),
+						      struct rk_spdifrx_dev, debounce_work);
 	struct snd_soc_dai *dai = spdifrx->dai;
 	struct snd_kcontrol *sync_kctl = snd_soc_card_get_kcontrol(dai->component->card,
 								   "RK SPDIFRX SYNC STATUS");
 	struct snd_kcontrol *sample_kctl = snd_soc_card_get_kcontrol(dai->component->card,
 								     "RK SPDIFRX SAMPLE RATE");
 	u32 val;
-	u32 count, mincnt, maxcnt;
+	u32 count;
+
+	if (pm_runtime_resume_and_get(spdifrx->dev) < 0)
+		return;
 
 	if (spdifrx->info.sync == 1) {
 		if (spdifrx->need_reset && !spdifrx->fs_monitor) {
+			dev_dbg(spdifrx->dev, "debounce reset spdifrx\n");
 			rk_spdifrx_reset(spdifrx);
 			spdifrx->need_reset = false;
-			schedule_work(&spdifrx->xrun_work);
+			rk_spdifrx_spurious_xrun(spdifrx);
 		} else {
 			if (spdifrx->need_reset) {
 				spdifrx->need_reset = false;
-				schedule_work(&spdifrx->xrun_work);
+				rk_spdifrx_spurious_xrun(spdifrx);
 			}
 
-			if (spdifrx->version >= SPDIFRX_VER_2505) {
-				regmap_read(spdifrx->regmap, SPDIFRX_CNTINFO, &val);
-				mincnt = (val & SPDIFRX_CNTINFO_MINCNT_MASK) + 1;
-				maxcnt = ((val & SPDIFRX_CNTINFO_MAXCNT_MASK) >> 10) + 1;
-				count = (mincnt + maxcnt) / 4;
-			} else {
-				regmap_read(spdifrx->regmap, SPDIFRX_CDRST, &val);
-				mincnt = (val & SPDIFRX_CDRST_MINCNT_MASK) + 1;
-				maxcnt = ((val & SPDIFRX_CDRST_MAXCNT_MASK) >> 8) + 1;
-				if (spdifrx->cdr_count_avg)
-					count = (mincnt + maxcnt) / 4;
-				else
-					count = mincnt;
-			}
-
+			count = rk_spdifrx_get_cdr_count(spdifrx, NULL, NULL);
 			if (count > 0)
 				spdifrx->info.sample_rate_cal =
 					rk_spdifrx_convert_sample_rate(spdifrx->mclk_rate, count);
 			else
 				spdifrx->info.sample_rate_cal = 0;
+
+			if (!spdifrx->fs_monitor) {
+				regmap_read(spdifrx->regmap, SPDIFRX_DMACR, &val);
+				if (val & SPDIFRX_DMACR_RDE_MASK) {
+					mod_delayed_work(system_unbound_wq, &spdifrx->fifo_work,
+							 msecs_to_jiffies(FIFO_WORK_DELAY_MS));
+					dev_dbg(spdifrx->dev, "debounce start fifo work\n");
+				}
+			}
 
 			snd_ctl_notify(dai->component->card->snd_card,
 				       SNDRV_CTL_EVENT_MASK_VALUE, &sample_kctl->id);
@@ -1013,24 +1253,24 @@ static void rk_spdifrx_debounce_timer_isr(struct timer_list *timer)
 			       SNDRV_CTL_EVENT_MASK_VALUE, &sync_kctl->id);
 		dev_dbg(spdifrx->dev, "notify usync\n");
 	}
+
+	pm_runtime_put(spdifrx->dev);
 }
 
-static void rk_spdifrx_xrun_work(struct work_struct *work)
+static int rk_spdifrx_wait_time_init(struct rk_spdifrx_dev *spdifrx)
 {
-	struct rk_spdifrx_dev *spdifrx = container_of(work, struct rk_spdifrx_dev, xrun_work);
-	int ret;
-	u32 val;
+	unsigned int wait_time;
 
-	ret = regmap_read_poll_timeout(spdifrx->regmap, SPDIFRX_CDR, val,
-				       ((val & SPDIFRX_CDR_CS_MASK) >> 9) == 0x3, 300, 3000);
-	if (!ret) {
-		if (spdifrx->substream) {
-			snd_pcm_stop_xrun(spdifrx->substream);
-			dev_dbg(spdifrx->dev, "stop xrun\n");
+	if (!device_property_read_u32(spdifrx->dev, "rockchip,wait-time-ms", &wait_time)) {
+		if (wait_time > WAIT_TIME_MS_MAX) {
+			dev_err(spdifrx->dev, "Failed to set init wait-time-ms: exceed max\n");
+			return -EINVAL;
 		}
-	} else {
-		dev_dbg(spdifrx->dev, "reset enter sync failed\n");
+		dev_dbg(spdifrx->dev, "Init wait-time-ms: %u\n", wait_time);
+		spdifrx->wait_time = wait_time;
 	}
+
+	return 0;
 }
 
 static int rk_spdifrx_probe(struct platform_device *pdev)
@@ -1065,13 +1305,15 @@ static int rk_spdifrx_probe(struct platform_device *pdev)
 	if (spdifrx->irq < 0)
 		return spdifrx->irq;
 
+	spdifrx->spurious_xrun = device_property_read_bool(&pdev->dev, "rockchip,spurious-xrun");
+
 	spdifrx->info.debounce_time_ms = 100;
 	spdifrx->info.liner_pcm = 1;
 	spdifrx->info.liner_pcm_last = 1;
-	timer_setup(&spdifrx->debounce_timer, rk_spdifrx_debounce_timer_isr, 0);
-	timer_setup(&spdifrx->non_liner_timer, rk_spdifrx_non_liner_timer_isr, 0);
-	timer_setup(&spdifrx->fifo_timer, rk_spdifrx_fifo_timer_isr, 0);
-	INIT_WORK(&spdifrx->xrun_work, rk_spdifrx_xrun_work);
+
+	INIT_DELAYED_WORK(&spdifrx->debounce_work, rk_spdifrx_debounce_work);
+	INIT_DELAYED_WORK(&spdifrx->non_liner_work, rk_spdifrx_non_liner_work);
+	INIT_DELAYED_WORK(&spdifrx->fifo_work, rk_spdifrx_fifo_work);
 
 	ret = devm_request_threaded_irq(&pdev->dev, spdifrx->irq, NULL,
 					rk_spdifrx_isr,
@@ -1108,10 +1350,18 @@ static int rk_spdifrx_probe(struct platform_device *pdev)
 				   SPDIFRX_CFGR_MONITOR_EN_MASK,
 				   SPDIFRX_CFGR_MONITOR_THR(0xa) |
 				   SPDIFRX_CFGR_MONITOR_EN);
+		regmap_update_bits(spdifrx->regmap, SPDIFRX_CDRST,
+				   SPDIFRX_CDRST_MONITOR_CNT_MASK,
+				   SPDIFRX_CDRST_MONITOR_CNT(0x3ff));
 		spdifrx->fs_monitor = true;
 	}
 
+	regmap_update_bits(spdifrx->regmap, SPDIFRX_CDRST, SPDIFRX_CDRST_NOSTRTHR_MASK,
+			   SPDIFRX_CDRST_NOSTRTHR(0x3ff));
+
 	clk_disable_unprepare(spdifrx->hclk);
+
+	rk_spdifrx_wait_time_init(spdifrx);
 
 	pm_runtime_enable(&pdev->dev);
 	if (!pm_runtime_enabled(&pdev->dev)) {
@@ -1149,9 +1399,9 @@ static int rk_spdifrx_remove(struct platform_device *pdev)
 {
 	struct rk_spdifrx_dev *spdifrx = dev_get_drvdata(&pdev->dev);
 
-	del_timer_sync(&spdifrx->debounce_timer);
-	del_timer_sync(&spdifrx->non_liner_timer);
-	del_timer_sync(&spdifrx->fifo_timer);
+	cancel_delayed_work_sync(&spdifrx->debounce_work);
+	cancel_delayed_work_sync(&spdifrx->non_liner_work);
+	cancel_delayed_work_sync(&spdifrx->fifo_work);
 
 	pm_runtime_disable(&pdev->dev);
 	if (!pm_runtime_status_suspended(&pdev->dev))

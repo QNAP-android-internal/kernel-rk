@@ -11,15 +11,12 @@
 #include <linux/of.h>
 #include <linux/pinctrl/consumer.h>
 #include <linux/platform_device.h>
+#include <linux/pm_runtime.h>
 #include <linux/regmap.h>
 #include <linux/reset.h>
 
 #include "dsmc-host.h"
 #include "dsmc-lb-slave.h"
-
-/* DMA translate state flags */
-#define RXDMA					(1 << 0)
-#define TXDMA					(1 << 1)
 
 #ifndef FALSE
 #define FALSE					0
@@ -108,6 +105,63 @@ static __maybe_unused int rk3506_dsmc_platform_init(struct platform_device *pdev
 	return ret;
 }
 
+static __maybe_unused int rk3572_dsmc_platform_init(struct platform_device *pdev)
+{
+	struct rockchip_dsmc_device *priv;
+	struct rockchip_dsmc *dsmc;
+	struct device *dev = &pdev->dev;
+	int ret = 0;
+
+	priv = platform_get_drvdata(pdev);
+	dsmc = &priv->dsmc;
+
+	if (IS_ERR_OR_NULL(priv->dsmc.grf)) {
+		dev_err(priv->dsmc.dev, "Missing rockchip,grf property\n");
+		return -ENODEV;
+	}
+
+	/* gate dsmc memory */
+	regmap_write(priv->dsmc.grf, RK3572_DSMC_GRF_CON0_OFFSET, DSMC_MEM_CLK_GATE_EN(1));
+
+	dsmc->hclk_root = devm_clk_get_enabled(dev, "hclk_root");
+	if (IS_ERR(dsmc->hclk_root)) {
+		ret = PTR_ERR(dsmc->hclk_root);
+		dev_err(dev, "Can't get and enable hclk_root clk: %d\n", ret);
+		return ret;
+	}
+
+	/* max 200MHz */
+	ret = clk_set_rate(dsmc->hclk_root, 200 * MHz);
+	if (ret) {
+		dev_err(dev, "Failed to set dsmc hclk_root rate\n");
+		return ret;
+	}
+
+	dsmc->pclk_subsys_root = devm_clk_get_enabled(dev, "pclk_subsys_root");
+	if (IS_ERR(dsmc->pclk_subsys_root)) {
+		ret = PTR_ERR(dsmc->pclk_subsys_root);
+		dev_err(dev, "Can't get and enable pclk_subsys_root clk: %d\n", ret);
+		return ret;
+	}
+
+	dsmc->pclk_root = devm_clk_get_enabled(dev, "pclk_root");
+	if (IS_ERR(dsmc->pclk_root)) {
+		ret = PTR_ERR(dsmc->pclk_root);
+		dev_err(dev, "Can't get and enable pclk_root clk: %d\n", ret);
+		return ret;
+	}
+
+	dsmc->hclk = devm_clk_get_enabled(dev, "hclk_dsmc");
+	if (IS_ERR(dsmc->hclk)) {
+		ret = PTR_ERR(dsmc->hclk);
+		dev_err(dev, "Can't get and enable hclk clk: %d\n", ret);
+		return ret;
+	}
+
+	return ret;
+}
+
+
 static const struct of_device_id dsmc_of_match[] = {
 #if IS_ENABLED(CONFIG_CPU_RK3576)
 	{
@@ -122,6 +176,11 @@ static const struct of_device_id dsmc_of_match[] = {
 #if IS_ENABLED(CONFIG_CPU_RV1126B)
 	{
 		.compatible = "rockchip,rv1126b-dsmc", .data = rk3506_dsmc_platform_init
+	},
+#endif
+#if IS_ENABLED(CONFIG_CPU_RK3572)
+	{
+		.compatible = "rockchip,rk3572-dsmc", .data = rk3572_dsmc_platform_init
 	},
 #endif
 	{},
@@ -226,7 +285,6 @@ static int dsmc_parse_dt_regions(struct platform_device *pdev, struct device_nod
 				of_node_put(child_node);
 				goto release_region_node;
 			}
-			rgn->dummy_clk_num--;
 
 			if (of_property_read_u32(child_node, "rockchip,cs0-be-ctrled",
 						&rgn->cs0_be_ctrled)) {
@@ -557,15 +615,22 @@ static void dsmc_lb_dma_hw_mode_en(struct rockchip_dsmc *dsmc, uint32_t cs)
 	uint32_t burst_byte = xfer->brst_len * xfer->brst_size;
 	uint32_t dma_req_num;
 
-	dma_req_num = size / burst_byte;
-	if (size % burst_byte) {
-		dev_warn(dev, "DMA size is unaligned\n");
-		dma_req_num++;
-	}
-	writel(dma_req_num, dsmc->regs + DSMC_DMA_REQ_NUM(cs));
+	/* enable local dma finish interrupt */
+	if (dsmc->cfg.local_dma_en) {
+		REG_CLRSETBITS(dsmc, DSMC_INT_EN,
+			       DMA_FINISH_INT_EN_MASK << DMA_FINISH_INT_EN_SHIFT,
+			       0x1 << DMA_FINISH_INT_EN_SHIFT);
+	} else {
+		dma_req_num = size / burst_byte;
+		if (size % burst_byte) {
+			dev_warn(dev, "DMA size is unaligned\n");
+			dma_req_num++;
+		}
+		writel(dma_req_num, dsmc->regs + DSMC_DMA_REQ_NUM(cs));
 
-	/* enable dma request */
-	writel(DMA_REQ_EN(cs), dsmc->regs + DSMC_DMA_EN);
+		/* enable dma request */
+		writel(DMA_REQ_EN(cs), dsmc->regs + DSMC_DMA_EN);
+	}
 }
 
 static void rockchip_dsmc_interrupt_mask(struct rockchip_dsmc *dsmc)
@@ -582,6 +647,27 @@ static void rockchip_dsmc_interrupt_unmask(struct rockchip_dsmc *dsmc)
 
 	/* mask dsmc interrupt */
 	writel(INT_UNMASK(cs), dsmc->regs + DSMC_INT_MASK);
+}
+
+static irqreturn_t rockchip_dsmc_isr(int irq, void *dev_id)
+{
+	uint32_t int_status;
+	struct rockchip_dsmc *dsmc = dev_id;
+
+	int_status = readl(dsmc->regs + DSMC_INT_STATUS);
+	if (int_status & INT_STATUS_DMA_FINISH_MASK) {
+		writel(INT_STATUS_DMA_FINISH_MASK, dsmc->regs + DSMC_INT_STATUS);
+		if (dsmc->xfer.local_dma.local_dma_callback)
+			dsmc->xfer.local_dma.local_dma_callback(dsmc);
+	} else if (int_status & INT_STATUS_DMA_TIMEOUT_MASK) {
+		writel(INT_STATUS_DMA_TIMEOUT_MASK, dsmc->regs + DSMC_INT_STATUS);
+		atomic_or(LOCAL_DMA_STAT_TIMEOUT, &dsmc->xfer.state);
+	} else if (int_status & INT_STATUS_DMA_ERROR_MASK) {
+		writel(INT_STATUS_DMA_ERROR_MASK, dsmc->regs + DSMC_INT_STATUS);
+		atomic_or(LOCAL_DMA_STAT_ERROR, &dsmc->xfer.state);
+	}
+
+	return IRQ_HANDLED;
 }
 
 static int dmaengine_config_interleaved(struct dsmc_transfer *xfer,
@@ -624,6 +710,13 @@ static void rockchip_dsmc_lb_dma_rxcb(void *data)
 	atomic_fetch_andnot(RXDMA, &dsmc->xfer.state);
 	rockchip_dsmc_lb_dma_hw_mode_dis(dsmc);
 	rockchip_dsmc_interrupt_unmask(dsmc);
+}
+
+static void rockchip_dsmc_lb_dma_sg_cb(void *data)
+{
+	struct rockchip_dsmc *dsmc = data;
+
+	atomic_fetch_andnot(RXDMA | TXDMA, &dsmc->xfer.state);
 }
 
 static int rockchip_dsmc_lb_prepare_tx_dma(struct device *dev,
@@ -701,6 +794,56 @@ static int rockchip_dsmc_lb_prepare_rx_dma(struct device *dev,
 
 }
 
+static int dsmc_copy_sg(struct rockchip_dsmc_device *dsmc_dev,
+			struct dsmc_local_dma_link_list *sg_list,
+			phys_addr_t sg_list_phys,
+			uint32_t cs)
+{
+	struct rockchip_dsmc *dsmc = &dsmc_dev->dsmc;
+	struct device *dev = dsmc_dev->dsmc.dev;
+
+	if (atomic_read(&dsmc->xfer.state) & (RXDMA | TXDMA)) {
+		dev_warn(dev, "copy_sg: the transfer is busy!\n");
+		return -EBUSY;
+	}
+	if (atomic_read(&dsmc->xfer.state) & (LOCAL_DMA_STAT_TIMEOUT | LOCAL_DMA_STAT_ERROR)) {
+		dev_warn(dev, "copy_sg: the local DMA is in wrong state!\n");
+		return -EBUSY;
+	}
+
+	if (!dsmc->cfg.local_dma_en)
+		return -ENXIO;
+
+	dsmc->xfer.local_dma.link_list = sg_list_phys;
+	dsmc->xfer.ops_cs = cs;
+
+	dsmc->xfer.src_addr = (phys_addr_t)sg_list->ll_lbc_addr;
+	dsmc->xfer.dst_addr = sg_list->ll_ahb_addr_f.ahb_addr;
+	dsmc->xfer.transfer_size = sg_list->ll_ctl_f.ll_trans_len;
+	dsmc->xfer.local_dma.dir = sg_list->ll_ctl_f.ll_rdwr;
+	dsmc->xfer.local_dma.burst_type = sg_list->ll_ctl_f.ll_burst;
+	dsmc->xfer.local_dma.p_trans_en = sg_list->ll_ctl_f.p_trans_en;
+
+	dsmc->xfer.local_dma.mode = DSMC_LOCAL_DMA_SOFTWARE_MODE;
+	dsmc->xfer.local_dma.peri_req_burst = PERI_REQ_BURST_WHOLE_TRANS;
+	dsmc->xfer.local_dma.ll_trans_en = LL_TRANS_EN;
+
+	atomic_or(RXDMA | TXDMA, &dsmc->xfer.state);
+	dsmc->xfer.local_dma.local_dma_callback = rockchip_dsmc_lb_dma_sg_cb;
+
+	rockchip_dsmc_interrupt_mask(dsmc);
+	rockchip_dsmc_lb_local_dma_prepare(dsmc);
+
+	dsmc_lb_dma_hw_mode_en(dsmc, cs);
+
+	if (dsmc->xfer.local_dma.mode == DSMC_LOCAL_DMA_HARDWARE_MODE)
+		rockchip_dsmc_lb_dma_trigger_by_host(dsmc, cs);
+	else
+		rockchip_dsmc_lb_local_dma_start(dsmc);
+
+	return 0;
+}
+
 static int dsmc_copy_from(struct rockchip_dsmc_device *dsmc_dev, uint32_t cs, uint32_t region,
 			  uint32_t from, dma_addr_t dst_phys, size_t size)
 {
@@ -720,11 +863,26 @@ static int dsmc_copy_from(struct rockchip_dsmc_device *dsmc_dev, uint32_t cs, ui
 
 	rockchip_dsmc_interrupt_mask(dsmc);
 
-	rockchip_dsmc_lb_prepare_rx_dma(dev, dsmc, cs);
+	if (dsmc->cfg.local_dma_en) {
+		dsmc->xfer.local_dma.mode = DSMC_LOCAL_DMA_SOFTWARE_MODE;
+		dsmc->xfer.local_dma.dir = AHB_DMA_DIR_RX;
+		dsmc->xfer.local_dma.burst_type = AHB_DMA_BURST_INCR16;
+		dsmc->xfer.local_dma.peri_req_burst = PERI_REQ_BURST_WHOLE_TRANS;
+		dsmc->xfer.local_dma.p_trans_en = P_TRANS_DIS;
+		dsmc->xfer.local_dma.ll_trans_en = LL_TRANS_DIS;
+		rockchip_dsmc_lb_local_dma_prepare(dsmc);
+		atomic_or(RXDMA, &dsmc->xfer.state);
+		dsmc->xfer.local_dma.local_dma_callback = rockchip_dsmc_lb_dma_rxcb;
+	} else {
+		rockchip_dsmc_lb_prepare_rx_dma(dev, dsmc, cs);
+	}
 
 	dsmc_lb_dma_hw_mode_en(dsmc, cs);
 
-	rockchip_dsmc_lb_dma_trigger_by_host(dsmc, cs);
+	if (dsmc->xfer.local_dma.mode == DSMC_LOCAL_DMA_HARDWARE_MODE)
+		rockchip_dsmc_lb_dma_trigger_by_host(dsmc, cs);
+	else
+		rockchip_dsmc_lb_local_dma_start(dsmc);
 
 	return 0;
 }
@@ -758,11 +916,26 @@ static int dsmc_copy_to(struct rockchip_dsmc_device *dsmc_dev, uint32_t cs, uint
 
 	rockchip_dsmc_interrupt_mask(dsmc);
 
-	rockchip_dsmc_lb_prepare_tx_dma(dev, dsmc, cs);
+	if (dsmc->cfg.local_dma_en) {
+		dsmc->xfer.local_dma.mode = DSMC_LOCAL_DMA_SOFTWARE_MODE;
+		dsmc->xfer.local_dma.dir = AHB_DMA_DIR_TX;
+		dsmc->xfer.local_dma.burst_type = AHB_DMA_BURST_INCR16;
+		dsmc->xfer.local_dma.peri_req_burst = PERI_REQ_BURST_WHOLE_TRANS;
+		dsmc->xfer.local_dma.p_trans_en = P_TRANS_DIS;
+		dsmc->xfer.local_dma.ll_trans_en = LL_TRANS_DIS;
+		rockchip_dsmc_lb_local_dma_prepare(dsmc);
+		atomic_or(TXDMA, &dsmc->xfer.state);
+		dsmc->xfer.local_dma.local_dma_callback = rockchip_dsmc_lb_dma_txcb;
+	} else {
+		rockchip_dsmc_lb_prepare_tx_dma(dev, dsmc, cs);
+	}
 
 	dsmc_lb_dma_hw_mode_en(dsmc, cs);
 
-	rockchip_dsmc_lb_dma_trigger_by_host(dsmc, cs);
+	if (dsmc->xfer.local_dma.mode == DSMC_LOCAL_DMA_HARDWARE_MODE)
+		rockchip_dsmc_lb_dma_trigger_by_host(dsmc, cs);
+	else
+		rockchip_dsmc_lb_local_dma_start(dsmc);
 
 	return 0;
 }
@@ -777,6 +950,16 @@ static int dsmc_copy_to_state(struct rockchip_dsmc_device *dsmc_dev)
 		return 0;
 }
 
+static int dsmc_copy_sg_state(struct rockchip_dsmc_device *dsmc_dev)
+{
+	struct rockchip_dsmc *dsmc = &dsmc_dev->dsmc;
+
+	if (atomic_read(&dsmc->xfer.state) & (RXDMA | TXDMA))
+		return -EBUSY;
+	else
+		return 0;
+}
+
 static void dsmc_data_init(struct rockchip_dsmc *dsmc)
 {
 	uint32_t cs;
@@ -785,6 +968,9 @@ static void dsmc_data_init(struct rockchip_dsmc *dsmc)
 
 	dsmc->xfer.brst_len = 16;
 	dsmc->xfer.brst_size = DMA_SLAVE_BUSWIDTH_8_BYTES;
+	dsmc->cfg.rd_otsding = 3;
+	dsmc->cfg.wr_otsding = 3;
+	dsmc->cfg.local_dma_en = 0;
 	for (cs = 0; cs < DSMC_MAX_SLAVE_NUM; cs++) {
 		if (cfg->cs_cfg[cs].device_type == DSMC_UNKNOWN_DEVICE)
 			continue;
@@ -894,6 +1080,8 @@ static struct dsmc_ops rockchip_dsmc_ops = {
 	.copy_from_state = dsmc_copy_from_state,
 	.copy_to = dsmc_copy_to,
 	.copy_to_state = dsmc_copy_to_state,
+	.copy_sg = dsmc_copy_sg,
+	.copy_sg_state = dsmc_copy_sg_state,
 };
 
 static int rockchip_dsmc_dma_request(struct device *dev, struct rockchip_dsmc *dsmc)
@@ -1014,65 +1202,52 @@ static int rk_dsmc_probe(struct platform_device *pdev)
 		return ret;
 	}
 
-	dsmc->clk_sys = devm_clk_get(dev, "clk_sys");
+	dsmc->clk_sys = devm_clk_get_enabled(dev, "clk_sys");
 	if (IS_ERR(dsmc->clk_sys)) {
 		dev_err(dev, "Can't get clk_sys clk\n");
 		return PTR_ERR(dsmc->clk_sys);
 	}
 
-	dsmc->aclk = devm_clk_get(dev, "aclk_dsmc");
+	dsmc->aclk = devm_clk_get_enabled(dev, "aclk_dsmc");
 	if (IS_ERR(dsmc->aclk)) {
 		dev_err(dev, "Can't get aclk_dsmc clk\n");
 		return PTR_ERR(dsmc->aclk);
 	}
 
-	dsmc->pclk = devm_clk_get(dev, "pclk");
+	dsmc->pclk = devm_clk_get_enabled(dev, "pclk");
 	if (IS_ERR(dsmc->pclk)) {
 		dev_err(dev, "Can't get pclk clk\n");
 		return PTR_ERR(dsmc->pclk);
 	}
-	dsmc->aclk_root = devm_clk_get(dev, "aclk_root");
+	dsmc->aclk_root = devm_clk_get_enabled(dev, "aclk_root");
 	if (IS_ERR(dsmc->aclk_root)) {
 		dev_err(dev, "Can't get aclk_root clk\n");
 		return PTR_ERR(dsmc->aclk_root);
 	}
 
-	ret = clk_prepare_enable(dsmc->aclk_root);
-	if (ret) {
-		dev_err(dev, "Can't prepare enable dsmc aclk_root: %d\n", ret);
-		goto out;
-	}
-	ret = clk_prepare_enable(dsmc->aclk);
-	if (ret) {
-		dev_err(dev, "Can't prepare enable dsmc aclk: %d\n", ret);
-		goto err_dis_aclk_root;
-	}
-	ret = clk_prepare_enable(dsmc->pclk);
-	if (ret) {
-		dev_err(dev, "Can't prepare enable dsmc pclk: %d\n", ret);
-		goto err_dis_aclk;
-	}
-	ret = clk_prepare_enable(dsmc->clk_sys);
-	if (ret) {
-		dev_err(dev, "Can't prepare enable dsmc clk_sys: %d\n", ret);
-		goto err_dis_pclk;
-	}
-
 	ret = clk_set_rate(dsmc->aclk_root, dsmc->cfg.freq_hz);
 	if (ret) {
 		dev_err(dev, "Failed to set dsmc aclk_root rate\n");
-		goto err_dis_all_clk;
+		return ret;
 	}
 	ret = clk_set_rate(dsmc->clk_sys, dsmc->cfg.ctrl_freq_hz);
 	if (ret) {
 		dev_err(dev, "Failed to set dsmc sys rate\n");
-		goto err_dis_all_clk;
+		return ret;
+	}
+
+	pm_runtime_enable(dev);
+	ret = pm_runtime_resume_and_get(dev);
+	if (ret) {
+		dev_err(dev, "pm_runtime_resume_and_get failed: %d\n", ret);
+		pm_runtime_disable(dev);
+		goto out;
 	}
 
 	ret = rockchip_dsmc_dma_request(dev, dsmc);
 	if (ret) {
 		dev_err(dev, "Failed to request dma channel\n");
-		goto err_dis_all_clk;
+		goto err_dis_pm;
 	}
 
 	dsmc->dev = dev;
@@ -1102,6 +1277,26 @@ static int rk_dsmc_probe(struct platform_device *pdev)
 		goto err_release_dma;
 	}
 
+	/* register interrupts */
+	priv->irq = platform_get_irq_byname(pdev, "dsmc");
+	if (priv->irq < 0)
+		priv->irq = platform_get_irq(pdev, 0);
+
+	if (priv->irq < 0) {
+		ret = -ENODEV;
+		dev_err(dev, "cannot find dsmc IRQ\n");
+		goto err_release_dma;
+	}
+	ret = devm_request_irq(&pdev->dev, priv->irq,
+			       rockchip_dsmc_isr,
+			       0,
+			       "dsmc_irq", dsmc);
+	if (ret) {
+		dev_err(&pdev->dev, "couldn't request irq%d: %d\n",
+			priv->irq, ret);
+		goto err_release_dma;
+	}
+
 	return 0;
 
 err_release_dma:
@@ -1109,14 +1304,10 @@ err_release_dma:
 		dma_release_channel(dsmc->dma_req[0]);
 	if (dsmc->dma_req[1])
 		dma_release_channel(dsmc->dma_req[1]);
-err_dis_all_clk:
-	clk_disable_unprepare(dsmc->clk_sys);
-err_dis_pclk:
-	clk_disable_unprepare(dsmc->pclk);
-err_dis_aclk:
-	clk_disable_unprepare(dsmc->aclk);
-err_dis_aclk_root:
-	clk_disable_unprepare(dsmc->aclk_root);
+
+err_dis_pm:
+	pm_runtime_put_sync(dev);
+	pm_runtime_disable(dev);
 
 out:
 	return ret;
@@ -1153,29 +1344,15 @@ static int rk_dsmc_remove(struct platform_device *pdev)
 	priv = platform_get_drvdata(pdev);
 	dsmc = &priv->dsmc;
 
-	if (dsmc->aclk_root) {
-		clk_disable_unprepare(dsmc->aclk_root);
-		dsmc->aclk_root = NULL;
-	}
-	if (dsmc->aclk) {
-		clk_disable_unprepare(dsmc->aclk);
-		dsmc->aclk = NULL;
-	}
-	if (dsmc->pclk) {
-		clk_disable_unprepare(dsmc->pclk);
-		dsmc->pclk = NULL;
-	}
-	if (dsmc->clk_sys) {
-		clk_disable_unprepare(dsmc->clk_sys);
-		dsmc->clk_sys = NULL;
-	}
-
 	release_dsmc_mem(dev, dsmc);
 
 	if (dsmc->dma_req[0])
 		dma_release_channel(dsmc->dma_req[0]);
 	if (dsmc->dma_req[1])
 		dma_release_channel(dsmc->dma_req[1]);
+
+	pm_runtime_put_sync(dev);
+	pm_runtime_disable(dev);
 
 	return 0;
 }

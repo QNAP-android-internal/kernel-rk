@@ -723,27 +723,67 @@ static int rk806_set_voltage(struct regulator_dev *rdev,
 			     int req_min_uV, int req_max_uV,
 			     unsigned int *selector)
 {
+	int dts_min_uV = 0, dts_max_uV = 0;
+	const struct linear_range *range;
+	int voltage, i, ret = -EINVAL;
+	unsigned int sel;
+	bool found;
 	int vsel_reg;
 	int mode;
-	int ret;
-	int sel;
 
-	if (req_min_uV == req_max_uV)
-		req_max_uV = rdev->constraints->max_uV;
-	ret = regulator_map_voltage_linear_range(rdev, req_min_uV, req_max_uV);
-	if (ret >= 0) {
-		*selector = ret;
-		sel = ret;
-	} else {
+	if (rdev->constraints) {
+		dts_min_uV = rdev->constraints->min_uV;
+		dts_max_uV = rdev->constraints->max_uV;
+	}
+
+	/*
+	 * Direct implementation of regulator_map_voltage_linear_range
+	 * logic with relaxed validation
+	 */
+	for (i = 0; i < rdev->desc->n_linear_ranges; i++) {
+		range = &rdev->desc->linear_ranges[i];
+
+		/* Find the smallest selector that is greater than or equal to req_min_uV */
+		ret = linear_range_get_selector_high(range, req_min_uV, &sel, &found);
+		if (ret)
+			continue;
+
+		/* Get the actual voltage corresponding to this selector */
+		voltage = rdev->desc->ops->list_voltage(rdev, sel);
+
+		*selector = sel;
+		/* For voltage range requests, maintain strict validation */
+		if (voltage >= req_min_uV && voltage <= req_max_uV)
+			break;
+
+		/*
+		 * If the actual voltage differs from the requested voltage,
+		 * issue a warning
+		 */
+		dev_warn(rdev_get_dev(rdev), "%s: Requested %d uV (DTS config: %d-%d uV) adjusted to %d uV (selector=%u)\n",
+			 rdev->desc->name, req_min_uV, dts_min_uV, dts_max_uV, voltage, sel);
+
+		/* Check if the actual voltage is within DTS constraints */
+		if (dts_max_uV > 0 && (voltage < dts_min_uV || voltage > dts_max_uV)) {
+			dev_warn(rdev_get_dev(rdev), "%s: WARNING: Actual voltage %d uV is outside DTS constraint range [%d, %d] uV.\n",
+				 rdev->desc->name, voltage, dts_min_uV, dts_max_uV);
+		}
+	}
+
+	if (i == rdev->desc->n_linear_ranges) {
+		/* No suitable selector found in any range */
 		return -EINVAL;
 	}
 
+	/* Continue with register setting and DVS operations */
 	vsel_reg = rk806_get_write_vsel_register(rdev);
 
 	sel <<= ffs(rdev->desc->vsel_mask) - 1;
 
 	ret = regmap_update_bits(rdev->regmap, vsel_reg,
 				 rdev->desc->vsel_mask, sel);
+	if (ret)
+		return ret;
 
 	mode = get_dvs_mode(rdev);
 	if (mode == RK806_DVS_NOT_SUPPORT)
@@ -1176,98 +1216,6 @@ static int rk806_regulator_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int __maybe_unused rk806_suspend(struct device *dev)
-{
-	struct rk806 *rk806 = dev_get_drvdata(dev->parent);
-	struct rk806_platform_data *pdata = rk806->pdata;
-	int value, chip_ver;
-	int i;
-
-	rk806_field_write(rk806, RST_FUN, 0x00);
-	rk806_field_write(rk806, PWRCTRL1_FUN, PWRCTRL_NULL_FUN);
-
-	for (i = RK806_ID_DCDC1; i < RK806_ID_END; i++)
-		rk806_field_write(rk806, BUCK1_VSEL_CTR_SEL + i, CTR_BY_NO_EFFECT);
-
-	if (!pdata->dvs_control_suspend || !pdata->support_dvs_control_suspend) {
-		rk806_field_write(rk806, PWRCTRL1_FUN, PWRCTRL_DVS_FUN);
-
-		for (i = RK806_ID_DCDC1; i < RK806_ID_END; i++)
-			rk806_field_write(rk806, BUCK1_VSEL_CTR_SEL + i, CTR_BY_PWRCTRL1);
-	} else {
-		for (i = RK806_ID_DCDC1; i < RK806_ID_END; i++) {
-			if (pdata->dvs_control_suspend[i] == CTR_BY_PWRCTRL1) {
-				chip_ver = rk806_field_read(rk806, CHIP_VER);
-				if (chip_ver & 0x08)
-					rk806_field_write(rk806, PWRCTRL1_FUN, PWRCTRL_SLP_FUN);
-				else
-					rk806_field_write(rk806, PWRCTRL1_FUN, PWRCTRL_DVS_FUN);
-			}
-			if (pdata->dvs_control_suspend[i] == CTR_BY_PWRCTRL2)
-				rk806_field_write(rk806, PWRCTRL2_FUN, PWRCTRL_DVS_FUN);
-			if (pdata->dvs_control_suspend[i] == CTR_BY_PWRCTRL3)
-				rk806_field_write(rk806, PWRCTRL3_FUN, PWRCTRL_DVS_FUN);
-		}
-
-		for (i = 0; i <= RK806_ID_PLDO6 - RK806_ID_PLDO1; i++) {
-			value = rk806_field_read(rk806, PLDO1_ON_VSEL + i);
-			rk806_field_write(rk806, PLDO1_SLP_VSEL + i, value);
-		}
-
-		for (i = RK806_ID_DCDC1; i <= RK806_ID_NLDO5; i++)
-			rk806_field_write(rk806, BUCK1_VSEL_CTR_SEL + i,
-					  pdata->dvs_control_suspend[i]);
-		rk806_field_write(rk806, PLDO1_VSEL_CTR_SEL, pdata->dvs_control_suspend[RK806_ID_PLDO6]);
-		rk806_field_write(rk806, PLDO2_VSEL_CTR_SEL, pdata->dvs_control_suspend[RK806_ID_PLDO1]);
-		rk806_field_write(rk806, PLDO3_VSEL_CTR_SEL, pdata->dvs_control_suspend[RK806_ID_PLDO2]);
-		rk806_field_write(rk806, PLDO4_VSEL_CTR_SEL, pdata->dvs_control_suspend[RK806_ID_PLDO3]);
-		rk806_field_write(rk806, PLDO5_VSEL_CTR_SEL, pdata->dvs_control_suspend[RK806_ID_PLDO4]);
-		rk806_field_write(rk806, PLDO6_VSEL_CTR_SEL, pdata->dvs_control_suspend[RK806_ID_PLDO5]);
-	}
-
-	return 0;
-}
-
-static int __maybe_unused rk806_resume(struct device *dev)
-{
-	struct rk806 *rk806 = dev_get_drvdata(dev->parent);
-	int i;
-
-	for (i = RK806_ID_DCDC1; i < RK806_ID_END; i++)
-		rk806_field_write(rk806, BUCK1_VSEL_CTR_SEL + i, CTR_BY_NO_EFFECT);
-
-	rk806_field_write(rk806, PWRCTRL1_FUN, PWRCTRL_NULL_FUN);
-	rk806_field_write(rk806, PWRCTRL2_FUN, PWRCTRL_NULL_FUN);
-	rk806_field_write(rk806, PWRCTRL3_FUN, PWRCTRL_NULL_FUN);
-
-	rk806_field_write(rk806, RST_FUN, 0x01);
-
-	return 0;
-}
-SIMPLE_DEV_PM_OPS(rk806_pm_ops, rk806_suspend, rk806_resume);
-
-static void rk806_regulator_shutdown(struct platform_device *pdev)
-{
-	struct rk806 *rk806 = dev_get_drvdata(pdev->dev.parent);
-
-	if (system_state == SYSTEM_POWER_OFF) {
-		rk806_shutdown_requence_config(rk806);
-		if (rk806->pdata->shutown_by_pwrctrln == 2) {
-			rk806_field_write(rk806, PWRCTRL2_FUN, PWRCTRL_NULL_FUN);
-			rk806_field_write(rk806, PWRCTRL2_POL, POL_HIGH);
-			rk806_field_write(rk806, PWRCTRL2_FUN, PWRCTRL_POWOFF_FUN);
-		} else if (rk806->pdata->shutown_by_pwrctrln == 3) {
-			rk806_field_write(rk806, PWRCTRL3_FUN, PWRCTRL_NULL_FUN);
-			rk806_field_write(rk806, PWRCTRL3_POL, POL_HIGH);
-			rk806_field_write(rk806, PWRCTRL3_FUN, PWRCTRL_POWOFF_FUN);
-		} else {
-			rk806_field_write(rk806, PWRCTRL1_FUN, PWRCTRL_NULL_FUN);
-			rk806_field_write(rk806, PWRCTRL1_POL, POL_HIGH);
-			rk806_field_write(rk806, PWRCTRL1_FUN, PWRCTRL_POWOFF_FUN);
-		}
-	}
-}
-
 static const struct platform_device_id rk806_regulator_id_table[] = {
 	{ "rk806-regulator", },
 	{ /* sentinel */ }
@@ -1277,11 +1225,9 @@ MODULE_DEVICE_TABLE(platform, rk806_regulator_id_table);
 static struct platform_driver rk806_regulator_driver = {
 	.driver = {
 		.name = "rk806-regulator",
-		.pm = &rk806_pm_ops,
 	},
 	.probe = rk806_regulator_probe,
 	.id_table = rk806_regulator_id_table,
-	.shutdown = rk806_regulator_shutdown,
 };
 module_platform_driver(rk806_regulator_driver);
 

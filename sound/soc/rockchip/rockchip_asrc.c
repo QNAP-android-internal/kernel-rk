@@ -1309,7 +1309,10 @@ static void rockchip_asrc_lrck_div_set(struct rockchip_asrc *asrc)
 
 	switch (asrc->src_link_dai_id) {
 	case DAI_ID_ASRC0 ... DAI_ID_ASRC15:
-		src_lrck_div = asrc->lrck_src_freq / asrc->sample_rate;
+		if (!asrc->sample_rate)
+			break;
+
+		src_lrck_div = DIV_ROUND_CLOSEST(asrc->lrck_src_freq, asrc->sample_rate);
 		break;
 	case DAI_ID_SPDIF_TX0 ... DAI_ID_SPDIF_RX7:
 		src_lrck_div = 128;
@@ -1320,7 +1323,10 @@ static void rockchip_asrc_lrck_div_set(struct rockchip_asrc *asrc)
 
 	switch (asrc->dst_link_dai_id) {
 	case DAI_ID_ASRC0 ... DAI_ID_ASRC15:
-		dst_lrck_div = asrc->lrck_dst_freq / asrc->resample_rate;
+		if (!asrc->resample_rate)
+			break;
+
+		dst_lrck_div = DIV_ROUND_CLOSEST(asrc->lrck_dst_freq, asrc->resample_rate);
 		break;
 	case DAI_ID_SPDIF_TX0 ... DAI_ID_SPDIF_RX7:
 		dst_lrck_div = 128;
@@ -1330,6 +1336,9 @@ static void rockchip_asrc_lrck_div_set(struct rockchip_asrc *asrc)
 	}
 
 	if (dst_lrck_div) {
+		if (asrc->version >= RV1126B_ASRC)
+			dst_lrck_div--;
+
 		regmap_update_bits(asrc->regmap, ASRC_CLKDIV_CON,
 				   ASRC_DST_LRCK_DIV_MSK |
 				   ASRC_DST_LRCK_DIV_CON_MSK,
@@ -1338,6 +1347,9 @@ static void rockchip_asrc_lrck_div_set(struct rockchip_asrc *asrc)
 	}
 
 	if (src_lrck_div) {
+		if (asrc->version >= RV1126B_ASRC)
+			src_lrck_div--;
+
 		regmap_update_bits(asrc->regmap, ASRC_CLKDIV_CON,
 				   ASRC_SRC_LRCK_DIV_MSK |
 				   ASRC_SRC_LRCK_DIV_CON_MSK,
