@@ -14239,6 +14239,7 @@ static void vop3_setup_hdr_data(struct vop2_video_port *vp, uint8_t win_phys_id,
 		length = RK_HDRVIVID_TONE_SCA_AXI_TAB_LENGTH;
 		hdr_format = hdr_extend->hdr_type & RK_HDR_TYPE_MASK;
 		hdrvivid_dynamic_metadata = hdrvivid_data->hdrvivid_dynamic_metadata;
+		adapt_mode = (hdr_extend->hdr_type & RK_HDR_ADAPT_MODE_MASK) >> 16;
 
 		if (hdr_mode > SDR2HLG && hdr_mode != SDR2HDR10_USERSPACE &&
 		    hdr_mode != SDR2HLG_USERSPACE) {
