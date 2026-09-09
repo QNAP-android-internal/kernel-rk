@@ -431,12 +431,24 @@ static int rockchip_rk3588_drm_dclk_set_rate(struct clk *dclk, unsigned long rat
 	struct clk_hw *p_hw;
 	unsigned long pll_rate;
 	const char *name;
+	bool check_range;
 	int div = 0;
 
 	hw = __clk_get_hw(dclk);
 	if (!hw)
 		return -EINVAL;
 	name = clk_hw_get_name(hw);
+
+	/*
+	 * The dclk_vop1_src/dclk_vop2_src dividers are 5 bits wide, so the
+	 * max divider is 32. For these two dclks, check the divider against
+	 * the 5-bit range in both paths and clamp it to 32: the v0pll is
+	 * reprogrammed to rate * div accordingly, so the requested rate is
+	 * still hit exactly even if the v0pll goes below
+	 * VOP2_PLL_LIMIT_FREQ. The dclk_vop0_src/dclk_vop3 dividers are 7
+	 * bits wide (max 128) and keep the original behavior.
+	 */
+	check_range = !strcmp(name, "dclk_vop1") || !strcmp(name, "dclk_vop2");
 
 	if (!strcmp(name, "dclk_vop3")) {
 		p_hw = clk_hw_get_parent(hw);
@@ -453,12 +465,32 @@ static int rockchip_rk3588_drm_dclk_set_rate(struct clk *dclk, unsigned long rat
 
 	if (!strcmp(name, "v0pll")) {
 		pll_rate = clk_hw_get_rate(p_hw);
+
 		if (pll_rate >= VOP2_PLL_LIMIT_FREQ && pll_rate % rate == 0) {
+			/*
+			 * Divisible: the current v0pll rate already
+			 * satisfies the requested rate, so normally only
+			 * the divider needs to be set. For
+			 * dclk_vop1/dclk_vop2 the quotient may exceed the
+			 * 5-bit divider range, in which case the v0pll is
+			 * reprogrammed to rate * div with an even divider
+			 * clamped to 32.
+			 */
+			if (check_range && pll_rate / rate > 32) {
+				div = DIV_ROUND_UP(VOP2_PLL_LIMIT_FREQ, rate);
+				if (div % 2)
+					div += 1;
+				div = min_t(int, div, 32);
+				clk_set_rate(p_hw->clk, rate * div);
+			}
+
 			clk_set_rate(dclk, rate);
 		} else {
 			div = DIV_ROUND_UP(VOP2_PLL_LIMIT_FREQ, rate);
 			if (div % 2)
 				div += 1;
+			if (check_range && div > 32)
+				div = 32;
 			clk_set_rate(p_hw->clk, rate * div);
 			clk_set_rate(dclk, rate);
 		}
