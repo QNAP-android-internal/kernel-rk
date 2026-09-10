@@ -1591,8 +1591,7 @@ static int rkaiisp_run_cfg(struct rkaiisp_device *aidev, u32 run_idx)
 
 		dma_addr = aidev->rms_outbuf[outbuf_idx].dma_addr;
 		if (aidev->parthdl_idx == 1)
-			dma_addr += 2 * (CEIL_BY(rmsbuf->image_width, 2) / 2 +
-					 RKAIISP_AIRMS_EXTEND_PIXEL);
+			dma_addr += aidev->parthdl_image_oft * 2;
 		rkaiisp_write(aidev, AIISP_MI_CHN0_WR_BASE, dma_addr, false);
 
 		rkaiisp_gen_slice_param(aidev, model_cfg, sig_width);

@@ -1621,6 +1621,7 @@ static int rkisp_reset_handle(struct rkisp_device *dev)
 
 	/* clear state */
 	dev->isp_err_cnt = 0;
+	dev->isp_mipi_drop_cnt = 0;
 	dev->isp_state &= ~ISP_ERROR;
 	rkisp_set_state(&dev->isp_state, ISP_FRAME_END);
 	dev->hw_dev->monitor.state = ISP_FRAME_END;
@@ -2600,6 +2601,7 @@ static int rkisp_isp_start(struct rkisp_device *dev)
 
 	dev->isp_err_cnt = 0;
 	dev->isp_isr_cnt = 0;
+	dev->isp_mipi_drop_cnt = 0;
 	dev->irq_ends_mask |= ISP_FRAME_END;
 	if (dev->is_aiisp_en && !dev->is_aiisp_sync)
 		dev->irq_f_ends_mask |= ISP_FRAME_BNR;

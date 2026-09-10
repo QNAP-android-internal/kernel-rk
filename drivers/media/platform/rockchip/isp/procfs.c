@@ -1604,11 +1604,12 @@ static int isp_show(struct seq_file *p, void *v)
 			   dev->multi_mode, dev->multi_index, dev->unite.h_div, dev->unite.v_div,
 			   dev->hw_dev->unite_extend_pixel);
 	} else {
-		seq_printf(p, "%-10s frame:%d state:%s %s v-blank:%dus div:%d extend:%d\n",
+		seq_printf(p, "%-10s frame:%d state:%s %s v-blank:%dus div:%d extend:%d mipi_drop:%d\n",
 			   "Isp online", dev->dmarx_dev.cur_frame.id,
 			   (dev->isp_state & ISP_FRAME_END) ? "idle" : "working",
 			   info, sdev->dbg.delay / 1000,
-			   dev->unite_div, dev->hw_dev->unite_extend_pixel);
+			   dev->unite_div, dev->hw_dev->unite_extend_pixel,
+			   dev->isp_mipi_drop_cnt);
 	}
 	if (dev->br_dev.en)
 		seq_printf(p, "%-10s rkispp%d Format:%s%s Size:%dx%d (frame:%d rate:%dms frameloss:%d)\n",

@@ -111,8 +111,8 @@ struct rockchip_dmcfreq {
 	struct dmcfreq_common_info info;
 	struct rockchip_dmcfreq_ondemand_data ondemand_data;
 	struct clk *dmc_clk;
+	struct clk *pclk_mailbox;
 	struct devfreq_event_dev **edev;
-	struct mutex lock;
 	struct dram_timing *timing;
 	struct notifier_block status_nb;
 	struct notifier_block panic_nb;
@@ -164,7 +164,6 @@ struct rockchip_dmcfreq {
 
 	bool is_fixed;
 	bool is_set_rate_direct;
-	bool is_in_suspend;
 	bool is_delayed_freq_scaling;
 
 	unsigned int touchboostpulse_duration_val;
@@ -344,6 +343,7 @@ static int rk_drm_get_lcdc_type(void)
 static int rockchip_ddr_set_rate(unsigned long target_rate)
 {
 	struct arm_smccc_res res;
+	int ret;
 
 	ddr_psci_param->hz = target_rate;
 	ddr_psci_param->lcdc_type = rk_drm_get_lcdc_type();
@@ -353,11 +353,12 @@ static int rockchip_ddr_set_rate(unsigned long target_rate)
 
 	res = sip_smc_dram(SHARE_PAGE_TYPE_DDR, 0,
 			   ROCKCHIP_SIP_CONFIG_DRAM_SET_RATE);
+	ret = res.a0;
 
 	if ((int)res.a1 == SIP_RET_SET_RATE_TIMEOUT)
-		rockchip_dmcfreq_wait_complete();
+		ret = rockchip_dmcfreq_wait_complete();
 
-	return res.a0;
+	return ret;
 }
 
 static int rockchip_dmcfreq_set_volt(struct device *dev, struct regulator *reg,
@@ -416,6 +417,15 @@ static int rockchip_dmcfreq_opp_set_rate(struct device *dev,
 	if (ret)
 		return ret;
 	dev_pm_opp_put(opp);
+
+	/* MCU notifies CPU via mailbox after DDR rate change */
+	if (dmcfreq->pclk_mailbox) {
+		ret = clk_prepare_enable(dmcfreq->pclk_mailbox);
+		if (ret) {
+			dev_err(dev, "Failed to prepare and enable pclk_mailbox\n");
+			return ret;
+		}
+	}
 
 	/*
 	 * We need to prevent cpu hotplug from happening while a dmc freq rate
@@ -497,8 +507,8 @@ static int rockchip_dmcfreq_opp_set_rate(struct device *dev,
 
 	rockchip_dmcfreq_write_unlock();
 	if (ret) {
-		dev_err(dev, "%s: failed to set clock rate: %d\n", __func__,
-			ret);
+		dev_err(dev, "Failed to set rate, Request %lu, Current %lu\n",
+			new_freq, clk_get_rate(clk));
 		goto restore_voltage;
 	}
 
@@ -556,6 +566,8 @@ out:
 	}
 cpus_unlock:
 	cpus_read_unlock();
+	if (dmcfreq->pclk_mailbox)
+		clk_disable_unprepare(dmcfreq->pclk_mailbox);
 
 	return ret;
 }
@@ -1149,10 +1161,11 @@ static irqreturn_t wait_dcf_complete_irq(int irqno, void *dev_id)
 int rockchip_dmcfreq_wait_complete(void)
 {
 	struct arm_smccc_res res;
+	int ret = 0;
 
 	if (!wait_ctrl.wait_en) {
 		pr_err("%s: Do not support time out!\n", __func__);
-		return 0;
+		return -1;
 	}
 	wait_ctrl.wait_flag = -1;
 
@@ -1170,13 +1183,15 @@ int rockchip_dmcfreq_wait_complete(void)
 		res = sip_smc_dram(0, 0, ROCKCHIP_SIP_CONFIG_MCU_START);
 		if (res.a0) {
 			pr_err("rockchip_sip_config_mcu_start error:%lx\n", res.a0);
-			return -ENOMEM;
+			ret = -1;
+			goto out;
 		}
 	}
 
 	wait_event_timeout(wait_ctrl.wait_wq, (wait_ctrl.wait_flag == 0),
 			   msecs_to_jiffies(wait_ctrl.wait_time_out_ms));
 
+out:
 	/*
 	 * If waiting for wait_ctrl.complt_irq times out, clear the IRQ and stop the MCU by
 	 * sip_smc_dram(DRAM_POST_SET_RATE).
@@ -1184,14 +1199,17 @@ int rockchip_dmcfreq_wait_complete(void)
 	if (wait_ctrl.dcf_en == 2 && wait_ctrl.wait_flag != 0) {
 		pr_err_ratelimited("%s: waiting for wait_ctrl.complt_irq times out.\n", __func__);
 		res = sip_smc_dram(SHARE_PAGE_TYPE_DDR, 0, ROCKCHIP_SIP_CONFIG_DRAM_POST_SET_RATE);
-		if (res.a0)
+		if (res.a0) {
 			pr_err("%s: dram post set rate error:%lx\n", __func__, res.a0);
+			ret = -1;
+			goto out;
+		}
 	}
 
 	cpu_latency_qos_update_request(&pm_qos, PM_QOS_DEFAULT_VALUE);
 	disable_irq(wait_ctrl.complt_irq);
 
-	return 0;
+	return ret;
 }
 
 static __maybe_unused int rockchip_get_freq_info(struct rockchip_dmcfreq *dmcfreq)
@@ -1975,6 +1993,13 @@ static __maybe_unused int rk3588_dmc_init(struct platform_device *pdev,
 	/* start mcu with sip_smc_dram */
 	wait_ctrl.dcf_en = 2;
 
+	/* rk3572/rk3576/rk3588 need pclk_mailbox for MCU notification */
+	dmcfreq->pclk_mailbox = devm_clk_get(&pdev->dev, "pclk_mailbox");
+	if (IS_ERR(dmcfreq->pclk_mailbox)) {
+		dev_err(&pdev->dev, "Cannot get the clk pclk_mailbox\n");
+		return PTR_ERR(dmcfreq->pclk_mailbox);
+	}
+
 	init_waitqueue_head(&wait_ctrl.wait_wq);
 	wait_ctrl.wait_en = 1;
 	wait_ctrl.wait_time_out_ms = 17 * 5;
@@ -2154,6 +2179,9 @@ static const struct of_device_id rockchip_dmcfreq_of_match[] = {
 #endif
 #if IS_ENABLED(CONFIG_CPU_RK3568)
 	{ .compatible = "rockchip,rk3568-dmc", .data = rk3568_dmc_init },
+#endif
+#if IS_ENABLED(CONFIG_CPU_RK3572)
+	{ .compatible = "rockchip,rk3572-dmc", .data = rk3588_dmc_init },
 #endif
 #if IS_ENABLED(CONFIG_CPU_RK3576)
 	{ .compatible = "rockchip,rk3576-dmc", .data = rk3588_dmc_init },
@@ -2533,24 +2561,14 @@ static int rockchip_get_system_status_level(struct device_node *np,
 	return 0;
 }
 
-static void rockchip_dmcfreq_update_target(struct rockchip_dmcfreq *dmcfreq)
+static int rockchip_dmcfreq_system_status_notifier(struct notifier_block *nb,
+						   unsigned long status,
+						   void *ptr)
 {
-	struct devfreq *devfreq = dmcfreq->info.devfreq;
-
-	mutex_lock(&devfreq->lock);
-	update_devfreq(devfreq);
-	mutex_unlock(&devfreq->lock);
-}
-
-static int rockchip_dmcfreq_system_status_notifier_locked(struct rockchip_dmcfreq *dmcfreq,
-							  unsigned long status)
-{
+	struct rockchip_dmcfreq *dmcfreq = system_status_to_dmcfreq(nb);
 	unsigned long target_rate = 0;
 	unsigned int refresh = false;
 	bool is_fixed = false;
-
-	if (dmcfreq->is_in_suspend)
-		return NOTIFY_DONE;
 
 	if (dmcfreq->fixed_rate && (is_dualview(status) || is_isp(status))) {
 		if (dmcfreq->is_fixed)
@@ -2628,23 +2646,9 @@ next:
 			dmcfreq->set_auto_self_refresh(refresh);
 		dmcfreq->refresh = refresh;
 	}
-	rockchip_dmcfreq_update_target(dmcfreq);
+	rockchip_dmcfreq_update_target(&dmcfreq->info);
 
 	return NOTIFY_OK;
-}
-
-static int rockchip_dmcfreq_system_status_notifier(struct notifier_block *nb,
-						   unsigned long status,
-						   void *ptr)
-{
-	struct rockchip_dmcfreq *dmcfreq = system_status_to_dmcfreq(nb);
-	int ret;
-
-	mutex_lock(&dmcfreq->lock);
-	ret = rockchip_dmcfreq_system_status_notifier_locked(dmcfreq, status);
-	mutex_unlock(&dmcfreq->lock);
-
-	return ret;
 }
 
 static int rockchip_dmcfreq_panic_notifier(struct notifier_block *nb,
@@ -2877,17 +2881,24 @@ static int devfreq_dmc_ondemand_handler(struct devfreq *devfreq,
 					unsigned int event, void *data)
 {
 	struct rockchip_dmcfreq *dmcfreq = dev_get_drvdata(devfreq->dev.parent);
+	struct dmcfreq_common_info *info = &dmcfreq->info;
 
-	if (!dmcfreq->info.auto_freq_en)
+	if (!info->auto_freq_en)
 		return 0;
 
 	switch (event) {
 	case DEVFREQ_GOV_START:
 		devfreq_monitor_start(devfreq);
+		mutex_lock(&info->lock);
+		info->is_gov_stopped = false;
+		mutex_unlock(&info->lock);
 		break;
 
 	case DEVFREQ_GOV_STOP:
 		devfreq_monitor_stop(devfreq);
+		mutex_lock(&info->lock);
+		info->is_gov_stopped = true;
+		mutex_unlock(&info->lock);
 		break;
 
 	case DEVFREQ_GOV_UPDATE_INTERVAL:
@@ -3243,7 +3254,7 @@ static void rockchip_dmcfreq_boost_work(struct work_struct *work)
 {
 	struct rockchip_dmcfreq *dmcfreq = boost_to_dmcfreq(work);
 
-	rockchip_dmcfreq_update_target(dmcfreq);
+	rockchip_dmcfreq_update_target(&dmcfreq->info);
 }
 
 static void rockchip_dmcfreq_input_event(struct input_handle *handle,
@@ -3351,7 +3362,7 @@ static void rockchip_dmcfreq_delayed_scaling_work(struct work_struct *work)
 	if (dmcfreq->is_delayed_freq_scaling) {
 		dmcfreq->is_delayed_freq_scaling = false;
 		dev_info(dmcfreq->dev, "disable delayed freq scaling\n");
-		rockchip_dmcfreq_update_target(dmcfreq);
+		rockchip_dmcfreq_update_target(&dmcfreq->info);
 	}
 }
 
@@ -3378,7 +3389,7 @@ static int rockchip_dmcfreq_probe(struct platform_device *pdev)
 	data->dev = dev;
 	data->dev->init_name = "dmc";
 	data->info.dev = dev;
-	mutex_init(&data->lock);
+	mutex_init(&data->info.lock);
 	INIT_LIST_HEAD(&data->video_info_list);
 
 	ret = rockchip_dmcfreq_get_event(data);
@@ -3533,16 +3544,18 @@ static int rockchip_dmcfreq_resume_locked(struct rockchip_dmcfreq *dmcfreq)
 static __maybe_unused int rockchip_dmcfreq_suspend(struct device *dev)
 {
 	struct rockchip_dmcfreq *dmcfreq = dev_get_drvdata(dev);
+	struct dmcfreq_common_info *info;
 	int ret = 0;
 
 	if (!dmcfreq)
 		return 0;
+	info = &dmcfreq->info;
 
-	mutex_lock(&dmcfreq->lock);
+	mutex_lock(&info->lock);
 	ret = rockchip_dmcfreq_suspend_locked(dmcfreq);
 	if (!ret)
-		dmcfreq->is_in_suspend = true;
-	mutex_unlock(&dmcfreq->lock);
+		dmcfreq->info.is_in_suspend = true;
+	mutex_unlock(&info->lock);
 
 	return ret;
 }
@@ -3550,15 +3563,17 @@ static __maybe_unused int rockchip_dmcfreq_suspend(struct device *dev)
 static __maybe_unused int rockchip_dmcfreq_resume(struct device *dev)
 {
 	struct rockchip_dmcfreq *dmcfreq = dev_get_drvdata(dev);
+	struct dmcfreq_common_info *info;
 	int ret = 0;
 
 	if (!dmcfreq)
 		return 0;
+	info = &dmcfreq->info;
 
-	mutex_lock(&dmcfreq->lock);
+	mutex_lock(&info->lock);
 	ret = rockchip_dmcfreq_resume_locked(dmcfreq);
-	dmcfreq->is_in_suspend = false;
-	mutex_unlock(&dmcfreq->lock);
+	dmcfreq->info.is_in_suspend = false;
+	mutex_unlock(&info->lock);
 
 	return ret;
 }

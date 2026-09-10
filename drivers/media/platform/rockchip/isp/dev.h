@@ -252,6 +252,7 @@ struct rkisp_device {
 	unsigned int isp_err_cnt;
 	unsigned int isp_isr_cnt;
 	unsigned int isp_inp;
+	unsigned int isp_mipi_drop_cnt;
 	struct mutex apilock; /* mutex to serialize the calls of stream */
 	struct mutex iqlock; /* mutex to serialize the calls of iq */
 	wait_queue_head_t sync_onoff;

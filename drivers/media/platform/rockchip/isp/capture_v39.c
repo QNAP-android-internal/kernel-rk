@@ -754,6 +754,9 @@ static int ldc_config_mi(struct rkisp_stream *stream)
 	struct v4l2_pix_format_mplane *out_fmt = &stream->out_fmt;
 	u32 val;
 
+	/* DITHER no support for LDCV */
+	rkisp_unite_clear_bits(dev, CTRL_SWS_CFG, ISP33_SW_DITHER_EN, false);
+
 	val = out_fmt->width;
 	rkisp_unite_write(dev, ISP39_LDCH_OUT_SIZE, val, false);
 	val = out_fmt->height;
