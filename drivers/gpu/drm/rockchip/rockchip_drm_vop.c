@@ -55,6 +55,8 @@
 #include "rockchip_drm_vop.h"
 #include "rockchip_rgb.h"
 
+#define VOP_READ_POLL_DELAY_US		10
+
 #define VOP_REG_SUPPORT(vop, reg) \
 		(reg.mask && \
 		 (!reg.major || \
@@ -710,16 +712,16 @@ static enum vop_data_format vop_convert_format(uint32_t format)
 	case DRM_FORMAT_BGR565:
 		return VOP_FMT_RGB565;
 	case DRM_FORMAT_NV12:
-	case DRM_FORMAT_NV21:
 	case DRM_FORMAT_NV15:
+	case DRM_FORMAT_NV21:
 		return VOP_FMT_YUV420SP;
 	case DRM_FORMAT_NV16:
-	case DRM_FORMAT_NV61:
 	case DRM_FORMAT_NV20:
+	case DRM_FORMAT_NV61:
 		return VOP_FMT_YUV422SP;
 	case DRM_FORMAT_NV24:
-	case DRM_FORMAT_NV42:
 	case DRM_FORMAT_NV30:
+	case DRM_FORMAT_NV42:
 		return VOP_FMT_YUV444SP;
 	case DRM_FORMAT_YVYU:
 	case DRM_FORMAT_VYUY:
@@ -748,7 +750,7 @@ static int vop_convert_afbc_format(uint32_t format)
 		return AFBDC_FMT_RGB565;
 	/* either of the below should not be reachable */
 	default:
-		DRM_WARN_ONCE("unsupported AFBC format[%08x]\n", format);
+		DRM_DEBUG_KMS("unsupported AFBC format[%08x]\n", format);
 		return -EINVAL;
 	}
 }
@@ -1235,7 +1237,7 @@ static void vop_disable_all_planes(struct vop *vop)
 	vop_cfg_done(vop);
 	ret = readx_poll_timeout_atomic(vop_is_allwin_disabled,
 					vop, active, active,
-					0, 500 * 1000);
+					VOP_READ_POLL_DELAY_US, 500 * 1000);
 	if (ret)
 		dev_err(vop->dev, "wait win close timeout\n");
 }
@@ -1422,6 +1424,7 @@ static int vop_csc_atomic_check(struct drm_crtc *crtc,
 static void vop_enable_debug_irq(struct drm_crtc *crtc)
 {
 	struct vop *vop = to_vop(crtc);
+	struct drm_display_mode *adjusted_mode = &crtc->state->adjusted_mode;
 	uint32_t irqs;
 
 	irqs = BUS_ERROR_INTR | WIN0_EMPTY_INTR | WIN1_EMPTY_INTR |
@@ -1435,6 +1438,18 @@ static void vop_enable_debug_irq(struct drm_crtc *crtc)
 	if (vop->version == VOP_VERSION_RK3572_LITE)
 		VOP_INTR_SET_TYPE(vop, clear, POST_BUF_EMPTY_INTR, 0);
 	VOP_INTR_SET_TYPE(vop, enable, irqs, 1);
+	/*
+	 * For rk3572 vop lite, the rdata fifo status detect only by
+	 * the first filed timing config for both first and second filed
+	 * in interlace format timing. The first and second filed real
+	 * timing is different, which will cause report rdata fifo empty
+	 * irq all the time. So the rdata fifo empty irq should be disabled
+	 * for interlace format timing.
+	 */
+	if (vop->version == VOP_VERSION_RK3572_LITE) {
+		if (adjusted_mode->flags & DRM_MODE_FLAG_INTERLACE)
+			VOP_INTR_SET_TYPE(vop, enable, POST_BUF_EMPTY_INTR, 0);
+	}
 }
 
 static void vop_dsp_hold_valid_irq_enable(struct vop *vop)
@@ -1734,7 +1749,7 @@ static int vop_wb_encoder_atomic_check(struct drm_encoder *encoder,
 	rk_obj = to_rockchip_obj(obj);
 	wb_state->yrgb_addr = rk_obj->dma_addr + fb->offsets[0];
 
-	if (fb->format->is_yuv) {
+	if (rockchip_drm_format_info_has_uv_plane(fb->format)) {
 		uv_obj = fb->obj[1];
 		rk_uv_obj = to_rockchip_obj(uv_obj);
 
@@ -2438,7 +2453,7 @@ static int vop_plane_atomic_check(struct drm_plane *plane,
 	obj = fb->obj[0];
 	rk_obj = to_rockchip_obj(obj);
 	vop_plane_state->yrgb_mst = rk_obj->dma_addr + offset + fb->offsets[0];
-	if (fb->format->is_yuv) {
+	if (rockchip_drm_format_info_has_uv_plane(fb->format)) {
 		int hsub = fb->format->hsub;
 		int vsub = fb->format->vsub;
 
@@ -2616,7 +2631,13 @@ static void vop_plane_atomic_update(struct drm_plane *plane,
 	    (adjusted_mode->flags & DRM_MODE_FLAG_INTERLACE))
 		dsp_h = dsp_h / 2;
 
-	act_info = (actual_h - 1) << 16 | ((actual_w - 1) & 0xffff);
+	if (vop->version == VOP_VERSION_RK3572_LITE) {
+		actual_h = (adjusted_mode->flags & DRM_MODE_FLAG_INTERLACE) ?
+			   actual_h / 2 : actual_h;
+		act_info = actual_h << 16 | (actual_w & 0xffff);
+	} else {
+		act_info = (actual_h - 1) << 16 | ((actual_w - 1) & 0xffff);
+	}
 
 	/*
 	 * For y-mirroring we need to move address
@@ -2653,8 +2674,10 @@ static void vop_plane_atomic_update(struct drm_plane *plane,
 		    (new_state->rotation & DRM_MODE_REFLECT_X) ? 1 : 0);
 
 	if (is_yuv) {
-		VOP_WIN_SET(vop, win, uv_vir, DIV_ROUND_UP(fb->pitches[1], 4));
-		VOP_WIN_SET(vop, win, uv_mst, vop_plane_state->uv_mst);
+		if (fb->format->num_planes > 1) {
+			VOP_WIN_SET(vop, win, uv_vir, DIV_ROUND_UP(fb->pitches[1], 4));
+			VOP_WIN_SET(vop, win, uv_mst, vop_plane_state->uv_mst);
+		}
 		uv_swap = has_uv_swapped(fb->format->format);
 		VOP_WIN_SET(vop, win, uv_swap, uv_swap);
 	}
@@ -2939,11 +2962,6 @@ fail:
 	return ret;
 }
 
-static void vop_plane_destroy(struct drm_plane *plane)
-{
-	drm_plane_cleanup(plane);
-}
-
 static void vop_atomic_plane_reset(struct drm_plane *plane)
 {
 	struct vop_plane_state *vop_plane_state;
@@ -3070,7 +3088,7 @@ static int vop_atomic_plane_get_property(struct drm_plane *plane,
 static const struct drm_plane_funcs vop_plane_funcs = {
 	.update_plane	= rockchip_atomic_helper_update_plane,
 	.disable_plane	= rockchip_atomic_helper_disable_plane,
-	.destroy = vop_plane_destroy,
+	.destroy = drm_plane_cleanup,
 	.reset = vop_atomic_plane_reset,
 	.atomic_duplicate_state = vop_atomic_plane_duplicate_state,
 	.atomic_destroy_state = vop_atomic_plane_destroy_state,
@@ -3466,7 +3484,7 @@ vop_crtc_mode_valid(struct drm_crtc *crtc, const struct drm_display_mode *mode)
 	    (vop->version >= VOP_VERSION_RV1106 && vop->version <= VOP_VERSION_RK3288 &&
 	     s->output_if & VOP_OUTPUT_IF_BT656))
 		request_clock *= 2;
-	clock = clk_round_rate(vop->dclk, request_clock * 1000) / 1000;
+	clock = rockchip_drm_dclk_round_rate(vop->version, vop->dclk, request_clock * 1000) / 1000;
 
 	/*
 	 * Hdmi or DisplayPort request a Accurate clock.
@@ -3685,7 +3703,8 @@ static void vop_mcu_bypass_mode_setup(struct drm_crtc *crtc)
 		VOP_CTRL_SET(vop, mcu_rw_pst, mcu_timing->mcu_rw_pst);
 		VOP_CTRL_SET(vop, mcu_rw_pend, mcu_timing->mcu_rw_pend);
 
-		clk_set_rate(vop->dclk, vop->data->mcu_bypass_cfg->dclk_rate);
+		rockchip_drm_dclk_set_rate(vop->version, vop->dclk,
+					   vop->data->mcu_bypass_cfg->dclk_rate);
 	}
 }
 
@@ -3769,7 +3788,8 @@ static void vop_crtc_send_mcu_cmd(struct drm_crtc *crtc, u32 type, u32 value)
 		 */
 		if ((type == MCU_SETBYPASS) && !value) {
 			vop_mcu_mode_setup(crtc);
-			clk_set_rate(vop->dclk, adjusted_mode->crtc_clock * 1000);
+			rockchip_drm_dclk_set_rate(vop->version, vop->dclk,
+						   adjusted_mode->crtc_clock * 1000);
 		}
 	}
 }
@@ -3971,10 +3991,10 @@ static bool vop_crtc_mode_fixup(struct drm_crtc *crtc,
 	 * 4. Store the rounded up rate so that we don't need to worry about
 	 *    this in the actual clk_set_rate().
 	 */
-	rate = clk_round_rate(vop->dclk, adj_mode->crtc_clock * 1000);
+	rate = rockchip_drm_dclk_round_rate(vop->version, vop->dclk, adj_mode->crtc_clock * 1000);
 	if (rate / 1000 != adj_mode->crtc_clock)
-		rate = clk_round_rate(vop->dclk,
-				      adj_mode->crtc_clock * 1000 + 999);
+		rate = rockchip_drm_dclk_round_rate(vop->version, vop->dclk,
+						    adj_mode->crtc_clock * 1000 + 999);
 	adj_mode->crtc_clock = DIV_ROUND_UP(rate, 1000);
 
 	return true;
@@ -4130,6 +4150,23 @@ static bool vop_crtc_mode_update(struct drm_crtc *crtc)
 	return false;
 }
 
+static bool vop_done_bit_status(struct vop *vop)
+{
+	return VOP_CTRL_GET(vop, cfg_done) == 0;
+}
+
+static void vop_wait_for_fs_by_done_bit_status(struct vop *vop, u32 vrefresh)
+{
+	u32 timeout_us = DIV_ROUND_UP(1000000, vrefresh);
+	bool done_bit;
+	int ret;
+
+	ret = readx_poll_timeout_atomic(vop_done_bit_status, vop, done_bit,
+					done_bit, VOP_READ_POLL_DELAY_US, timeout_us * 3 / 2);
+	if (ret)
+		DRM_DEV_ERROR(vop->dev, "wait done bit status timeout\n");
+}
+
 static void vop_crtc_atomic_enable(struct drm_crtc *crtc,
 				   struct drm_atomic_state *state)
 {
@@ -4154,6 +4191,7 @@ static void vop_crtc_atomic_enable(struct drm_crtc *crtc,
 	int act_end;
 	bool interlaced = !!(adjusted_mode->flags & DRM_MODE_FLAG_INTERLACE);
 	int for_ddr_freq = 0;
+	int vrefresh;
 	bool dclk_inv, yc_swap = false;
 
 	if (old_state && old_state->self_refresh_active) {
@@ -4198,10 +4236,27 @@ static void vop_crtc_atomic_enable(struct drm_crtc *crtc,
 	if (vop->mcu_timing.mcu_pix_total) {
 		/*
 		 * For RK3572_LITE, in order to ensure MCU interface works well,
-		 * set inf_out_en before mcu_hold_mode enabled.
+		 * set inf_out_en before mcu_hold_mode enabled. The inf_out_en
+		 * register take effect after two frames, so an additional config
+		 * done is required before setting the out mode, which needs one
+		 * frame to take effect.
+		 *
+		 * What's more, set the dclk to the maximum value. On the one hand,
+		 * this is to prevent the default dclk rate derived from the PLL
+		 * from exceeding the limit. On the other hand, it also aims to
+		 * minimize the time consumption of an additional frame, which
+		 * takes approximately 550us.
 		 */
-		if (vop->version == VOP_VERSION_RK3572_LITE)
+		if (vop->version == VOP_VERSION_RK3572_LITE) {
+			/* The default htotal is 330 and vtotal is 250. */
+			vrefresh = DIV_ROUND_CLOSEST_ULL(vop->data->mcu_bypass_cfg->dclk_rate,
+							 330 * 250);
+			rockchip_drm_dclk_set_rate(vop->version, vop->dclk,
+						   vop->data->mcu_bypass_cfg->dclk_rate);
 			VOP_CTRL_SET(vop, inf_out_en, 1);
+			vop_cfg_done(vop);
+			vop_wait_for_fs_by_done_bit_status(vop, vrefresh);
+		}
 
 		/*
 		 * For RK3572_LITE/RK3576_LITE/RK3506/RV1126B
@@ -4963,7 +5018,7 @@ static void vop_wait_for_irq_handler(struct vop *vop)
 	 * shouldn't exceed microseconds range.
 	 */
 	ret = readx_poll_timeout_atomic(vop_fs_irq_is_pending, vop, pending,
-					!pending, 0, 10 * 1000);
+					!pending, VOP_READ_POLL_DELAY_US, 10 * 1000);
 	if (ret)
 		DRM_DEV_ERROR(vop->dev, "VOP vblank IRQ stuck for 10 ms\n");
 
@@ -5082,11 +5137,6 @@ static const struct drm_crtc_helper_funcs vop_crtc_helper_funcs = {
 	.atomic_enable = vop_crtc_atomic_enable,
 	.atomic_disable = vop_crtc_atomic_disable,
 };
-
-static void vop_crtc_destroy(struct drm_crtc *crtc)
-{
-	drm_crtc_cleanup(crtc);
-}
 
 static void vop_crtc_reset(struct drm_crtc *crtc)
 {
@@ -5299,7 +5349,7 @@ static const struct drm_crtc_funcs vop_crtc_funcs = {
 	.gamma_set = vop_crtc_legacy_gamma_set,
 	.set_config = drm_atomic_helper_set_config,
 	.page_flip = drm_atomic_helper_page_flip,
-	.destroy = vop_crtc_destroy,
+	.destroy = drm_crtc_cleanup,
 	.reset = vop_crtc_reset,
 	.atomic_get_property = vop_crtc_atomic_get_property,
 	.atomic_set_property = vop_crtc_atomic_set_property,
@@ -5460,6 +5510,7 @@ static irqreturn_t vop_isr(int irq, void *data)
 		if (active_irqs & VOPL_WB_COMPLETE_INTR) {
 			active_irqs &= ~VOPL_WB_COMPLETE_INTR;
 			vop_wb_complete(vop);
+			ret = IRQ_HANDLED;
 		}
 		if (active_irqs)
 			DRM_ERROR("Unknown writeback IRQs: %02x\n", active_irqs);
@@ -5851,10 +5902,10 @@ static void vop_destroy_crtc(struct vop *vop)
 	 */
 	list_for_each_entry_safe(plane, tmp, &drm_dev->mode_config.plane_list,
 				 head)
-		vop_plane_destroy(plane);
+		drm_plane_cleanup(plane);
 
 	/*
-	 * Destroy CRTC after vop_plane_destroy() since vop_disable_plane()
+	 * Destroy CRTC after drm_plane_cleanup() since vop_disable_plane()
 	 * references the CRTC.
 	 */
 	drm_crtc_cleanup(crtc);
