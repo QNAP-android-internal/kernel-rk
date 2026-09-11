@@ -552,7 +552,10 @@ uvc_v4l2_streamoff(struct file *file, void *fh, enum v4l2_buf_type type)
 		return 0;
 
 	uvc->state = UVC_STATE_CONNECTED;
-	uvc_function_setup_continue(uvc, 1);
+
+	if (!usb_endpoint_xfer_bulk(video->ep->desc))
+		uvc_function_setup_continue(uvc, 1);
+
 	return 0;
 }
 
