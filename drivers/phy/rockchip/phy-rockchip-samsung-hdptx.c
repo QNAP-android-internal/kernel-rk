@@ -2476,6 +2476,9 @@ static void rk_hdptx_phy_configure_ffe(struct phy *phy, u8 ffe_lv, u8 ffe_mode)
 		return;
 	}
 
+	if (pm_runtime_get_if_in_use(hdptx->dev) <= 0)
+		return;
+
 	pre_shoot = ffe_cfg_table[ffe_lv].pre_shoot;
 	de_emphasis = ffe_cfg_table[ffe_lv].de_emphasis;
 
@@ -2502,6 +2505,8 @@ static void rk_hdptx_phy_configure_ffe(struct phy *phy, u8 ffe_lv, u8 ffe_mode)
 			   FIELD_PREP(LN_TX_DRV_PRE_LVL_CTRL_MASK, pre_shoot));
 	regmap_update_bits(hdptx->regmap, LANE_REG(0605), LN_TX_DRV_PRE_LVL_CTRL_MASK,
 			   FIELD_PREP(LN_TX_DRV_PRE_LVL_CTRL_MASK, pre_shoot));
+
+	pm_runtime_put(hdptx->dev);
 }
 
 static int rk_hdptx_phy_configure(struct phy *phy, union phy_configure_opts *opts)
