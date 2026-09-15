@@ -764,27 +764,32 @@ static void tcon_frame_addr_set(struct ebc_tcon *tcon, u32 frame_addr)
 	tcon_cfg_done(tcon);
 }
 
-static int tcon_lut_data_set(struct ebc_tcon *tcon, unsigned int *lut_data, int frame_count,
-			     int lut_32)
+static int tcon_lut_data_set(struct ebc_tcon *tcon, unsigned int *lut_data, u32 lut_size)
 {
 	const u32 lut_base = tcon->lut_offset;
-	int i;
-	int lut_size;
+	u32 i;
 
-	if ((!lut_32 && frame_count > 256) || (lut_32 && frame_count > 64)) {
-		dev_err(tcon->dev, "frame count: %d over flow, lut_32:%d\n", frame_count, lut_32);
+	if (lut_size > 4096)
 		return -EINVAL;
-	}
-
-	if (lut_32)
-		lut_size = frame_count * 64;
-	else
-		lut_size = frame_count * 16;
 
 	for (i = 0; i < lut_size; i++)
 		tcon_write(tcon, lut_base + (i * 4), lut_data[i]);
 
 	tcon_cfg_done(tcon);
+
+	return 0;
+}
+
+static int tcon_lut_data_get(struct ebc_tcon *tcon, unsigned int *lut_data, u32 lut_size)
+{
+	const u32 lut_base = tcon->lut_offset;
+	u32 i;
+
+	if (lut_size > 4096)
+		return -EINVAL;
+
+	for (i = 0; i < lut_size; i++)
+		lut_data[i] = tcon_read(tcon, lut_base + (i * 4));
 
 	return 0;
 }
@@ -1024,6 +1029,7 @@ static struct rockchip_ebc_tcon_data rk3568_ebc_data = {
 		.image_addr_set = tcon_image_addr_set,
 		.frame_addr_set = tcon_frame_addr_set,
 		.lut_data_set = tcon_lut_data_set,
+		.lut_data_get = tcon_lut_data_get,
 		.frame_start = tcon_frame_start,
 		.set_line_flag_event = tcon_set_line_flag_event,
 		.get_version = tcon_get_version,
@@ -1042,6 +1048,7 @@ static struct rockchip_ebc_tcon_data rk3576_ebc_data = {
 		.image_addr_set = rk3576_tcon_image_addr_set,
 		.frame_addr_set = rk3576_tcon_frame_addr_set,
 		.lut_data_set = tcon_lut_data_set,
+		.lut_data_get = tcon_lut_data_get,
 		.frame_start = rk3576_tcon_frame_start,
 		.data_format_set = rk3576_tcon_data_format_set,
 		.set_line_flag_event = tcon_set_line_flag_event,
@@ -1061,6 +1068,7 @@ static struct rockchip_ebc_tcon_data rk3572_ebc_data = {
 		.image_addr_set = rk3576_tcon_image_addr_set,
 		.frame_addr_set = rk3576_tcon_frame_addr_set,
 		.lut_data_set = tcon_lut_data_set,
+		.lut_data_get = tcon_lut_data_get,
 		.frame_start = rk3576_tcon_frame_start,
 		.data_format_set = rk3576_tcon_data_format_set,
 		.set_line_flag_event = tcon_set_line_flag_event,

@@ -74,7 +74,8 @@ struct ebc_tcon {
 	void (*dsp_mode_set)(struct ebc_tcon *tcon, int update_mode, int display_mode, int three_win_mode, int eink_mode);
 	void (*image_addr_set)(struct ebc_tcon *tcon, u32 pre_image_addr, u32 cur_image_addr);
 	void (*frame_addr_set)(struct ebc_tcon *tcon, u32 frame_addr);
-	int (*lut_data_set)(struct ebc_tcon *tcon, unsigned int *lut_data, int frame_count, int lut_32);
+	int (*lut_data_set)(struct ebc_tcon *tcon, unsigned int *lut_data, u32 lut_size);
+	int (*lut_data_get)(struct ebc_tcon *tcon, unsigned int *lut_data, u32 lut_size);
 	void (*data_format_set)(struct ebc_tcon *tcon, enum ebc_tcon_data_format format);
 	void (*frame_start)(struct ebc_tcon *tcon, int frame_total);
 	void (*dsp_end_callback)(void);
@@ -115,9 +116,14 @@ static inline void ebc_tcon_frame_addr_set(struct ebc_tcon *tcon, u32 frame_addr
 	tcon->frame_addr_set(tcon, frame_addr);
 }
 
-static inline int ebc_tcon_lut_data_set(struct ebc_tcon *tcon, unsigned int *lut_data, int frame_count, int lut_32)
+static inline int ebc_tcon_lut_data_set(struct ebc_tcon *tcon, unsigned int *lut_data, u32 lut_size)
 {
-	return tcon->lut_data_set(tcon, lut_data, frame_count, lut_32);
+	return tcon->lut_data_set(tcon, lut_data, lut_size);
+}
+
+static inline int ebc_tcon_lut_data_get(struct ebc_tcon *tcon, unsigned int *lut_data, u32 lut_size)
+{
+	return tcon->lut_data_get(tcon, lut_data, lut_size);
 }
 
 static inline void ebc_tcon_frame_start(struct ebc_tcon *tcon, int frame_total)

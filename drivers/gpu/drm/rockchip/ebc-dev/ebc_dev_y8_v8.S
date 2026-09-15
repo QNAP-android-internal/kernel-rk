@@ -9,7 +9,7 @@
 	.file	"ebc_dev_y8.c"
 
 	.section	.initcall6s.init,"a",@progbits
-__initcall__kmod_rkebc__535_5151_ebc_init6s:
+__initcall__kmod_rkebc__535_5227_ebc_init6s:
 .Ltmp0:
 	.word	ebc_init-.Ltmp0
 	.text
@@ -77,7 +77,7 @@ ebc_probe:
 	str	xzr, [sp, #16]
 	bl	_dev_info
 	mov	x0, x19
-	mov	w1, #18640
+	mov	w1, #35024
 	mov	w2, #3520
 	bl	devm_kmalloc
 	cbz	x0, .LBB2_6
@@ -141,7 +141,7 @@ ebc_probe:
 	add	x9, x9, :lo12:frame_done_callback
 	add	x1, x1, :lo12:.L.str.5
 	mov	x0, x19
-	str	x9, [x8, #232]
+	str	x9, [x8, #240]
 	bl	nvmem_cell_get
 	cmn	x0, #4095
 	b.lo	.LBB2_13
@@ -204,12 +204,12 @@ ebc_probe:
 .LBB2_25:
 	bl	_dev_err
 	ldr	x0, [x21, #8]
-	ldr	x8, [x0, #256]
+	ldr	x8, [x0, #264]
 	blr	x8
 	cmp	w0, #4
 	b.hi	.LBB2_27
-	adrp	x8, .Lswitch.table.ebc_probe.261
-	add	x8, x8, :lo12:.Lswitch.table.ebc_probe.261
+	adrp	x8, .Lswitch.table.ebc_probe.268
+	add	x8, x8, :lo12:.Lswitch.table.ebc_probe.268
 	ldr	w23, [x8, w0, sxtw #2]
 	b	.LBB2_30
 .LBB2_27:
@@ -608,9 +608,9 @@ frame_done_callback:
 	stp	x29, x30, [sp, #-48]!
 	stp	x20, x19, [sp, #32]
 	adrp	x19, global_ebc
-	mov	w8, #18626
-	mov	w9, #18627
-	mov	w10, #18628
+	mov	w8, #35010
+	mov	w9, #35011
+	mov	w10, #35012
 	str	x21, [sp, #16]
 	ldr	x20, [x19, :lo12:global_ebc]
 	mov	x29, sp
@@ -641,7 +641,7 @@ frame_done_callback:
 	ldr	x30, [x18, #-8]!
 	ret
 .LBB4_4:
-	mov	w8, #18528
+	mov	w8, #34912
 	add	x21, x20, x8
 	ldrb	w8, [x21, #65]
 	cbz	w8, .LBB4_8
@@ -668,18 +668,17 @@ frame_done_callback:
 .LBB4_9:
 	mov	w8, #257
 	mov	w9, #1
-	mov	w10, #-1
-	ldrb	w11, [x20, #2076]
+	ldrb	w10, [x20, #2076]
+	str	wzr, [x21]
 	strh	w8, [x21, #92]
 	strb	w9, [x21, #94]
-	str	w10, [x21]
-	cbnz	w11, .LBB4_2
+	cbnz	w10, .LBB4_2
 	ldrb	w8, [x20, #2077]
 	cbnz	w8, .LBB4_2
 	ldr	x0, [x20, #8]
 	mov	w1, wzr
 	mov	w2, wzr
-	ldr	x8, [x0, #240]
+	ldr	x8, [x0, #248]
 	blr	x8
 	ldrb	w8, [x20, #1872]
 	tbz	w8, #3, .LBB4_13
@@ -1114,7 +1113,7 @@ ebc_lut_table_init:
 	ldr	x0, [x19]
 	add	x1, x1, :lo12:.L.str.78
 	add	x2, x2, :lo12:.L__func__.ebc_lut_table_init
-	mov	w3, #4272
+	mov	w3, #4346
 	bl	_dev_err
 	mov	w0, #-12
 	b	.LBB6_9
@@ -1965,7 +1964,7 @@ ebc_other_init:
 	stp	x29, x30, [sp, #-32]!
 	mov	x8, #8589934592
 	add	x9, x0, #1564
-	mov	w10, #18200
+	mov	w10, #34584
 	stp	x20, x19, [sp, #16]
 	mov	x29, sp
 	mov	x19, x0
@@ -1974,8 +1973,8 @@ ebc_other_init:
 	str	x8, [x9]
 	strb	wzr, [x0, #1560]
 	bl	ebc_get_init_log_level
-	ldrb	w8, [x19, #1800]
 	mov	x9, #1
+	ldrb	w8, [x19, #1800]
 	movk	x9, #2, lsl #32
 	mov	w10, #1
 	str	w0, [x19, #1784]
@@ -1989,29 +1988,31 @@ ebc_other_init:
 	ldr	w8, [x19, #212]
 	str	wzr, [x20, #76]
 	stp	w10, w9, [x20, #36]
-	mov	w9, #18319
+	mov	w9, #34703
+	add	x9, x19, x9
 	stp	w8, wzr, [x20, #108]
 	mov	w8, #-1
-	add	x9, x19, x9
 	str	wzr, [x20, #4]
 	strb	w10, [x20, #32]
+	strh	wzr, [x9, #4]
+	str	wzr, [x9]
+	mov	w9, #34712
+	add	x9, x19, x9
 	strh	wzr, [x20, #100]
 	strb	w10, [x20, #118]
 	strb	wzr, [x19, #1774]
 	str	w8, [x20, #28]
 	str	xzr, [x19, #1472]
 	str	xzr, [x19, #1464]
-	strh	wzr, [x9, #4]
-	str	wzr, [x9]
-	strb	w10, [x20]
+	strh	w10, [x20]
 	str	w8, [x19, #1492]
-	str	wzr, [x20, #128]
 	str	wzr, [x19, #216]
-	strh	wzr, [x20, #132]
+	str	wzr, [x9]
+	stur	wzr, [x9, #3]
 	b.eq	.LBB10_2
-	adrp	x8, .L.str.182
+	adrp	x8, .L.str.189
 	str	xzr, [x19, #1760]
-	add	x8, x8, :lo12:.L.str.182
+	add	x8, x8, :lo12:.L.str.189
 	str	xzr, [x19, #1752]
 	str	xzr, [x19, #1744]
 	str	xzr, [x19, #1736]
@@ -2062,24 +2063,24 @@ ebc_logo_init:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	mov	x20, x1
-	adrp	x1, .L.str.183
-	add	x1, x1, :lo12:.L.str.183
+	adrp	x1, .L.str.190
+	add	x1, x1, :lo12:.L.str.190
 	stur	x8, [x29, #-8]
 	ldr	x21, [x9, :lo12:saved_command_line]
 	str	xzr, [sp, #64]
 	ldr	x19, [x0]
 	mov	x0, x21
 	bl	strstr
-	adrp	x1, .L.str.184
+	adrp	x1, .L.str.191
 	mov	x24, x0
-	add	x1, x1, :lo12:.L.str.184
+	add	x1, x1, :lo12:.L.str.191
 	mov	x0, x21
 	bl	strstr
-	adrp	x1, .L.str.185
+	adrp	x1, .L.str.192
 	mov	x26, x0
 	ldp	w22, w23, [x20, #76]
 	ldr	x0, [x19, #656]
-	add	x1, x1, :lo12:.L.str.185
+	add	x1, x1, :lo12:.L.str.192
 	add	x5, sp, #72
 	mov	x2, xzr
 	mov	w3, wzr
@@ -2117,9 +2118,9 @@ ebc_logo_init:
 	cbz	x0, .LBB11_32
 	mov	x23, x0
 	cbz	x24, .LBB11_8
-	adrp	x1, .L.str.189
+	adrp	x1, .L.str.196
 	add	x2, sp, #68
-	add	x1, x1, :lo12:.L.str.189
+	add	x1, x1, :lo12:.L.str.196
 	mov	x0, x24
 	bl	sscanf
 	ldr	w2, [sp, #68]
@@ -2130,9 +2131,9 @@ ebc_logo_init:
 	mov	w28, #1
 	cbz	x26, .LBB11_36
 .LBB11_9:
-	adrp	x1, .L.str.192
+	adrp	x1, .L.str.199
 	add	x2, sp, #64
-	add	x1, x1, :lo12:.L.str.192
+	add	x1, x1, :lo12:.L.str.199
 	mov	x0, x26
 	bl	sscanf
 	ldr	w2, [sp, #64]
@@ -2142,8 +2143,8 @@ ebc_logo_init:
 	mov	w27, #1
 	cbnz	w28, .LBB11_37
 .LBB11_11:
-	adrp	x0, .L.str.196
-	add	x0, x0, :lo12:.L.str.196
+	adrp	x0, .L.str.203
+	add	x0, x0, :lo12:.L.str.203
 	bl	ebc_empty_buf_get
 	cbz	x0, .LBB11_17
 	ldp	w8, w9, [x20, #76]
@@ -2175,8 +2176,8 @@ ebc_logo_init:
 	bl	ebc_add_to_dsp_buf_list_tail
 .LBB11_17:
 	tbnz	w27, #0, .LBB11_23
-	adrp	x0, .L.str.196
-	add	x0, x0, :lo12:.L.str.196
+	adrp	x0, .L.str.203
+	add	x0, x0, :lo12:.L.str.203
 	bl	ebc_empty_buf_get
 	cbz	x0, .LBB11_23
 	ldp	w8, w9, [x20, #76]
@@ -2240,26 +2241,26 @@ ebc_logo_init:
 	add	sp, sp, #256
 	ret
 .LBB11_30:
-	adrp	x1, .L.str.186
-	add	x1, x1, :lo12:.L.str.186
+	adrp	x1, .L.str.193
+	add	x1, x1, :lo12:.L.str.193
 	b	.LBB11_33
 .LBB11_31:
-	adrp	x1, .L.str.187
+	adrp	x1, .L.str.194
 	mov	x0, x19
-	add	x1, x1, :lo12:.L.str.187
+	add	x1, x1, :lo12:.L.str.194
 	bl	_dev_err
 	b	.LBB11_28
 .LBB11_32:
-	adrp	x1, .L.str.188
-	add	x1, x1, :lo12:.L.str.188
+	adrp	x1, .L.str.195
+	add	x1, x1, :lo12:.L.str.195
 .LBB11_33:
 	mov	x0, x19
 	bl	_dev_err
 	b	.LBB11_28
 .LBB11_34:
-	adrp	x1, .L.str.190
+	adrp	x1, .L.str.197
 	ldr	x0, [x25, #304]
-	add	x1, x1, :lo12:.L.str.190
+	add	x1, x1, :lo12:.L.str.197
 	bl	_dev_info
 	ldp	w9, w8, [x20, #76]
 	mov	w1, #3520
@@ -2281,18 +2282,18 @@ ebc_logo_init:
 	mov	w27, #1
 	cbz	w28, .LBB11_11
 .LBB11_37:
-	adrp	x1, .L.str.195
+	adrp	x1, .L.str.202
 	ldr	x0, [x25, #304]
-	add	x1, x1, :lo12:.L.str.195
+	add	x1, x1, :lo12:.L.str.202
 	bl	_dev_info
 	ldr	x0, [x25, #16]
 	cbz	x0, .LBB11_41
 	bl	ebc_pmic_verity_vcom
 	b	.LBB11_42
 .LBB11_39:
-	adrp	x1, .L.str.193
+	adrp	x1, .L.str.200
 	ldr	x0, [x25, #304]
-	add	x1, x1, :lo12:.L.str.193
+	add	x1, x1, :lo12:.L.str.200
 	bl	_dev_info
 	ldp	w9, w8, [x20, #76]
 	mov	w1, #3520
@@ -2316,8 +2317,8 @@ ebc_logo_init:
 	ldr	x0, [x25, #24]
 	bl	ebc_regulator_verity_vcom
 .LBB11_42:
-	adrp	x0, .L.str.197
-	add	x0, x0, :lo12:.L.str.197
+	adrp	x0, .L.str.204
+	add	x0, x0, :lo12:.L.str.204
 	bl	ebc_empty_buf_get
 	ldp	w8, w9, [x20, #76]
 	mov	x25, x0
@@ -2336,15 +2337,15 @@ ebc_logo_init:
 	stp	w8, w9, [x25, #52]
 	b	.LBB11_16
 .LBB11_43:
-	adrp	x1, .L.str.191
+	adrp	x1, .L.str.198
 	ldr	x0, [x25, #304]
-	add	x1, x1, :lo12:.L.str.191
+	add	x1, x1, :lo12:.L.str.198
 	bl	_dev_err
 	b	.LBB11_27
 .LBB11_44:
-	adrp	x1, .L.str.194
+	adrp	x1, .L.str.201
 	ldr	x0, [x25, #304]
-	add	x1, x1, :lo12:.L.str.194
+	add	x1, x1, :lo12:.L.str.201
 	bl	_dev_err
 	cbnz	x24, .LBB11_24
 	b	.LBB11_25
@@ -2515,31 +2516,32 @@ ebc_assist_thread:
 	stp	x29, x30, [sp, #-96]!
 	adrp	x8, global_ebc
 	stp	x28, x27, [sp, #16]
-	stp	x22, x21, [sp, #64]
-	mov	w9, #18512
-	adrp	x22, ebc_assist_finished_flag_sem
-	stp	x26, x25, [sp, #32]
-	ldr	x28, [x8, :lo12:global_ebc]
 	stp	x24, x23, [sp, #48]
-	stp	x20, x19, [sp, #80]
+	mov	w9, #34896
+	stp	x22, x21, [sp, #64]
+	adrp	x22, ebc_assist_finished_flag_sem
+	ldr	x27, [x8, :lo12:global_ebc]
+	adrp	x23, .L.str.107
+	stp	x26, x25, [sp, #32]
 	mov	w25, #2
+	stp	x20, x19, [sp, #80]
 	mov	w26, #257
-	mov	w27, #1
-	add	x19, x28, x9
-	add	x21, x28, #304
-	mov	w20, #-1
-	mov	w23, #552
+	add	x28, x27, x9
+	add	x21, x27, #304
+	mov	w19, #1
+	mov	w20, #552
 	add	x22, x22, :lo12:ebc_assist_finished_flag_sem
+	add	x23, x23, :lo12:.L.str.107
 	mov	x29, sp
 	//APP
 	mrs	x24, SP_EL0
 	//NO_APP
 	b	.LBB14_3
 .LBB14_1:
-	ldrsw	x8, [x28, #184]
+	ldrsw	x8, [x27, #184]
 	mov	x1, x21
 	mov	w2, #3
-	add	x8, x28, x8, lsl #3
+	add	x8, x27, x8, lsl #3
 	ldr	x0, [x8, #1840]
 	bl	get_full_or_part_data
 .LBB14_2:
@@ -2551,65 +2553,64 @@ ebc_assist_thread:
 	//APP
 	dmb	ish
 	//NO_APP
-	ldrb	w8, [x19, #114]
-	ldrb	w9, [x19, #115]
+	ldrb	w8, [x28, #114]
+	ldrb	w9, [x28, #115]
 	orr	w8, w9, w8
 	tst	w8, #0xff
-	strb	w8, [x19, #116]
+	strb	w8, [x28, #116]
 	b.ne	.LBB14_5
-	ldrb	w8, [x28, #2078]
+	ldrb	w8, [x27, #2078]
 	cbz	w8, .LBB14_13
 .LBB14_5:
-	ldr	w8, [x19]
+	ldr	w8, [x28]
 	cbz	w8, .LBB14_10
 	cmp	w8, #1
 	b.ne	.LBB14_2
-	ldr	w8, [x28, #2088]
+	ldr	w8, [x27, #2088]
 	cmp	w8, #2
 	b.lt	.LBB14_2
 	ldr	x0, [x21]
-	adrp	x1, .L.str.107
-	add	x1, x1, :lo12:.L.str.107
+	mov	x1, x23
 .LBB14_9:
 	adrp	x2, .L.str.106
 	add	x2, x2, :lo12:.L.str.106
 	bl	_dev_info
 	b	.LBB14_2
 .LBB14_10:
-	ldr	w8, [x28, #1872]
+	ldr	w8, [x27, #1872]
 	cmp	w8, #9
 	b.hi	.LBB14_1
-	lsl	w8, w27, w8
-	tst	w8, w23
+	lsl	w8, w19, w8
+	tst	w8, w20
 	b.eq	.LBB14_1
-	ldrsw	x8, [x28, #184]
+	ldrsw	x8, [x27, #184]
 	mov	x1, x21
 	mov	w2, #3
-	add	x8, x28, x8, lsl #3
+	add	x8, x27, x8, lsl #3
 	ldr	x0, [x8, #1840]
 	bl	get_auto_data
 	b	.LBB14_2
 .LBB14_13:
-	ldrb	w8, [x19, #81]
+	ldrb	w8, [x28, #81]
 	cbz	w8, .LBB14_16
-	ldrb	w8, [x19, #108]
+	ldrb	w8, [x28, #108]
 	cbz	w8, .LBB14_5
-	ldrb	w8, [x19, #109]
+	ldrb	w8, [x28, #109]
 	cbnz	w8, .LBB14_17
 	b	.LBB14_5
 .LBB14_16:
-	ldr	w8, [x19, #16]
+	ldr	w8, [x28, #16]
 	cmp	w8, #0
 	b.gt	.LBB14_5
 .LBB14_17:
-	ldrb	w8, [x28, #2076]
-	strh	w26, [x19, #108]
-	strb	w27, [x19, #110]
-	str	w20, [x19, #16]
+	ldrb	w8, [x27, #2076]
+	str	wzr, [x28, #16]
+	strh	w26, [x28, #108]
+	strb	w19, [x28, #110]
 	cbnz	w8, .LBB14_5
-	ldrb	w8, [x28, #2077]
+	ldrb	w8, [x27, #2077]
 	cbnz	w8, .LBB14_5
-	ldr	w8, [x28, #2088]
+	ldr	w8, [x27, #2088]
 	cmp	w8, #2
 	b.lt	.LBB14_2
 	adrp	x1, .L.str.105
@@ -2622,53 +2623,56 @@ ebc_assist_thread:
 	.p2align	2
 	.type	ebc_thread,@function
 ebc_thread:
-	sub	sp, sp, #272
 	str	x30, [x18], #8
+	stp	x29, x30, [sp, #-96]!
+	stp	x28, x27, [sp, #16]
+	mov	x29, sp
+	stp	x26, x25, [sp, #32]
+	stp	x24, x23, [sp, #48]
+	stp	x22, x21, [sp, #64]
+	stp	x20, x19, [sp, #80]
+	sub	sp, sp, #1184
 	adrp	x8, global_ebc
-	stp	x20, x19, [sp, #256]
-	stp	x29, x30, [sp, #176]
-	add	x29, sp, #176
-	stp	x28, x27, [sp, #192]
 	ldr	x19, [x8, :lo12:global_ebc]
-	mov	w8, #18504
-	stp	x26, x25, [sp, #208]
-	stp	x24, x23, [sp, #224]
-	stp	x22, x21, [sp, #240]
-	add	x27, x19, x8
-	add	x25, x19, #304
+	mov	w8, #34888
+	add	x23, x19, x8
+	add	x8, x19, #304
+	str	x8, [sp, #128]
 	bl	ebc_empty_osd_buf_get
+	mov	w8, #18504
+	add	x20, x19, #2088
+	add	x8, x19, x8
+	mov	w22, wzr
+	add	x9, x19, #2120
+	mov	w27, #1
+	mov	w28, #2
+	mov	w24, #240
+	str	x8, [sp, #24]
 	add	x8, x19, #416
-	mov	w23, wzr
-	add	x26, x19, #2088
-	mov	w20, #1
-	mov	w22, #2
-	mov	w28, #240
-	str	x8, [sp, #8]
+	str	wzr, [sp, #108]
+	str	wzr, [sp, #84]
+	str	x8, [sp, #16]
 	//APP
 	mrs	x8, SP_EL0
 	//NO_APP
-	str	x8, [sp, #80]
+	stp	x20, x8, [sp, #88]
 	mov	w8, #1
-	stur	wzr, [x29, #-84]
-	str	xzr, [sp, #32]
-	stp	w8, wzr, [sp, #48]
-	mov	w8, #1
-	str	wzr, [sp, #68]
 	str	x0, [x19, #1776]
-	stur	w8, [x29, #-56]
-	str	x19, [sp, #40]
-	str	x25, [sp, #72]
-	stur	x26, [x29, #-72]
+	stp	xzr, x9, [sp, #56]
+	stp	w8, wzr, [sp, #72]
+	mov	w8, #1
+	str	x19, [sp, #120]
+	str	w8, [sp, #144]
 	b	.LBB15_4
 .LBB15_1:
 	ldrsw	x8, [x19, #184]
-	mov	x1, x25
 	mov	w2, #2
+	ldr	x1, [sp, #128]
 	add	x8, x19, x8, lsl #3
 	ldr	x0, [x8, #1840]
 	bl	get_full_or_part_data
 .LBB15_2:
-	ldr	x8, [sp, #80]
+	ldr	x8, [sp, #96]
 	str	wzr, [x8, #48]
 	//APP
 	dmb	ish
@@ -2676,35 +2680,29 @@ ebc_thread:
 .LBB15_3:
 	bl	schedule
 	mov	w8, #1
-	stur	w8, [x29, #-84]
+	str	w8, [sp, #108]
 .LBB15_4:
 	adrp	x0, ebc_assist_finished_flag_sem
 	add	x0, x0, :lo12:ebc_assist_finished_flag_sem
 	bl	down
-	tbz	w23, #0, .LBB15_6
-	ldrb	w8, [x27, #119]
-	cbz	w8, .LBB15_31
+	tbz	w22, #0, .LBB15_6
+	ldrb	w8, [x23, #119]
+	cbz	w8, .LBB15_30
 .LBB15_6:
-	ldur	w8, [x29, #-84]
-	tbz	w8, #0, .LBB15_36
+	ldr	w8, [sp, #108]
+	tbz	w8, #0, .LBB15_34
 .LBB15_7:
-	mov	x0, x25
-	mov	w1, #128
-	bl	ebc_dump_debug_buffers
-	ldr	w8, [x19, #520]
-	ldrb	w9, [x19, #1864]
-	add	w8, w8, #1
-	str	w8, [x19, #520]
-	cbz	w9, .LBB15_13
-	sub	x0, x29, #48
+	ldrb	w8, [x19, #1864]
+	cbz	w8, .LBB15_13
+	add	x0, sp, #152
 	mov	w1, wzr
-	stp	xzr, xzr, [x29, #-24]
-	stp	xzr, xzr, [x29, #-40]
-	stur	xzr, [x29, #-48]
+	stp	xzr, xzr, [sp, #176]
+	stp	xzr, xzr, [sp, #160]
+	str	xzr, [sp, #152]
 	bl	init_wait_entry
 .LBB15_9:
 	adrp	x0, ebc_flip_wq
-	sub	x1, x29, #48
+	add	x1, sp, #152
 	add	x0, x0, :lo12:ebc_flip_wq
 	mov	w2, #1
 	bl	prepare_to_wait_event
@@ -2715,106 +2713,193 @@ ebc_thread:
 	b	.LBB15_9
 .LBB15_12:
 	adrp	x0, ebc_flip_wq
-	sub	x1, x29, #48
+	add	x1, sp, #152
 	add	x0, x0, :lo12:ebc_flip_wq
 	bl	finish_wait
 .LBB15_13:
-	ldr	w8, [x26]
+	ldr	w8, [x20]
 	cmp	w8, #2
-	b.ge	.LBB15_88
+	b.ge	.LBB15_84
 .LBB15_14:
 	bl	ebc_power_on
-	ldr	w8, [x27, #8]
+	ldr	w8, [x23, #8]
 	cmp	w8, #1
-	b.ne	.LBB15_25
-	ldr	w8, [x19, #1872]
-	strb	w20, [x19, #1864]
-	ldp	w9, w10, [x19, #188]
-	ldr	x0, [x19, #1624]
-	stur	w8, [x29, #-60]
-	adrp	x8, global_ebc
-	ldr	x23, [x19, #1616]
-	ldr	x22, [x19, #1688]
-	ldr	x24, [x8, :lo12:global_ebc]
-	ldr	x8, [x19, #1696]
-	stur	x8, [x29, #-80]
-	ldr	w8, [x19, #2088]
-	cmp	w8, #2
-	b.ge	.LBB15_348
-	ldrb	w8, [x27]
-	cbz	w8, .LBB15_34
-.LBB15_17:
-	strb	wzr, [x27]
-	ldr	w21, [x24, #1800]
-	str	x0, [sp, #56]
-	str	w10, [sp, #28]
-	cmp	w21, #64
-	b.gt	.LBB15_352
-	lsl	w8, w21, #8
-	add	x26, x24, #2120
-	sxtw	x2, w8
-	mov	x0, x26
-	mov	w1, wzr
-	mov	x25, x22
-	ldr	x22, [x24, #1824]
-	str	w9, [sp, #24]
-	bl	memset
-	mov	x8, xzr
-	b	.LBB15_20
-.LBB15_19:
-	add	x8, x8, #1
-	add	x22, x22, #1
-	cmp	x8, #32
-	b.eq	.LBB15_32
-.LBB15_20:
-	mov	x9, xzr
-	lsl	x10, x8, #1
-	mov	x11, x22
-	mov	x12, x26
-	b	.LBB15_22
-.LBB15_21:
-	add	x9, x9, #1
-	add	x12, x12, #8
-	add	x11, x11, #32
-	cmp	x9, #32
-	b.eq	.LBB15_19
-.LBB15_22:
-	cmp	w21, #1
-	b.lt	.LBB15_21
-	mov	x13, x11
-	mov	x14, x12
-	mov	x15, x21
-.LBB15_24:
-	ldrb	w16, [x13]
-	subs	x15, x15, #1
-	ldr	x17, [x14]
-	add	x13, x13, #1024
-	lsl	x16, x16, x10
-	orr	x16, x16, x17
-	str	x16, [x14]
-	add	x14, x14, #256
 	b.ne	.LBB15_24
-	b	.LBB15_21
-.LBB15_25:
+	ldr	w8, [x19, #1872]
+	strb	w27, [x19, #1864]
+	ldr	x9, [x19, #1616]
+	ldp	w20, w22, [x19, #188]
+	str	w8, [sp, #80]
 	ldr	w8, [x19, #2088]
-	mov	w12, #24
-	ldr	w21, [x19, #184]
-	strb	w20, [x19, #1864]
+	ldr	x21, [x19, #1624]
+	str	x9, [sp, #112]
+	ldr	x28, [x19, #1696]
+	ldr	x9, [x19, #1688]
 	cmp	w8, #2
-	b.ge	.LBB15_349
+	str	x9, [sp, #136]
+	b.ge	.LBB15_342
+.LBB15_16:
+	ldr	x8, [x19, #1760]
+	mul	w26, w22, w20
+	mov	x0, x21
+	mov	x2, x26
+	ldr	x1, [x8, #8]
+	bl	memcpy
+	ldr	x8, [x19, #1768]
+	mov	x0, x28
+	mov	x2, x26
+	ldr	x1, [x8, #8]
+	bl	memcpy
+	ldrb	w8, [x23, #128]
+	tbz	w8, #7, .LBB15_18
+	add	x0, sp, #152
+	mov	w1, wzr
+	mov	w2, #1024
+	bl	memset
+	ldp	w3, w4, [x19, #188]
+	adrp	x2, .L.str.135
+	add	x0, sp, #152
+	mov	w1, #1024
+	add	x2, x2, :lo12:.L.str.135
+	bl	snprintf
+	ldr	w3, [x19, #520]
+	add	x0, sp, #152
+	mov	x1, x21
+	mov	x2, x26
+	bl	write_buffer_to_file
+	ldp	w3, w4, [x19, #188]
+	adrp	x2, .L.str.136
+	add	x0, sp, #152
+	mov	w1, #1024
+	add	x2, x2, :lo12:.L.str.136
+	bl	snprintf
+	ldr	w3, [x19, #520]
+	add	x0, sp, #152
+	mov	x1, x28
+	mov	x2, x26
+	bl	write_buffer_to_file
+.LBB15_18:
+	ldp	w21, w22, [x19, #244]
+	ldrb	w8, [x23, #1]
+	ldr	w25, [x19, #252]
+	ldr	x20, [sp, #88]
+	cbz	w8, .LBB15_20
+	ldr	x0, [x19, #120]
+	ldr	w8, [x19, #1800]
+	ldr	x1, [sp, #64]
+	lsl	w2, w8, #6
+	ldr	x8, [x0, #208]
+	blr	x8
+	strb	wzr, [x23, #1]
+.LBB15_20:
+	ldrb	w8, [x23, #134]
+	cbz	w8, .LBB15_23
+	adrp	x8, global_ebc
+	ldr	w9, [x19, #1800]
+	str	w21, [sp, #52]
+	mov	w21, w25
+	mov	w25, w22
+	ldr	x22, [sp, #24]
+	ldr	x8, [x8, :lo12:global_ebc]
+	sbfiz	w2, w9, #6, #24
+	mov	x1, x22
+	ldr	x0, [x8, #8]
+	lsl	w8, w9, #8
+	sxtw	x8, w8
+	str	x8, [sp, #40]
+	ldr	x8, [x0, #216]
+	blr	x8
+	ldr	x20, [sp, #128]
+	ldr	x28, [sp, #64]
+	mov	x0, x20
+	mov	x1, x28
+	bl	ebc_dump_lut_data
+	mov	x0, x20
+	mov	x1, x22
+	ldr	x20, [sp, #88]
+	bl	ebc_dump_lut_data
+	mov	x0, x28
+	mov	x1, x22
+	ldr	x2, [sp, #40]
+	mov	w22, w25
+	mov	w25, w21
+	ldr	w21, [sp, #52]
+	bl	bcmp
+	cbz	w0, .LBB15_23
+	ldr	w8, [x20]
+	tbz	w8, #31, .LBB15_425
+.LBB15_23:
+	add	w8, w22, w21
+	ldr	w9, [sp, #80]
+	add	w21, w8, w25
+	ldr	x25, [sp, #112]
+	ldr	x0, [x19, #112]
+	mov	x2, x26
+	mov	w3, #1
+	cmp	w9, #2
+	mov	x1, x25
+	cset	w28, eq
+	bl	dma_sync_single_for_device
+	ldr	x22, [sp, #136]
+	mov	x2, x26
+	ldr	x0, [x19, #112]
+	mov	w3, #1
+	mov	x1, x22
+	bl	dma_sync_single_for_device
+	ldr	x0, [x19, #120]
+	mov	w1, #4
+	ldr	x8, [x0, #224]
+	blr	x8
+	ldr	x0, [x19, #120]
+	mov	w1, w28
+	mov	w2, #1
+	mov	w3, wzr
+	mov	w4, wzr
+	ldr	x8, [x0, #184]
+	blr	x8
+	ldr	x0, [x19, #120]
+	mov	w1, w25
+	mov	w2, w22
+	ldr	x8, [x0, #192]
+	blr	x8
+	ldr	x0, [x19, #120]
+	mov	w1, w21
+	mov	w2, wzr
+	ldr	x8, [x0, #248]
+	blr	x8
+	ldr	x0, [x19, #120]
+	ldr	w1, [x23, #12]
+	ldr	x8, [x0, #232]
+	blr	x8
+	mov	w8, #257
+	str	wzr, [x23, #24]
+	strb	w27, [x23, #118]
+	mov	w28, #2
+	strh	w8, [x23, #116]
+	b	.LBB15_33
+.LBB15_24:
+	ldr	x0, [sp, #128]
+	mov	w1, #128
+	bl	ebc_dump_debug_buffers
+	ldr	w8, [x19, #2088]
+	strb	w27, [x19, #1864]
+	ldr	w21, [x19, #184]
+	cmp	w8, #2
+	b.ge	.LBB15_343
 	mov	w8, w21
-.LBB15_27:
-	ldp	w10, w23, [x19, #244]
-	sub	w9, w20, w8
+.LBB15_26:
+	ldp	w10, w22, [x19, #244]
+	mov	w12, #24
+	sub	w9, w27, w8
 	ldr	w8, [x19, #280]
-	sxtw	x25, w21
-	ldr	w24, [x19, #252]
+	sxtw	x26, w21
+	ldr	w25, [x19, #252]
 	str	w9, [x19, #184]
-	cbz	w8, .LBB15_29
-	stur	w10, [x29, #-60]
+	cbz	w8, .LBB15_28
+	str	w10, [sp, #136]
 	ldr	w11, [x19, #276]
 	ldp	w9, w10, [x19, #188]
-	madd	x22, x25, x12, x19
+	madd	x20, x26, x12, x19
 	mul	w12, w9, w8
 	sub	w10, w10, w11
 	add	w8, w11, w8
@@ -2822,29 +2907,29 @@ ebc_thread:
 	mul	w10, w10, w9
 	lsr	w21, w12, #2
 	mul	w8, w8, w9
-	ldr	x9, [x22, #136]
-	lsr	w26, w11, #2
+	ldr	x9, [x20, #136]
+	lsr	w28, w11, #2
 	lsr	w2, w10, #2
 	lsr	w8, w8, #2
 	add	x0, x9, x8
-	add	x1, x9, x26
+	add	x1, x9, x28
 	bl	memmove
-	ldr	x8, [x22, #136]
+	ldr	x8, [x20, #136]
 	mov	w1, wzr
 	mov	x2, x21
-	add	x0, x8, x26
-	ldur	x26, [x29, #-72]
+	ldr	x20, [sp, #88]
+	add	x0, x8, x28
 	bl	memset
-	ldur	w10, [x29, #-60]
+	ldr	w10, [sp, #136]
 	mov	w12, #24
-.LBB15_29:
+.LBB15_28:
 	ldr	x0, [x19, #112]!
-	madd	x25, x25, x12, x19
+	madd	x26, x26, x12, x19
 	ldrsw	x2, [x19, #396]
 	mov	w3, #1
-	add	w8, w23, w10
-	add	w21, w8, w24
-	ldr	x1, [x25, #32]
+	add	w8, w22, w10
+	add	w21, w8, w25
+	ldr	x1, [x26, #32]
 	bl	dma_sync_single_for_device
 	ldr	x0, [x19, #8]
 	mov	w1, wzr
@@ -2855,128 +2940,60 @@ ebc_thread:
 	blr	x8
 	ldr	x0, [x19, #8]
 	mov	w2, wzr
-	ldr	w1, [x25, #32]
+	ldr	w1, [x26, #32]
 	ldr	x8, [x0, #192]
 	blr	x8
 	ldr	x0, [x19, #8]
 	mov	w1, w21
 	mov	w2, wzr
-	ldr	x8, [x0, #240]
+	ldr	x8, [x0, #248]
 	blr	x8
 	ldr	x0, [x19, #8]
 	mov	w1, #1
-	ldr	x8, [x0, #224]
+	ldr	x8, [x0, #232]
 	blr	x8
-	ldrb	w8, [x27, #89]
-	cbz	w8, .LBB15_52
-	ldr	w8, [x27, #104]
-	mov	w22, #2
-	ldr	x19, [sp, #40]
-	ldr	x25, [sp, #72]
+	ldrb	w8, [x23, #89]
+	cbz	w8, .LBB15_31
+	ldr	w8, [x23, #104]
+	mov	w28, #2
+	ldr	x19, [sp, #120]
 	add	w8, w8, #1
-	str	w8, [x27, #104]
-	b	.LBB15_36
-.LBB15_31:
+	str	w8, [x23, #104]
+	b	.LBB15_33
+.LBB15_30:
 	ldrsw	x8, [x19, #184]
 	add	x10, x19, #1840
 	ldrsw	x2, [x19, #508]
-	sub	w9, w20, w8
+	sub	w9, w27, w8
 	ldr	x1, [x10, x8, lsl #3]
 	ldr	x0, [x10, w9, sxtw #3]
 	bl	memcpy
-	ldur	w8, [x29, #-84]
+	ldr	w8, [sp, #108]
 	tbnz	w8, #0, .LBB15_7
-	b	.LBB15_36
-.LBB15_32:
-	ldr	x0, [x24, #8]
-	mov	x1, x26
-	mov	w2, w21
-	mov	w3, #1
-	ldr	x8, [x0, #208]
-	blr	x8
-	ldp	w9, w10, [sp, #24]
-	ldur	x26, [x29, #-72]
-	mov	x22, x25
-	ldr	x25, [sp, #72]
-	mov	w21, wzr
+	b	.LBB15_34
+.LBB15_31:
+	ldr	w8, [x23, #24]
+	mov	w28, #2
+	ldr	x19, [sp, #120]
+	tbnz	w8, #31, .LBB15_33
+	sub	w8, w8, #1
+	str	w8, [x23, #24]
 .LBB15_33:
-	ldr	x0, [sp, #56]
-	ldr	w8, [x26]
-	cmp	w8, #2
-	b.ge	.LBB15_353
+	ldr	w8, [x19, #520]
+	add	w8, w8, #1
+	str	w8, [x19, #520]
 .LBB15_34:
-	ldr	x8, [x19, #1760]
-	mul	w21, w10, w9
-	mov	x2, x21
-	ldr	x1, [x8, #8]
-	bl	memcpy
-	ldr	x8, [x19, #1768]
-	mov	x2, x21
-	ldur	x0, [x29, #-80]
-	ldr	x1, [x8, #8]
-	bl	memcpy
-	ldp	w8, w9, [x19, #244]
-	ldur	w11, [x29, #-60]
-	mov	x1, x23
-	ldr	w10, [x19, #252]
-	mov	x2, x21
-	ldr	x0, [x19, #112]
-	mov	w3, #1
-	cmp	w11, #2
-	add	w8, w9, w8
-	cset	w24, eq
-	add	w26, w8, w10
-	bl	dma_sync_single_for_device
-	ldr	x0, [x19, #112]
-	mov	x1, x22
-	mov	x2, x21
-	mov	w3, #1
-	bl	dma_sync_single_for_device
-	ldr	x0, [x19, #120]
-	mov	w1, #4
-	ldr	x8, [x0, #216]
-	blr	x8
-	ldr	x0, [x19, #120]
-	mov	w1, w24
-	mov	w2, #1
-	mov	w3, wzr
-	mov	w4, wzr
-	ldr	x8, [x0, #184]
-	blr	x8
-	ldr	x0, [x19, #120]
-	mov	w1, w23
-	mov	w2, w22
-	ldr	x8, [x0, #192]
-	blr	x8
-	ldr	x0, [x19, #120]
-	mov	w1, w26
-	mov	w2, wzr
-	ldur	x26, [x29, #-72]
-	ldr	x8, [x0, #240]
-	blr	x8
-	ldr	x0, [x19, #120]
-	ldr	w1, [x27, #12]
-	ldr	x8, [x0, #224]
-	blr	x8
-	mov	w8, #257
-	strb	w20, [x27, #118]
-	mov	w22, #2
-	strh	w8, [x27, #116]
-	mov	w8, #-1
-.LBB15_35:
-	str	w8, [x27, #24]
-.LBB15_36:
 	ldrb	w8, [x19, #1872]
-	tbz	w8, #3, .LBB15_59
-	ldr	w8, [x27, #72]
-	cbnz	w8, .LBB15_59
-	ldrb	w8, [x27, #64]
-	tbz	w8, #0, .LBB15_59
+	tbz	w8, #3, .LBB15_55
+	ldr	w8, [x23, #72]
+	cbnz	w8, .LBB15_55
+	ldrb	w8, [x23, #64]
+	tbz	w8, #0, .LBB15_55
 	adrp	x8, global_ebc
 	ldr	x10, [x8, :lo12:global_ebc]
 	ldr	w8, [x10, #192]
 	cmp	w8, #1
-	b.lt	.LBB15_54
+	b.lt	.LBB15_50
 	ldr	w10, [x10, #188]
 	mov	w14, wzr
 	mov	w9, wzr
@@ -2987,523 +3004,507 @@ ebc_thread:
 	ldr	x15, [x19, #1336]
 	add	x16, x16, #1
 	ldr	x17, [x19, #1264]
-	b	.LBB15_43
-.LBB15_41:
+	b	.LBB15_41
+.LBB15_39:
 	add	x17, x17, x16
-.LBB15_42:
+.LBB15_40:
 	add	w9, w9, #1
 	cmp	w9, w8
-	b.eq	.LBB15_55
-.LBB15_43:
+	b.eq	.LBB15_51
+.LBB15_41:
 	cmp	w10, #1
-	b.lt	.LBB15_42
+	b.lt	.LBB15_40
 	mov	w0, w10
 	mov	x1, x17
-	b	.LBB15_48
-.LBB15_45:
+	b	.LBB15_46
+.LBB15_43:
 	mov	w3, #248
-.LBB15_46:
+.LBB15_44:
 	and	w14, w2, #0xfc
 	strb	w14, [x13]
 	mov	w14, #4
 	strb	wzr, [x12]
 	strb	w3, [x15]
-	strb	w22, [x11]
-.LBB15_47:
+	strb	w28, [x11]
+.LBB15_45:
 	add	x1, x1, #1
 	add	x15, x15, #1
 	add	x13, x13, #1
 	add	x12, x12, #1
 	add	x11, x11, #1
 	subs	w0, w0, #1
-	b.eq	.LBB15_41
-.LBB15_48:
+	b.eq	.LBB15_39
+.LBB15_46:
 	ldrb	w2, [x1]
 	ldrb	w3, [x15]
 	cmp	w2, w3
-	b.ne	.LBB15_47
+	b.ne	.LBB15_45
 	ldrb	w2, [x13]
-	tbnz	w2, #0, .LBB15_45
-	tbz	w2, #1, .LBB15_47
+	tbnz	w2, #0, .LBB15_43
+	tbz	w2, #1, .LBB15_45
 	mov	w3, #232
-	b	.LBB15_46
-.LBB15_52:
-	ldr	w8, [x27, #24]
-	mov	w22, #2
-	ldr	x19, [sp, #40]
-	ldr	x25, [sp, #72]
-	tbnz	w8, #31, .LBB15_36
-	sub	w8, w8, #1
-	b	.LBB15_35
-.LBB15_54:
+	b	.LBB15_44
+.LBB15_50:
 	mov	w14, wzr
-.LBB15_55:
-	ldrb	w8, [x27, #123]
-	ldrb	w9, [x27, #122]
+.LBB15_51:
+	ldrb	w8, [x23, #123]
+	ldrb	w9, [x23, #122]
 	orr	w10, w8, w14
 	orr	w9, w9, w14
-	strb	w10, [x27, #123]
-	strb	w9, [x27, #122]
-	cbz	w14, .LBB15_58
-	ldr	w8, [x26]
+	strb	w10, [x23, #123]
+	strb	w9, [x23, #122]
+	cbz	w14, .LBB15_54
+	ldr	w8, [x20]
 	cmp	w8, #0
-	b.le	.LBB15_59
-	adrp	x1, .L.str.152
-	add	x1, x1, :lo12:.L.str.152
-	b	.LBB15_418
-.LBB15_58:
+	b.le	.LBB15_55
+	adrp	x1, .L.str.158
+	add	x1, x1, :lo12:.L.str.158
+	b	.LBB15_426
+.LBB15_54:
 	orr	w8, w9, w8
-	adrp	x10, .L.str.155
+	adrp	x10, .L.str.161
 	cmp	w8, #0
-	adrp	x8, .L.str.154
-	ldr	w9, [x26]
-	add	x8, x8, :lo12:.L.str.154
-	add	x10, x10, :lo12:.L.str.155
+	adrp	x8, .L.str.160
+	ldr	w9, [x20]
+	add	x8, x8, :lo12:.L.str.160
+	add	x10, x10, :lo12:.L.str.161
 	csel	x1, x10, x8, eq
 	cmp	w9, #1
-	b.ge	.LBB15_418
-.LBB15_59:
-	ldr	x8, [sp, #80]
-	str	w22, [x8, #48]
+	b.ge	.LBB15_426
+.LBB15_55:
+	ldr	x8, [sp, #96]
+	str	w28, [x8, #48]
 	//APP
 	dmb	ish
 	//NO_APP
-	ldrb	w8, [x27, #122]
-	ldrb	w9, [x27, #123]
+	ldrb	w8, [x23, #122]
+	ldrb	w9, [x23, #123]
 	orr	w8, w9, w8
-	cbz	w8, .LBB15_64
-	stur	wzr, [x29, #-80]
-	ldrb	w9, [x27, #89]
-	cbz	w9, .LBB15_65
-.LBB15_61:
-	ldrb	w10, [x27, #116]
-	cbz	w10, .LBB15_66
-	ldrb	w10, [x27, #117]
-	cbz	w10, .LBB15_66
-.LBB15_63:
+	cbz	w8, .LBB15_60
+	str	wzr, [sp, #112]
+	ldrb	w9, [x23, #89]
+	cbz	w9, .LBB15_61
+.LBB15_57:
+	ldrb	w10, [x23, #116]
+	cbz	w10, .LBB15_62
+	ldrb	w10, [x23, #117]
+	cbz	w10, .LBB15_62
+.LBB15_59:
+	mov	w22, #1
 	mov	w10, #257
-	mov	w23, #1
-	strh	w10, [x27, #116]
-	mov	w10, #-1
-	strb	w23, [x27, #118]
-	str	w10, [x27, #24]
-	strb	w8, [x27, #124]
-	cbnz	w8, .LBB15_68
-	b	.LBB15_67
-.LBB15_64:
+	str	wzr, [x23, #24]
+	strh	w10, [x23, #116]
+	strb	w22, [x23, #118]
+	strb	w8, [x23, #124]
+	cbnz	w8, .LBB15_64
+	b	.LBB15_63
+.LBB15_60:
 	ldrb	w9, [x19, #2078]
 	cmp	w9, #0
 	cset	w9, eq
-	stur	w9, [x29, #-80]
-	ldrb	w9, [x27, #89]
-	cbnz	w9, .LBB15_61
-.LBB15_65:
-	ldr	w10, [x27, #24]
+	str	w9, [sp, #112]
+	ldrb	w9, [x23, #89]
+	cbnz	w9, .LBB15_57
+.LBB15_61:
+	ldr	w10, [x23, #24]
 	cmp	w10, #0
-	b.le	.LBB15_63
-.LBB15_66:
-	mov	w23, wzr
-	strb	w8, [x27, #124]
-	cbnz	w8, .LBB15_68
-.LBB15_67:
+	b.le	.LBB15_59
+.LBB15_62:
+	mov	w22, wzr
+	strb	w8, [x23, #124]
+	cbnz	w8, .LBB15_64
+.LBB15_63:
 	ldrb	w10, [x19, #2078]
-	cbz	w10, .LBB15_78
-.LBB15_68:
-	stur	wzr, [x29, #-60]
-.LBB15_69:
-	ldr	w9, [x26]
+	cbz	w10, .LBB15_74
+.LBB15_64:
+	str	wzr, [sp, #136]
+.LBB15_65:
+	ldr	w9, [x20]
 	cmp	w9, #1
-	b.gt	.LBB15_84
-.LBB15_70:
+	b.gt	.LBB15_80
+.LBB15_66:
 	bl	ebc_get_osd_list_enum_num
 	cmp	w0, #0
-	mov	w24, w0
+	mov	w25, w0
 	cset	w21, ne
 	strb	w21, [x19, #2077]
 	bl	ebc_get_dsp_list_enum_num
-	mov	w22, w0
+	mov	w26, w0
 	strb	wzr, [x19, #2076]
-	cbz	w0, .LBB15_94
-	ldur	w8, [x29, #-60]
-	tbnz	w8, #0, .LBB15_73
+	cbz	w0, .LBB15_90
+	ldr	w8, [sp, #136]
+	tbnz	w8, #0, .LBB15_69
 	ldrb	w8, [x19, #1872]
-	tbz	w8, #3, .LBB15_99
-.LBB15_73:
+	tbz	w8, #3, .LBB15_95
+.LBB15_69:
 	bl	ebc_dsp_buf_get
-	cbz	x0, .LBB15_94
-	ldrb	w8, [x27, #120]
-	mov	x11, x25
-	ldrb	w9, [x27, #89]
-	mov	x19, x26
-	ldr	w25, [x27, #40]
-	add	x26, x0, #32
+	cbz	x0, .LBB15_90
+	ldrb	w8, [x23, #120]
+	mov	x19, x20
+	ldrb	w9, [x23, #89]
+	add	x28, x0, #32
+	ldr	w20, [x23, #40]
+	mov	x2, x28
 	cmp	w8, #0
-	ldrb	w10, [x27, #101]
+	ldrb	w10, [x23, #101]
 	cset	w8, ne
-	mov	x0, x11
-	cmp	w25, #0
-	ldr	w1, [sp, #52]
+	ldr	x0, [sp, #128]
+	cmp	w20, #0
+	ldr	w1, [sp, #76]
 	cset	w3, gt
-	mov	x2, x26
+	ldr	w6, [sp, #112]
 	bfi	w21, w8, #1, #1
 	ubfiz	w8, w9, #1, #7
 	orr	w4, w8, w10
 	mov	w5, w21
-	ldur	w6, [x29, #-80]
-	stp	w3, w21, [sp, #32]
-	str	w4, [sp, #68]
+	stp	w3, w21, [sp, #56]
+	str	w4, [sp, #84]
 	bl	get_ebc_mode_and_fix_buf_mode
 	ldr	w8, [x19]
 	mov	w21, w0
 	cmp	w8, #2
-	b.ge	.LBB15_89
-	tbnz	w21, #3, .LBB15_90
-.LBB15_76:
-	ldr	x19, [sp, #40]
-	ldr	x25, [sp, #72]
+	b.ge	.LBB15_85
+	tbnz	w21, #3, .LBB15_86
+.LBB15_72:
+	ldr	x19, [sp, #120]
+	ldr	x20, [sp, #88]
 	ldrb	w8, [x19, #1872]
-	tbnz	w8, #3, .LBB15_81
-	ldr	w8, [x26]
-	ldr	w9, [sp, #52]
+	tbnz	w8, #3, .LBB15_77
+	ldr	w8, [x28]
+	ldr	w9, [sp, #76]
 	cmp	w9, w8
-	b.eq	.LBB15_92
-	b	.LBB15_96
-.LBB15_78:
-	cbz	w9, .LBB15_85
-	ldrb	w9, [x27, #116]
-	cbz	w9, .LBB15_68
-	ldrb	w9, [x27, #117]
-	cbnz	w9, .LBB15_86
-	b	.LBB15_68
-.LBB15_81:
-	ldur	w8, [x29, #-60]
-	cbz	w8, .LBB15_87
-	ldr	w8, [x27, #76]
-	ldur	x26, [x29, #-72]
-	cbnz	w8, .LBB15_98
-.LBB15_83:
-	strb	w20, [x19, #2076]
-	b	.LBB15_95
-.LBB15_84:
-	ldur	w9, [x29, #-60]
+	b.eq	.LBB15_88
+	b	.LBB15_92
+.LBB15_74:
+	cbz	w9, .LBB15_81
+	ldrb	w9, [x23, #116]
+	cbz	w9, .LBB15_64
+	ldrb	w9, [x23, #117]
+	cbnz	w9, .LBB15_82
+	b	.LBB15_64
+.LBB15_77:
+	ldr	w8, [sp, #136]
+	cbz	w8, .LBB15_83
+	ldr	w8, [x23, #76]
+	mov	w28, #2
+	cbnz	w8, .LBB15_94
+.LBB15_79:
+	strb	w27, [x19, #2076]
+	b	.LBB15_91
+.LBB15_80:
+	ldr	w9, [sp, #136]
 	adrp	x10, .L.str.112
-	ldur	w11, [x29, #-80]
+	ldr	w11, [sp, #112]
 	add	x10, x10, :lo12:.L.str.112
 	adrp	x1, .L.str.119
 	adrp	x2, .L.str.118
 	cmp	w9, #0
 	adrp	x9, .L.str.113
 	add	x9, x9, :lo12:.L.str.113
-	ldr	x0, [x25]
+	add	x1, x1, :lo12:.L.str.119
 	csel	x3, x10, x9, ne
-	cmp	w23, #0
+	cmp	w22, #0
 	csel	x4, x10, x9, ne
 	cmp	w11, #0
 	csel	x5, x10, x9, ne
 	tst	w8, #0x4
+	ldr	x8, [sp, #128]
 	csel	x6, x10, x9, eq
-	add	x1, x1, :lo12:.L.str.119
 	add	x2, x2, :lo12:.L.str.118
+	ldr	x0, [x8]
 	bl	_dev_info
-	b	.LBB15_70
-.LBB15_85:
-	ldr	w9, [x27, #24]
+	b	.LBB15_66
+.LBB15_81:
+	ldr	w9, [x23, #24]
 	cmp	w9, #1
-	b.ge	.LBB15_68
-.LBB15_86:
+	b.ge	.LBB15_64
+.LBB15_82:
 	mov	w9, #257
 	mov	w10, #1
-	strh	w9, [x27, #116]
+	str	wzr, [x23, #24]
+	strh	w9, [x23, #116]
 	mov	w9, #1
-	strb	w10, [x27, #118]
-	stur	w9, [x29, #-60]
-	mov	w9, #-1
-	str	w9, [x27, #24]
-	b	.LBB15_69
-.LBB15_87:
-	ldur	x26, [x29, #-72]
-	b	.LBB15_99
-.LBB15_88:
+	strb	w10, [x23, #118]
+	str	w9, [sp, #136]
+	b	.LBB15_65
+.LBB15_83:
+	mov	w28, #2
+	b	.LBB15_95
+.LBB15_84:
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.117
 	adrp	x2, .L.str.118
-	ldr	x0, [x25]
 	add	x1, x1, :lo12:.L.str.117
 	add	x2, x2, :lo12:.L.str.118
+	ldr	x0, [x8]
 	bl	_dev_info
 	b	.LBB15_14
-.LBB15_89:
-	ldr	x8, [sp, #72]
-	cmp	w25, #0
+.LBB15_85:
+	ldr	x8, [sp, #128]
+	cmp	w20, #0
 	adrp	x1, .L.str.120
 	adrp	x2, .L.str.118
 	cset	w3, gt
-	ldr	w6, [x26]
+	ldr	w6, [x28]
 	ldr	x0, [x8]
 	add	x1, x1, :lo12:.L.str.120
 	add	x2, x2, :lo12:.L.str.118
-	ldr	w4, [sp, #68]
-	ldr	w5, [sp, #36]
+	ldr	w4, [sp, #84]
+	ldr	w5, [sp, #60]
 	mov	w7, w21
 	bl	_dev_info
-	tbz	w21, #3, .LBB15_76
-.LBB15_90:
-	ldr	w8, [x26]
-	ldr	w9, [sp, #52]
-	ldr	x19, [sp, #40]
-	ldr	x25, [sp, #72]
+	tbz	w21, #3, .LBB15_72
+.LBB15_86:
+	ldr	w8, [x28]
+	ldr	w9, [sp, #76]
+	ldr	x19, [sp, #120]
+	ldr	x20, [sp, #88]
 	cmp	w9, w8
-	b.ne	.LBB15_96
+	b.ne	.LBB15_92
 	ldrb	w8, [x19, #1872]
-	tbnz	w8, #3, .LBB15_178
+	tbnz	w8, #3, .LBB15_173
+.LBB15_88:
+	mov	w28, #2
+	cbz	w22, .LBB15_90
+.LBB15_89:
+	strb	w27, [x19, #2076]
+.LBB15_90:
+	ldr	w8, [sp, #136]
+	cbz	w8, .LBB15_95
+.LBB15_91:
+	mov	w8, #1
+	str	wzr, [x23, #68]
+	str	w8, [sp, #72]
+	mov	w8, #1
+	str	w8, [sp, #144]
+	b	.LBB15_97
 .LBB15_92:
-	ldur	x26, [x29, #-72]
-	cbz	w23, .LBB15_94
-.LBB15_93:
-	strb	w20, [x19, #2076]
+	mov	w28, #2
+	ldr	w8, [sp, #136]
+	cbz	w8, .LBB15_95
+	ldr	w8, [x23, #76]
+	cbz	w8, .LBB15_79
 .LBB15_94:
-	ldur	w8, [x29, #-60]
-	cbz	w8, .LBB15_99
+	str	w28, [x23, #76]
+	b	.LBB15_91
 .LBB15_95:
-	mov	w8, #1
-	str	wzr, [x27, #68]
-	str	w8, [sp, #48]
-	mov	w8, #1
-	stur	w8, [x29, #-56]
-	b	.LBB15_101
-.LBB15_96:
-	ldur	x26, [x29, #-72]
-	ldur	w8, [x29, #-60]
-	cbz	w8, .LBB15_99
-	ldr	w8, [x27, #76]
-	cbz	w8, .LBB15_83
-.LBB15_98:
-	mov	w8, #2
-	str	w8, [x27, #76]
-	b	.LBB15_95
-.LBB15_99:
-	ldp	w8, w10, [x27, #68]
-	ldr	w9, [x27, #56]
+	ldp	w8, w10, [x23, #68]
+	ldr	w9, [x23, #56]
 	add	w11, w8, #1
 	add	w10, w10, #1
 	cmp	w11, w9
-	ldr	w9, [x27, #12]
+	ldr	w9, [x23, #12]
 	csinc	w8, wzr, w8, ge
 	cmp	w10, w9
-	stp	w8, w10, [x27, #68]
-	b.lt	.LBB15_102
+	stp	w8, w10, [x23, #68]
+	b.lt	.LBB15_98
 	ldrb	w8, [x19, #2076]
-	cbnz	w8, .LBB15_102
-.LBB15_101:
-	str	wzr, [x27, #72]
-.LBB15_102:
-	ldr	w8, [x26]
+	cbnz	w8, .LBB15_98
+.LBB15_97:
+	str	wzr, [x23, #72]
+.LBB15_98:
+	ldr	w8, [x20]
 	cmp	w8, #2
-	b.ge	.LBB15_147
-.LBB15_103:
-	ldrb	w8, [x27, #122]
-	mov	w22, #2
-	ldrb	w9, [x27, #123]
+	b.ge	.LBB15_142
+.LBB15_99:
+	ldrb	w8, [x23, #122]
+	ldrb	w9, [x23, #123]
 	orr	w8, w9, w8
 	tst	w8, #0xff
-	strb	w8, [x27, #124]
-	b.ne	.LBB15_105
+	strb	w8, [x23, #124]
+	b.ne	.LBB15_101
 	ldrb	w8, [x19, #2078]
-	cbz	w8, .LBB15_128
-.LBB15_105:
+	cbz	w8, .LBB15_123
+.LBB15_101:
 	bl	ebc_power_on
 	ldrb	w8, [x19, #2077]
-	cbz	w8, .LBB15_120
+	cbz	w8, .LBB15_219
 	ldr	w8, [x19, #516]
-	ldr	w23, [x19, #512]
+	ldr	w22, [x19, #512]
 	add	w9, w8, #7
 	cmp	w8, #0
-	csel	w21, w9, w8, lt
-	ldur	w8, [x29, #-56]
-	tbz	w8, #0, .LBB15_108
+	csel	w26, w9, w8, lt
+	ldr	w8, [sp, #144]
+	tbz	w8, #0, .LBB15_104
 	mov	x0, x19
 	mov	w1, #1
 	mov	w2, #10
 	bl	ebc_lut_update
 	ldr	w8, [x19, #1804]
-	str	w8, [x27, #20]
-.LBB15_108:
+	str	w8, [x23, #20]
+.LBB15_104:
 	bl	ebc_get_osd_list_enum_num
-	cbz	w0, .LBB15_121
-	stur	w21, [x29, #-56]
-	mov	w25, w23
-	mov	x24, xzr
+	cbz	w0, .LBB15_116
+	str	w26, [sp, #80]
+	mov	x25, xzr
+	str	w22, [sp, #144]
 	mov	w21, #-1
 	mov	w22, #-1
-	mov	w23, #-1
 	mov	w26, #-1
-	b	.LBB15_112
-.LBB15_110:
+	mov	w28, #-1
+	b	.LBB15_108
+.LBB15_106:
 	cmp	w8, w21
 	csel	w21, w8, w21, gt
-.LBB15_111:
+.LBB15_107:
 	bl	ebc_get_osd_list_enum_num
-	cbz	w0, .LBB15_117
-.LBB15_112:
-	cbz	x24, .LBB15_114
-	mov	x0, x24
+	cbz	w0, .LBB15_113
+.LBB15_108:
+	cbz	x25, .LBB15_110
+	mov	x0, x25
 	bl	ebc_buf_release
-.LBB15_114:
+.LBB15_110:
 	bl	ebc_osd_buf_pop_get
-	mov	x24, x0
-	cbz	x0, .LBB15_111
-	ldp	w8, w9, [x24, #40]
-	cmp	w8, w26
-	csel	w11, w8, w26, lt
+	mov	x25, x0
+	cbz	x0, .LBB15_107
+	ldp	w8, w9, [x25, #40]
+	cmp	w8, w28
+	csel	w11, w8, w28, lt
+	cmp	w28, #0
+	csel	w28, w11, w8, ge
+	ldp	w10, w8, [x25, #48]
+	cmp	w10, w26
+	csel	w11, w10, w26, gt
 	cmp	w26, #0
-	csel	w26, w11, w8, ge
-	ldp	w10, w8, [x24, #48]
-	cmp	w10, w23
-	csel	w11, w10, w23, gt
-	cmp	w23, #0
-	csel	w23, w11, w10, ge
+	csel	w26, w11, w10, ge
 	cmp	w9, w22
 	csel	w10, w9, w22, lt
 	cmp	w22, #0
 	csel	w22, w10, w9, ge
-	tbz	w21, #31, .LBB15_110
+	tbz	w21, #31, .LBB15_106
 	mov	w21, w8
-	b	.LBB15_111
+	b	.LBB15_107
+.LBB15_113:
+	cbz	x25, .LBB15_115
+	stp	w28, w22, [x25, #40]
+	stp	w26, w21, [x25, #48]
+.LBB15_115:
+	ldr	w22, [sp, #144]
+	ldr	w26, [sp, #80]
+	b	.LBB15_117
+.LBB15_116:
+	mov	x25, xzr
 .LBB15_117:
-	cbz	x24, .LBB15_119
-	stp	w26, w22, [x24, #40]
-	stp	w23, w21, [x24, #48]
-.LBB15_119:
-	mov	w23, w25
-	ldr	x25, [sp, #72]
-	ldur	w21, [x29, #-56]
-	b	.LBB15_122
-.LBB15_120:
-	mov	w23, wzr
-	ldrb	w8, [x19, #2076]
-	cbnz	w8, .LBB15_226
-	b	.LBB15_358
-.LBB15_121:
-	mov	x24, xzr
-.LBB15_122:
 	ldrb	w8, [x19, #1872]
 	mov	w9, #9
 	tst	w8, w9
-	b.ne	.LBB15_185
-	ldur	w8, [x29, #-60]
-	tbz	w8, #0, .LBB15_131
-	ldr	w22, [x19, #504]
-	mov	w26, w21
+	b.ne	.LBB15_180
+	ldr	w8, [sp, #136]
+	tbz	w8, #0, .LBB15_126
+	ldr	w21, [x19, #504]
 	ldr	x8, [x19, #1768]
 	ldr	x0, [x19, #1336]
-	sxtw	x2, w22
-	add	w9, w22, #7
+	sxtw	x2, w21
+	add	w9, w21, #7
 	ldr	x1, [x8, #8]
-	cmp	w22, #0
-	csel	w21, w9, w22, lt
+	cmp	w21, #0
+	csel	w20, w9, w21, lt
 	bl	memcpy
 	ldrb	w8, [x19, #1872]
-	tbnz	w8, #3, .LBB15_148
-	cmp	w22, #8
-	b.lt	.LBB15_151
-	ldr	x10, [x19, #1768]
-	asr	w9, w21, #3
-	ldr	x8, [x19, #1264]
+	tbnz	w8, #3, .LBB15_143
+	cmp	w21, #8
+	b.lt	.LBB15_146
+	ldr	x8, [sp, #120]
+	asr	w9, w20, #3
+	ldr	x10, [x8, #1768]
+	ldr	x8, [x8, #1264]
 	ldr	x10, [x10, #8]
-.LBB15_127:
+.LBB15_122:
 	ldr	x11, [x10], #8
 	subs	w9, w9, #1
 	and	x11, x11, #0xf8f8f8f8f8f8f8f8
 	str	x11, [x8], #8
-	b.ne	.LBB15_127
-	b	.LBB15_151
-.LBB15_128:
-	ldrb	w8, [x27, #89]
-	cbz	w8, .LBB15_153
-	ldrb	w8, [x27, #116]
-	cbz	w8, .LBB15_105
-	ldrb	w8, [x27, #117]
-	cbnz	w8, .LBB15_154
-	b	.LBB15_105
-.LBB15_131:
+	b.ne	.LBB15_122
+	b	.LBB15_146
+.LBB15_123:
+	ldrb	w8, [x23, #89]
+	cbz	w8, .LBB15_148
+	ldrb	w8, [x23, #116]
+	cbz	w8, .LBB15_101
+	ldrb	w8, [x23, #117]
+	cbnz	w8, .LBB15_149
+	b	.LBB15_101
+.LBB15_126:
 	ldr	w13, [x19, #516]
-	stur	w21, [x29, #-56]
+	str	w26, [sp, #80]
 	ldr	x8, [x19, #1760]
-	str	w23, [sp, #56]
+	str	w22, [sp, #144]
 	ldr	x9, [x19, #1768]
 	add	w10, w13, #7
 	ldr	w11, [x19, #2088]
 	cmp	w13, #0
 	ldr	w12, [x19, #512]
 	ldr	x21, [x19, #1336]
-	str	w13, [sp, #24]
-	ldr	x23, [x19, #1264]
+	str	w13, [sp, #40]
+	ldr	x22, [x19, #1264]
 	csel	w19, w10, w13, lt
-	ldr	x22, [x8, #8]
+	ldr	x26, [x8, #8]
 	cmp	w11, #1
-	ldr	x25, [x9, #8]
-	b.gt	.LBB15_417
-.LBB15_132:
+	ldr	x20, [x9, #8]
+	b.gt	.LBB15_424
+.LBB15_127:
 	asr	w8, w19, #3
-	str	w12, [sp, #28]
-	mul	w26, w8, w12
-	str	x8, [sp, #16]
-	cmp	w26, #1
-	b.lt	.LBB15_135
-	mov	w8, w26
-.LBB15_134:
-	ldr	x9, [x25], #8
+	str	w12, [sp, #52]
+	mul	w28, w8, w12
+	str	x8, [sp, #32]
+	cmp	w28, #1
+	b.lt	.LBB15_130
+	mov	w8, w28
+.LBB15_129:
+	ldr	x9, [x20], #8
 	subs	w8, w8, #1
 	and	x10, x9, #0xf8f8f8f8f8f8f8f8
 	and	x9, x9, #0x404040404040404
-	str	x10, [x23], #8
-	ldr	x10, [x22], #8
+	str	x10, [x22], #8
+	ldr	x10, [x26], #8
 	orr	x9, x10, x9
 	str	x9, [x21], #8
-	b.ne	.LBB15_134
-.LBB15_135:
-	ldr	x19, [sp, #40]
+	b.ne	.LBB15_129
+.LBB15_130:
+	ldr	x19, [sp, #120]
 	mov	w1, wzr
 	ldr	x0, [x19, #1552]
 	ldrsw	x2, [x19, #504]
 	bl	memset
-	ldrb	w8, [x27, #89]
-	cbz	w8, .LBB15_157
-	ldr	w8, [x27, #104]
+	ldrb	w8, [x23, #89]
+	cbz	w8, .LBB15_152
+	ldr	w8, [x23, #104]
 	mov	x1, #-1
-	ldr	x25, [sp, #72]
-	ldr	w23, [sp, #56]
-	ldur	w21, [x29, #-56]
-	cbz	w8, .LBB15_179
-	ldp	w3, w2, [sp, #24]
-	ldr	x4, [sp, #16]
+	ldr	x20, [sp, #88]
+	ldr	w22, [sp, #144]
+	ldr	w26, [sp, #80]
+	cbz	w8, .LBB15_174
+	ldr	w2, [sp, #52]
+	ldr	w3, [sp, #40]
+	ldr	x4, [sp, #32]
 	cmp	w2, #1
-	b.lt	.LBB15_180
+	b.lt	.LBB15_175
 	mov	w8, wzr
 	ldr	x9, [x19, #1480]
-	b	.LBB15_141
-.LBB15_139:
+	b	.LBB15_136
+.LBB15_134:
 	add	x9, x9, x10
-.LBB15_140:
+.LBB15_135:
 	add	w8, w8, #1
 	cmp	w8, w2
-	b.eq	.LBB15_180
-.LBB15_141:
+	b.eq	.LBB15_175
+.LBB15_136:
 	cmp	w3, #8
-	b.lt	.LBB15_140
+	b.lt	.LBB15_135
 	mov	x10, xzr
 	mov	x11, x4
-	b	.LBB15_145
-.LBB15_143:
+	b	.LBB15_140
+.LBB15_138:
 	ldr	w13, [x19, #516]
 	asr	w13, w13, #1
 	mul	w13, w13, w8
 	add	x13, x12, w13, sxtw #1
-	ldp	w14, w12, [x27, #92]
+	ldp	w14, w12, [x23, #92]
 	ldrh	w15, [x13, x10]
 	cmp	w12, #10
 	csinc	w14, w14, wzr, eq
 	sdiv	w12, w15, w14
-	ldr	w15, [x27, #104]
+	ldr	w15, [x23, #104]
 	sub	w15, w15, w12
 	add	x12, x9, x10
 	cmp	w15, #255
@@ -3514,7 +3515,7 @@ ebc_thread:
 	sbfiz	x16, x16, #1, #32
 	strb	w15, [x12]
 	ldrh	w15, [x13, x16]
-	ldr	w17, [x27, #104]
+	ldr	w17, [x23, #104]
 	sdiv	w15, w15, w14
 	sub	w15, w17, w15
 	cmp	w15, #255
@@ -3524,7 +3525,7 @@ ebc_thread:
 	orr	x17, x16, #0x2
 	strb	w15, [x12, #1]
 	ldrh	w15, [x13, x17]
-	ldr	w0, [x27, #104]
+	ldr	w0, [x23, #104]
 	sdiv	w15, w15, w14
 	sub	w15, w0, w15
 	cmp	w15, #255
@@ -3533,7 +3534,7 @@ ebc_thread:
 	csel	w15, wzr, w0, lt
 	strb	w15, [x12, #2]
 	ldrh	w15, [x13, x17]
-	ldr	w17, [x27, #104]
+	ldr	w17, [x23, #104]
 	sdiv	w15, w15, w14
 	sub	w15, w17, w15
 	cmp	w15, #255
@@ -3544,7 +3545,7 @@ ebc_thread:
 	orr	x16, x16, #0x6
 	strb	w15, [x12, #3]
 	ldrh	w15, [x13, x17]
-	ldr	w0, [x27, #104]
+	ldr	w0, [x23, #104]
 	sdiv	w15, w15, w14
 	sub	w15, w0, w15
 	cmp	w15, #255
@@ -3553,7 +3554,7 @@ ebc_thread:
 	csel	w15, wzr, w0, lt
 	strb	w15, [x12, #4]
 	ldrh	w15, [x13, x17]
-	ldr	w17, [x27, #104]
+	ldr	w17, [x23, #104]
 	sdiv	w15, w15, w14
 	sub	w15, w17, w15
 	cmp	w15, #255
@@ -3562,7 +3563,7 @@ ebc_thread:
 	csel	w15, wzr, w17, lt
 	strb	w15, [x12, #5]
 	ldrh	w15, [x13, x16]
-	ldr	w17, [x27, #104]
+	ldr	w17, [x23, #104]
 	sdiv	w15, w15, w14
 	sub	w15, w17, w15
 	cmp	w15, #255
@@ -3572,27 +3573,27 @@ ebc_thread:
 	strb	w15, [x12, #6]
 	ldrh	w13, [x13, x16]
 	sdiv	w13, w13, w14
-	ldr	w14, [x27, #104]
+	ldr	w14, [x23, #104]
 	sub	w13, w14, w13
 	cmp	w13, #255
 	csinv	w14, w13, wzr, lo
 	cmp	w13, #0
 	csel	w13, wzr, w14, lt
 	strb	w13, [x12, #7]
-.LBB15_144:
+.LBB15_139:
 	subs	x11, x11, #1
 	add	x10, x10, #8
-	b.eq	.LBB15_139
-.LBB15_145:
+	b.eq	.LBB15_134
+.LBB15_140:
 	ldr	x12, [x19, #1192]
-	cbnz	x12, .LBB15_143
+	cbnz	x12, .LBB15_138
 	str	x1, [x9, x10]
-	b	.LBB15_144
-.LBB15_147:
+	b	.LBB15_139
+.LBB15_142:
 	ldrb	w8, [x19, #2077]
 	adrp	x10, .L.str.113
 	adrp	x11, .L.str.112
-	cmp	w24, #0
+	cmp	w25, #0
 	ldrb	w9, [x19, #2076]
 	add	x10, x10, :lo12:.L.str.113
 	add	x11, x11, :lo12:.L.str.112
@@ -3600,7 +3601,7 @@ ebc_thread:
 	csel	x3, x10, x11, eq
 	cmp	w8, #0
 	csel	x4, x10, x11, eq
-	cmp	w22, #0
+	cmp	w26, #0
 	csel	x5, x10, x11, eq
 	cmp	w9, #0
 	adrp	x2, .L.str.118
@@ -3609,28 +3610,31 @@ ebc_thread:
 	add	x1, x1, :lo12:.L.str.121
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
-	b	.LBB15_103
-.LBB15_148:
+	b	.LBB15_99
+.LBB15_143:
 	ldr	w8, [x19, #504]
 	cmp	w8, #1
-	b.lt	.LBB15_151
-	ldr	x10, [x19, #1760]
+	b.lt	.LBB15_146
+	ldr	x9, [sp, #120]
 	mov	x8, xzr
-	ldr	x9, [x19, #1264]
+	ldr	x10, [x9, #1760]
+	ldr	x9, [x9, #1264]
 	ldr	x10, [x10, #8]
-.LBB15_150:
+.LBB15_145:
 	ldrb	w11, [x10, x8]
 	and	w12, w11, #0xf0
 	tst	w11, #0x8
-	csel	w11, w12, w28, eq
+	csel	w11, w12, w24, eq
 	strb	w11, [x9, x8]
+	ldr	x11, [sp, #120]
 	add	x8, x8, #1
-	ldr	w11, [x19, #504]
+	ldr	w11, [x11, #504]
 	cmp	w8, w11
-	b.lt	.LBB15_150
-.LBB15_151:
-	ldr	x0, [x19, #1552]
+	b.lt	.LBB15_145
+.LBB15_146:
+	ldr	x19, [sp, #120]
 	mov	w1, wzr
+	ldr	x0, [x19, #1552]
 	ldrsw	x2, [x19, #504]
 	bl	memset
 	ldr	x0, [x19, #1480]
@@ -3638,193 +3642,192 @@ ebc_thread:
 	ldrsw	x2, [x19, #504]
 	bl	memset
 	ldr	w8, [x19, #2088]
-	mov	w21, w26
+	ldr	x20, [sp, #88]
 	cmp	w8, #1
-	b.le	.LBB15_185
+	b.le	.LBB15_180
 	ldr	w8, [x19, #1872]
-	adrp	x9, .L.str.172
-	add	x9, x9, :lo12:.L.str.172
-	adrp	x1, .L.str.170
-	adrp	x2, .L.str.168
+	adrp	x9, .L.str.178
+	add	x9, x9, :lo12:.L.str.178
+	adrp	x1, .L.str.176
+	adrp	x2, .L.str.174
 	ldr	x0, [x19, #304]
 	tst	w8, #0x2
-	adrp	x8, .L.str.171
-	add	x8, x8, :lo12:.L.str.171
-	add	x1, x1, :lo12:.L.str.170
+	adrp	x8, .L.str.177
+	add	x8, x8, :lo12:.L.str.177
+	add	x1, x1, :lo12:.L.str.176
 	csel	x3, x9, x8, eq
-	add	x2, x2, :lo12:.L.str.168
+	add	x2, x2, :lo12:.L.str.174
 	bl	_dev_info
-	b	.LBB15_185
-.LBB15_153:
-	ldr	w8, [x27, #24]
+	b	.LBB15_180
+.LBB15_148:
+	ldr	w8, [x23, #24]
 	cmp	w8, #0
-	b.gt	.LBB15_105
-.LBB15_154:
-	mov	w9, #257
+	b.gt	.LBB15_101
+.LBB15_149:
 	ldrb	w8, [x19, #2076]
-	strb	w20, [x27, #118]
-	strh	w9, [x27, #116]
-	mov	w9, #-1
-	str	w9, [x27, #24]
-	cbnz	w8, .LBB15_105
+	mov	w9, #257
+	str	wzr, [x23, #24]
+	strb	w27, [x23, #118]
+	strh	w9, [x23, #116]
+	cbnz	w8, .LBB15_101
 	ldrb	w8, [x19, #2077]
-	cbnz	w8, .LBB15_105
-	mov	w23, wzr
-	b	.LBB15_358
-.LBB15_157:
+	cbnz	w8, .LBB15_101
+	mov	w22, wzr
+	b	.LBB15_350
+.LBB15_152:
 	ldrb	w8, [x19, #1872]
-	ldr	x25, [sp, #72]
-	ldr	w23, [sp, #56]
-	ldur	w21, [x29, #-56]
-	tbnz	w8, #2, .LBB15_243
+	ldr	x20, [sp, #88]
+	ldr	w22, [sp, #144]
+	ldr	w26, [sp, #80]
+	tbnz	w8, #2, .LBB15_239
 	ldr	x11, [x19, #1480]
-	cmp	w26, #1
-	ldr	w8, [x27, #12]
-	ldr	w9, [x27, #24]
+	cmp	w28, #1
+	ldr	w8, [x23, #12]
+	ldr	w9, [x23, #24]
 	ldr	x12, [x19, #1336]
 	ldr	x10, [x19, #1264]
 	str	xzr, [x11]
-	b.lt	.LBB15_354
+	b.lt	.LBB15_346
 	sub	w8, w8, w9
 	add	x9, x12, #3
 	add	x10, x10, #3
 	add	x11, x11, #3
-	mov	w12, w26
-	b	.LBB15_161
-.LBB15_160:
+	mov	w12, w28
+	b	.LBB15_156
+.LBB15_155:
 	subs	w12, w12, #1
 	add	x9, x9, #8
 	add	x10, x10, #8
 	add	x11, x11, #8
-	b.eq	.LBB15_180
-.LBB15_161:
+	b.eq	.LBB15_175
+.LBB15_156:
 	ldur	x13, [x9, #-3]
 	ldur	x14, [x10, #-3]
 	cmp	x13, x14
-	b.eq	.LBB15_160
+	b.eq	.LBB15_155
 	and	w15, w13, #0xff
 	cmp	w15, w14, uxtb
-	b.ne	.LBB15_164
+	b.ne	.LBB15_159
 	ubfx	w14, w14, #8, #8
 	ubfx	w13, w13, #8, #8
 	cmp	w13, w14
-	b.ne	.LBB15_165
-	b	.LBB15_166
-.LBB15_164:
+	b.ne	.LBB15_160
+	b	.LBB15_161
+.LBB15_159:
 	sturb	w8, [x11, #-3]
 	ldurb	w13, [x9, #-2]
 	ldurb	w14, [x10, #-2]
 	cmp	w13, w14
-	b.eq	.LBB15_166
-.LBB15_165:
+	b.eq	.LBB15_161
+.LBB15_160:
 	sturb	w8, [x11, #-2]
-.LBB15_166:
+.LBB15_161:
 	ldurb	w13, [x9, #-1]
 	ldurb	w14, [x10, #-1]
 	cmp	w13, w14
-	b.eq	.LBB15_168
+	b.eq	.LBB15_163
 	sturb	w8, [x11, #-1]
-.LBB15_168:
+.LBB15_163:
 	ldrb	w13, [x9]
 	ldrb	w14, [x10]
 	cmp	w13, w14
-	b.eq	.LBB15_170
+	b.eq	.LBB15_165
 	strb	w8, [x11]
-.LBB15_170:
+.LBB15_165:
 	ldrb	w13, [x9, #1]
 	ldrb	w14, [x10, #1]
 	cmp	w13, w14
-	b.eq	.LBB15_172
+	b.eq	.LBB15_167
 	strb	w8, [x11, #1]
-.LBB15_172:
+.LBB15_167:
 	ldrb	w13, [x9, #2]
 	ldrb	w14, [x10, #2]
 	cmp	w13, w14
-	b.eq	.LBB15_174
+	b.eq	.LBB15_169
 	strb	w8, [x11, #2]
-.LBB15_174:
+.LBB15_169:
 	ldrb	w13, [x9, #3]
 	ldrb	w14, [x10, #3]
 	cmp	w13, w14
-	b.eq	.LBB15_176
+	b.eq	.LBB15_171
 	strb	w8, [x11, #3]
-.LBB15_176:
+.LBB15_171:
 	ldrb	w13, [x9, #4]
 	ldrb	w14, [x10, #4]
 	cmp	w13, w14
-	b.eq	.LBB15_160
+	b.eq	.LBB15_155
 	strb	w8, [x11, #4]
-	b	.LBB15_160
-.LBB15_178:
-	ldr	w8, [x27, #68]
-	ldur	x26, [x29, #-72]
-	cbnz	w8, .LBB15_94
-	b	.LBB15_93
-.LBB15_179:
+	b	.LBB15_155
+.LBB15_173:
+	ldr	w8, [x23, #68]
+	mov	w28, #2
+	cbnz	w8, .LBB15_90
+	b	.LBB15_89
+.LBB15_174:
 	ldr	x0, [x19, #1480]
 	mov	w1, wzr
 	ldrsw	x2, [x19, #504]
 	bl	memset
-.LBB15_180:
+.LBB15_175:
 	ldrb	w8, [x19, #1872]
-	tbz	w8, #2, .LBB15_185
-.LBB15_181:
-	cmp	w26, #1
-	b.lt	.LBB15_184
+	tbz	w8, #2, .LBB15_180
+.LBB15_176:
+	cmp	w28, #1
+	b.lt	.LBB15_179
 	ldr	x8, [x19, #1264]
 	ldr	x9, [x19, #1336]
-.LBB15_183:
+.LBB15_178:
 	ldr	x10, [x9]
-	subs	w26, w26, #1
+	subs	w28, w28, #1
 	orr	x10, x10, #0x404040404040404
 	str	x10, [x9], #8
 	ldr	x10, [x8]
 	and	x10, x10, #0xfbfbfbfbfbfbfbfb
 	str	x10, [x8], #8
-	b.ne	.LBB15_183
-.LBB15_184:
+	b.ne	.LBB15_178
+.LBB15_179:
 	mov	w8, #3
 	str	w8, [x19, #1872]
-.LBB15_185:
+.LBB15_180:
 	ldr	w8, [x19, #1872]
 	orr	w8, w8, #0x1
 	str	w8, [x19, #1872]
-	ldp	w9, w8, [x24, #40]
-	ldp	w10, w13, [x24, #48]
+	ldp	w9, w8, [x25, #40]
+	ldp	w10, w13, [x25, #48]
 	cmp	w9, #0
 	add	w14, w9, #7
 	add	w11, w10, #7
 	csel	w12, w14, w9, lt
 	cmp	w10, #0
 	csel	w9, w11, w10, lt
-	asr	w10, w21, #3
+	asr	w10, w26, #3
 	asr	w9, w9, #3
 	sub	w15, w10, #1
 	add	w11, w9, #1
 	cmp	w11, w10
-	sub	w11, w23, #1
+	sub	w11, w22, #1
 	csinc	w9, w15, w9, ge
-	cmp	w13, w23
+	cmp	w13, w22
 	csel	w10, w13, w11, lt
 	cmp	w14, #15
-	b.hs	.LBB15_216
+	b.hs	.LBB15_211
 	ldr	w13, [x19, #516]
-	ldur	x26, [x29, #-72]
 	add	w14, w13, #7
 	cmp	w13, #0
 	csel	w14, w14, w13, lt
-	ldrb	w13, [x27, #120]
+	ldrb	w13, [x23, #120]
 	asr	w14, w14, #3
 	cmp	w9, w15
-	b.ne	.LBB15_217
-	cbnz	w8, .LBB15_217
+	b.ne	.LBB15_212
+	cbnz	w8, .LBB15_212
+	mov	w28, #2
 	cmp	w10, w11
-	b.ne	.LBB15_217
-	mov	w23, wzr
+	b.ne	.LBB15_213
+	mov	w22, wzr
 	mov	w11, wzr
 	cmp	w8, w10
-	b.gt	.LBB15_218
-.LBB15_190:
+	b.gt	.LBB15_214
+.LBB15_185:
 	asr	w12, w12, #3
 	mul	w13, w14, w8
 	ldr	x16, [x19, #1768]
@@ -3834,12 +3837,12 @@ ebc_thread:
 	sxtw	x3, w14
 	ldr	x0, [x19, #1552]
 	ldr	x14, [x19, #1336]
-	stur	x17, [x29, #-56]
+	str	x17, [sp, #144]
 	ldr	x16, [x16, #8]
 	add	x13, x17, x13
 	ldr	x17, [x19, #1264]
 	lsl	x13, x13, #3
-	ldr	x1, [x24, #8]
+	ldr	x1, [x25, #8]
 	add	x14, x14, x13
 	add	x15, x15, x13
 	add	x16, x16, x13
@@ -3850,9 +3853,9 @@ ebc_thread:
 	mov	w21, wzr
 	sxtw	x2, w13
 	lsl	x3, x3, #3
-	str	w23, [sp, #56]
-	b	.LBB15_192
-.LBB15_191:
+	str	w22, [sp, #80]
+	b	.LBB15_187
+.LBB15_186:
 	add	w8, w8, #1
 	add	x14, x14, x3
 	add	x15, x15, x3
@@ -3861,196 +3864,199 @@ ebc_thread:
 	add	x0, x0, x3
 	add	x1, x1, x3
 	cmp	w8, w10
-	b.gt	.LBB15_219
-.LBB15_192:
+	b.gt	.LBB15_215
+.LBB15_187:
 	cmp	w12, w9
-	b.gt	.LBB15_191
+	b.gt	.LBB15_186
 	mov	x4, x1
 	mov	x5, x0
 	mov	x6, x17
 	mov	x7, x16
 	mov	x22, x15
-	mov	x23, x14
-	ldur	x30, [x29, #-56]
-	b	.LBB15_195
-.LBB15_194:
-	add	x30, x30, #1
-	add	x23, x23, #8
+	mov	x26, x14
+	ldr	x28, [sp, #144]
+	b	.LBB15_190
+.LBB15_189:
+	add	x28, x28, #1
+	add	x26, x26, #8
 	add	x22, x22, #8
 	add	x7, x7, #8
 	add	x6, x6, #8
 	add	x5, x5, #8
 	add	x4, x4, #8
-	cmp	x30, x2
-	b.eq	.LBB15_191
-.LBB15_195:
-	mov	x26, xzr
-	b	.LBB15_198
-.LBB15_196:
-	strb	w19, [x6, x26]
-	strb	wzr, [x22, x26]
-.LBB15_197:
-	add	x26, x26, #1
-	cmp	x26, #8
-	b.eq	.LBB15_194
-.LBB15_198:
-	ldrb	w25, [x4, x26]
-	cmp	w25, #255
-	b.ne	.LBB15_202
-	ldrb	w13, [x6, x26]
-	ldrb	w19, [x7, x26]
+	cmp	x28, x2
+	b.eq	.LBB15_186
+.LBB15_190:
+	mov	x30, xzr
+	b	.LBB15_193
+.LBB15_191:
+	strb	w19, [x6, x30]
+	strb	wzr, [x22, x30]
+.LBB15_192:
+	add	x30, x30, #1
+	cmp	x30, #8
+	b.eq	.LBB15_189
+.LBB15_193:
+	ldrb	w20, [x4, x30]
+	cmp	w20, #255
+	b.ne	.LBB15_197
+	ldrb	w13, [x6, x30]
+	ldrb	w19, [x7, x30]
 	cmp	w13, w19
-	b.eq	.LBB15_197
-	ldrb	w25, [x22, x26]
+	b.eq	.LBB15_192
+	ldrb	w20, [x22, x30]
 	orr	w11, w11, #0x1
-	cbz	w25, .LBB15_196
-	ldrb	w25, [x23, x26]
-	cmp	w13, w25
-	b.eq	.LBB15_196
-	b	.LBB15_215
-.LBB15_202:
-	ldrb	w19, [x6, x26]
+	cbz	w20, .LBB15_191
+	ldrb	w20, [x26, x30]
+	cmp	w13, w20
+	b.eq	.LBB15_191
+	b	.LBB15_210
+.LBB15_197:
+	ldrb	w19, [x6, x30]
 	orr	w11, w11, #0x3
-	cmp	w19, w25
-	b.ne	.LBB15_205
-	ldrb	w13, [x23, x26]
-	cmp	w25, w13
-	b.eq	.LBB15_197
-	ldrb	w13, [x22, x26]
-	cbnz	w13, .LBB15_197
-	b	.LBB15_214
-.LBB15_205:
-	ldrb	w13, [x22, x26]
-	cbz	w13, .LBB15_207
-	ldrb	w13, [x23, x26]
+	cmp	w19, w20
+	b.ne	.LBB15_200
+	ldrb	w13, [x26, x30]
+	cmp	w20, w13
+	b.eq	.LBB15_192
+	ldrb	w13, [x22, x30]
+	cbnz	w13, .LBB15_192
+	b	.LBB15_209
+.LBB15_200:
+	ldrb	w13, [x22, x30]
+	cbz	w13, .LBB15_202
+	ldrb	w13, [x26, x30]
 	cmp	w19, w13
-	b.ne	.LBB15_210
-.LBB15_207:
-	strb	w25, [x6, x26]
-	strb	wzr, [x22, x26]
-	ldrb	w13, [x6, x26]
-	cbz	w13, .LBB15_214
+	b.ne	.LBB15_205
+.LBB15_202:
+	strb	w20, [x6, x30]
+	strb	wzr, [x22, x30]
+	ldrb	w13, [x6, x30]
+	cbz	w13, .LBB15_209
 	cmp	w13, #240
-	b.lo	.LBB15_197
-	strb	w28, [x6, x26]
-	strb	w20, [x5, x26]
-	b	.LBB15_197
-.LBB15_210:
+	b.lo	.LBB15_192
+	strb	w24, [x6, x30]
+	strb	w27, [x5, x30]
+	b	.LBB15_192
+.LBB15_205:
 	cmp	w19, #248
-	b.ne	.LBB15_215
-	cbnz	w25, .LBB15_215
+	b.ne	.LBB15_210
+	cbnz	w20, .LBB15_210
 	cmp	w13, #232
-	b.lo	.LBB15_215
-	strb	wzr, [x6, x26]
-	strb	w28, [x23, x26]
-	strb	wzr, [x22, x26]
-.LBB15_214:
-	strb	w20, [x5, x26]
-	b	.LBB15_197
-.LBB15_215:
+	b.lo	.LBB15_210
+	strb	wzr, [x6, x30]
+	strb	w24, [x26, x30]
+	strb	wzr, [x22, x30]
+.LBB15_209:
+	strb	w27, [x5, x30]
+	b	.LBB15_192
+.LBB15_210:
 	mov	w21, #1
-	b	.LBB15_197
-.LBB15_216:
+	b	.LBB15_192
+.LBB15_211:
 	ldr	w11, [x19, #516]
-	ldur	x26, [x29, #-72]
 	add	w13, w11, #7
 	cmp	w11, #0
 	csel	w11, w13, w11, lt
-	ldrb	w13, [x27, #120]
+	ldrb	w13, [x23, #120]
 	asr	w14, w11, #3
-.LBB15_217:
-	mov	w23, #1
+.LBB15_212:
+	mov	w28, #2
+.LBB15_213:
+	mov	w22, #1
 	mov	w11, w13
 	cmp	w8, w10
-	b.le	.LBB15_190
-.LBB15_218:
+	b.le	.LBB15_185
+.LBB15_214:
 	mov	w21, wzr
-	b	.LBB15_220
-.LBB15_219:
-	ldrb	w13, [x27, #120]
-	ldr	x19, [sp, #40]
-	ldr	x25, [sp, #72]
-	ldur	x26, [x29, #-72]
-	ldr	w23, [sp, #56]
-.LBB15_220:
+	b	.LBB15_216
+.LBB15_215:
+	ldrb	w13, [x23, #120]
+	mov	w28, #2
+	ldr	x19, [sp, #120]
+	ldr	x20, [sp, #88]
+	ldr	w22, [sp, #80]
+.LBB15_216:
 	and	w8, w11, #0xff
 	and	w9, w13, #0x2
 	cmp	w8, #1
 	ccmp	w9, #0, #0, eq
-	ldr	w9, [x26]
+	ldr	w9, [x20]
 	csel	w8, wzr, w11, eq
 	cmp	w9, #2
-	strb	w8, [x27, #120]
-	b.ge	.LBB15_223
-	mov	x0, x24
-	tbz	w21, #0, .LBB15_224
-.LBB15_222:
+	strb	w8, [x23, #120]
+	b.ge	.LBB15_220
+	mov	x0, x25
+	tbz	w21, #0, .LBB15_221
+.LBB15_218:
 	bl	ebc_add_to_osd_buf_list_head
-	stur	wzr, [x29, #-56]
-	mov	w23, wzr
-	b	.LBB15_225
-.LBB15_223:
-	adrp	x9, .L.str.113
+	str	wzr, [sp, #144]
+.LBB15_219:
+	mov	w22, wzr
+	ldrb	w8, [x19, #2076]
+	cbnz	w8, .LBB15_222
+	b	.LBB15_350
+.LBB15_220:
+	ldr	x9, [sp, #128]
 	adrp	x10, .L.str.112
-	ldp	w3, w5, [x24, #40]
+	ldp	w3, w5, [x25, #40]
 	tst	w21, #0x1
-	add	x9, x9, :lo12:.L.str.113
 	add	x10, x10, :lo12:.L.str.112
-	adrp	x1, .L.str.173
-	ldp	w4, w6, [x24, #48]
-	adrp	x2, .L.str.153
-	ldr	x0, [x25]
+	ldr	x0, [x9]
+	adrp	x9, .L.str.113
+	add	x9, x9, :lo12:.L.str.113
+	adrp	x1, .L.str.179
+	ldp	w4, w6, [x25, #48]
+	adrp	x2, .L.str.159
 	csel	x7, x9, x10, ne
 	and	w8, w8, #0xff
-	add	x1, x1, :lo12:.L.str.173
-	add	x2, x2, :lo12:.L.str.153
+	add	x1, x1, :lo12:.L.str.179
+	add	x2, x2, :lo12:.L.str.159
 	str	w8, [sp]
 	bl	_dev_info
-	mov	x0, x24
-	tbnz	w21, #0, .LBB15_222
-.LBB15_224:
+	mov	x0, x25
+	tbnz	w21, #0, .LBB15_218
+.LBB15_221:
 	bl	ebc_buf_release
-	stur	wzr, [x29, #-56]
-.LBB15_225:
-	mov	w22, #2
+	str	wzr, [sp, #144]
 	ldrb	w8, [x19, #2076]
-	cbz	w8, .LBB15_358
-.LBB15_226:
+	cbz	w8, .LBB15_350
+.LBB15_222:
 	bl	ebc_dsp_buf_pop_get
-	cbz	x0, .LBB15_358
-	ldr	w8, [x26]
+	cbz	x0, .LBB15_350
+	ldr	w8, [x20]
 	mov	x21, x0
 	cmp	w8, #2
-	b.ge	.LBB15_242
+	b.ge	.LBB15_238
 	ldr	x0, [x19, #1760]
-	cbz	x0, .LBB15_231
-.LBB15_229:
+	cbz	x0, .LBB15_227
+.LBB15_225:
 	ldr	x8, [x19, #1768]
 	cmp	x0, x8
-	b.eq	.LBB15_232
+	b.eq	.LBB15_228
 	bl	ebc_buf_release
-.LBB15_231:
+.LBB15_227:
 	ldr	x8, [x19, #1768]
-.LBB15_232:
-	str	w23, [sp, #56]
+.LBB15_228:
+	str	w22, [sp, #80]
 	str	x8, [x19, #1760]
 	str	x21, [x19, #1768]
-	cbnz	x8, .LBB15_234
+	cbnz	x8, .LBB15_230
 	str	x21, [x19, #1760]
-.LBB15_234:
-	add	x24, x21, #32
-	mov	x0, x25
-	ldp	w3, w5, [sp, #32]
-	ldr	w1, [sp, #52]
-	mov	x2, x24
-	ldr	w4, [sp, #68]
-	ldur	w6, [x29, #-80]
+.LBB15_230:
+	add	x25, x21, #32
+	ldr	x0, [sp, #128]
+	ldp	w3, w5, [sp, #56]
+	ldr	w1, [sp, #76]
+	mov	x2, x25
+	ldr	w4, [sp, #84]
+	ldr	w6, [sp, #112]
 	bl	get_ebc_mode_and_fix_buf_mode
 	ldr	w8, [x21, #32]
-	mov	w23, w0
+	mov	w22, w0
 	sub	w8, w8, #1
 	cmp	w8, #20
-	b.hi	.LBB15_241
+	b.hi	.LBB15_237
 	adrp	x11, .LJTI15_0
 	mov	w2, wzr
 	add	x11, x11, :lo12:.LJTI15_0
@@ -4059,83 +4065,84 @@ ebc_thread:
 	ldrsw	x10, [x11, x8, lsl #2]
 	add	x9, x9, x10
 	br	x9
-.LBB15_236:
+.LBB15_232:
 	mov	w2, #5
-	b	.LBB15_250
-.LBB15_237:
+	b	.LBB15_246
+.LBB15_233:
 	mov	w2, #6
-	b	.LBB15_250
-.LBB15_238:
+	b	.LBB15_246
+.LBB15_234:
 	mov	w2, #8
-	b	.LBB15_250
-.LBB15_239:
+	b	.LBB15_246
+.LBB15_235:
 	mov	w2, #7
-	b	.LBB15_250
-.LBB15_240:
+	b	.LBB15_246
+.LBB15_236:
 	mov	w2, #1
-	b	.LBB15_250
-.LBB15_241:
+	b	.LBB15_246
+.LBB15_237:
 	mov	w2, #3
-	b	.LBB15_250
-.LBB15_242:
+	b	.LBB15_246
+.LBB15_238:
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.122
 	adrp	x2, .L.str.118
-	ldr	x0, [x25]
 	add	x1, x1, :lo12:.L.str.122
 	add	x2, x2, :lo12:.L.str.118
+	ldr	x0, [x8]
 	bl	_dev_info
 	ldr	x0, [x19, #1760]
-	cbnz	x0, .LBB15_229
-	b	.LBB15_231
-.LBB15_243:
-	ldr	w8, [x27, #12]
-	ldr	w9, [x27, #24]
+	cbnz	x0, .LBB15_225
+	b	.LBB15_227
+.LBB15_239:
+	ldr	w8, [x23, #12]
+	ldr	w9, [x23, #24]
 	ldr	x0, [x19, #1480]
 	ldrsw	x2, [x19, #504]
 	sub	w1, w8, w9
 	bl	memset
 	ldrb	w8, [x19, #1872]
-	tbnz	w8, #2, .LBB15_181
-	b	.LBB15_185
-.LBB15_244:
+	tbnz	w8, #2, .LBB15_176
+	b	.LBB15_180
+.LBB15_240:
 	mov	w2, #10
-	b	.LBB15_250
-.LBB15_245:
+	b	.LBB15_246
+.LBB15_241:
 	mov	w2, #4
-	b	.LBB15_250
-.LBB15_246:
+	b	.LBB15_246
+.LBB15_242:
 	mov	w2, #14
-	b	.LBB15_250
-.LBB15_247:
+	b	.LBB15_246
+.LBB15_243:
 	mov	w2, #13
-	b	.LBB15_250
-.LBB15_248:
+	b	.LBB15_246
+.LBB15_244:
 	mov	w2, #2
-	b	.LBB15_250
-.LBB15_249:
-	ldrb	w8, [x27, #88]
+	b	.LBB15_246
+.LBB15_245:
+	ldrb	w8, [x23, #88]
 	mov	w9, #15
 	cmp	w8, #0
 	mov	w8, #3
 	csel	w2, w8, w9, eq
-.LBB15_250:
-	ldr	w8, [sp, #48]
+.LBB15_246:
+	ldr	w8, [sp, #72]
 	str	w2, [x19, #1796]
-	tbz	w8, #0, .LBB15_255
-	ldp	w9, w10, [x27, #44]
-	ldr	w8, [x27, #36]
+	tbz	w8, #0, .LBB15_251
+	ldp	w9, w10, [x23, #44]
+	ldr	w8, [x23, #36]
 	mov	x0, x19
-	str	w8, [x27, #52]
-	stp	w9, w10, [x27, #60]
-	ldr	w1, [x24]
+	str	w8, [x23, #52]
+	stp	w9, w10, [x23, #60]
+	ldr	w1, [x25]
 	bl	ebc_lut_update
 	ldr	w8, [x19, #1800]
 	ldr	w10, [x19, #1808]
-	ldr	w9, [x27, #40]
-	stp	w8, w10, [x27, #12]
-	cbz	w9, .LBB15_254
+	ldr	w9, [x23, #40]
+	stp	w8, w10, [x23, #12]
+	cbz	w9, .LBB15_250
 	subs	w9, w9, #1
-	b.lt	.LBB15_255
+	b.lt	.LBB15_251
 	sub	w10, w8, #1
 	mul	w9, w9, w10
 	mov	w10, #29127
@@ -4145,82 +4152,82 @@ ebc_thread:
 	asr	x9, x9, #33
 	add	w9, w9, w10
 	add	w8, w9, w8
-.LBB15_254:
-	str	w8, [x27, #56]
-.LBB15_255:
+.LBB15_250:
+	str	w8, [x23, #56]
+.LBB15_251:
 	ldr	w8, [x19, #1872]
 	mov	w10, #9
-	ldr	w9, [x24]
-	tst	w23, w10
-	str	w9, [sp, #52]
+	ldr	w9, [x25]
+	tst	w22, w10
+	str	w9, [sp, #76]
 	and	w9, w8, w10
-	b.eq	.LBB15_261
-	cbnz	w9, .LBB15_264
-	ldr	w22, [x19, #504]
+	b.eq	.LBB15_257
+	cbnz	w9, .LBB15_260
+	ldr	w26, [x19, #504]
 	ldr	x8, [x19, #1760]
 	ldr	x0, [x19, #1336]
-	sxtw	x2, w22
-	add	w9, w22, #7
+	sxtw	x2, w26
+	add	w9, w26, #7
 	ldr	x1, [x8, #8]
-	cmp	w22, #0
-	csel	w9, w9, w22, lt
+	cmp	w26, #0
+	csel	w9, w9, w26, lt
 	asr	w21, w9, #3
 	bl	memcpy
-	tbnz	w23, #3, .LBB15_291
-	cmp	w22, #8
-	b.lt	.LBB15_294
+	tbnz	w22, #3, .LBB15_287
+	cmp	w26, #8
+	b.lt	.LBB15_290
 	ldr	x9, [x19, #1768]
 	mov	w10, w21
 	ldr	x8, [x19, #1264]
 	ldr	x9, [x9, #8]
-.LBB15_260:
+.LBB15_256:
 	ldr	x11, [x9], #8
 	subs	w10, w10, #1
 	and	x11, x11, #0xf8f8f8f8f8f8f8f8
 	str	x11, [x8], #8
-	b.ne	.LBB15_260
-	b	.LBB15_294
-.LBB15_261:
-	cbz	w9, .LBB15_264
+	b.ne	.LBB15_256
+	b	.LBB15_290
+.LBB15_257:
+	cbz	w9, .LBB15_260
 	ldr	x8, [x19, #1760]
 	ldr	x1, [x19, #1264]
 	ldrsw	x2, [x19, #504]
 	ldr	x0, [x8, #8]
 	bl	memcpy
 	ldr	w8, [x19, #1872]
-	tbnz	w8, #1, .LBB15_297
+	tbnz	w8, #1, .LBB15_293
 	tst	w8, #0x4
-	adrp	x8, .L.str.176
-	adrp	x10, .L.str.177
-	ldr	w9, [x26]
-	add	x8, x8, :lo12:.L.str.176
-	add	x10, x10, :lo12:.L.str.177
+	adrp	x8, .L.str.182
+	adrp	x10, .L.str.183
+	ldr	w9, [x20]
+	add	x8, x8, :lo12:.L.str.182
+	add	x10, x10, :lo12:.L.str.183
 	csel	x1, x10, x8, eq
 	cmp	w9, #2
-	b.lt	.LBB15_298
-	b	.LBB15_425
-.LBB15_264:
-	tbz	w23, #3, .LBB15_267
+	b.lt	.LBB15_294
+	b	.LBB15_433
+.LBB15_260:
+	tbz	w22, #3, .LBB15_263
 	mov	w9, #9
 	and	w9, w8, w9
-	cbz	w9, .LBB15_267
-.LBB15_266:
-	mov	x0, x25
+	cbz	w9, .LBB15_263
+.LBB15_262:
+	ldr	x0, [sp, #128]
 	bl	fast_update_to_auto_image
-	b	.LBB15_298
-.LBB15_267:
+	b	.LBB15_294
+.LBB15_263:
 	adrp	x7, .LJTI15_1
 	mov	w30, #65535
 	add	x7, x7, :lo12:.LJTI15_1
-	tbz	w23, #0, .LBB15_299
-	tbz	w8, #0, .LBB15_299
+	tbz	w22, #0, .LBB15_295
+	tbz	w8, #0, .LBB15_295
 	ldr	w8, [x19, #516]
 	ldr	w9, [x19, #512]
 	add	w10, w8, #7
 	cmp	w8, #0
 	csel	w12, w10, w8, lt
 	cmp	w9, #1
-	b.lt	.LBB15_311
+	b.lt	.LBB15_307
 	ldr	x13, [x19, #1768]
 	asr	w12, w12, #3
 	ldr	x15, [x19, #1776]
@@ -4228,26 +4235,26 @@ ebc_thread:
 	mov	w21, wzr
 	mov	w10, wzr
 	ldr	x11, [x19, #1480]
-	ubfx	w14, w23, #2, #1
+	ubfx	w14, w22, #2, #1
 	ldr	x13, [x13, #8]
 	add	x17, x17, #1
 	ldr	x15, [x15, #8]
 	ldr	x16, [x19, #1336]
 	ldr	x0, [x19, #1264]
-	b	.LBB15_273
-.LBB15_271:
+	b	.LBB15_269
+.LBB15_267:
 	add	x15, x15, x17, lsl #3
-.LBB15_272:
+.LBB15_268:
 	add	w10, w10, #1
 	cmp	w10, w9
-	b.eq	.LBB15_312
-.LBB15_273:
+	b.eq	.LBB15_308
+.LBB15_269:
 	cmp	w8, #8
-	b.lt	.LBB15_272
+	b.lt	.LBB15_268
 	mov	w1, wzr
 	mov	x2, x15
-	b	.LBB15_276
-.LBB15_275:
+	b	.LBB15_272
+.LBB15_271:
 	add	x0, x0, #8
 	add	x16, x16, #8
 	add	x2, x2, #8
@@ -4255,91 +4262,91 @@ ebc_thread:
 	add	x11, x11, #8
 	add	w1, w1, #1
 	cmp	w1, w12
-	b.eq	.LBB15_271
-.LBB15_276:
+	b.eq	.LBB15_267
+.LBB15_272:
 	ldr	x5, [x0]
 	ldr	x4, [x13]
 	cmp	x5, x4
-	b.ne	.LBB15_279
-	tbz	w23, #2, .LBB15_275
+	b.ne	.LBB15_275
+	tbz	w22, #2, .LBB15_271
 	ldr	x3, [x16]
 	orr	x3, x3, #0x404040404040404
 	str	x3, [x16]
-	b	.LBB15_275
-.LBB15_279:
+	b	.LBB15_271
+.LBB15_275:
 	mov	x3, xzr
 	and	w4, w4, #0xff
 	and	w5, w5, #0xff
 	cmp	w5, w4
-	b.eq	.LBB15_287
-.LBB15_280:
+	b.eq	.LBB15_283
+.LBB15_276:
 	ldrb	w6, [x2, x3]
 	cmp	w6, #255
-	b.ne	.LBB15_288
+	b.ne	.LBB15_284
 	ldrb	w6, [x11, x3]
-	cbz	w6, .LBB15_283
+	cbz	w6, .LBB15_279
 	ldrb	w6, [x16, x3]
 	cmp	w5, w6
-	b.ne	.LBB15_286
-.LBB15_283:
+	b.ne	.LBB15_282
+.LBB15_279:
 	and	w5, w4, #0x4
 	strb	w4, [x0, x3]
 	orr	w5, w14, w5, lsr #2
 	cmp	w5, #1
-	b.ne	.LBB15_285
+	b.ne	.LBB15_281
 	and	w4, w4, #0xfffffffb
 	strb	w4, [x0, x3]
 	ldrb	w4, [x16, x3]
 	orr	w4, w4, #0x4
 	strb	w4, [x16, x3]
-.LBB15_285:
+.LBB15_281:
 	strb	wzr, [x11, x3]
-	b	.LBB15_288
-.LBB15_286:
+	b	.LBB15_284
+.LBB15_282:
 	mov	w21, #1
 	cmp	x3, #7
-	b.ne	.LBB15_289
-	b	.LBB15_275
-.LBB15_287:
-	tbnz	w23, #2, .LBB15_290
-.LBB15_288:
+	b.ne	.LBB15_285
+	b	.LBB15_271
+.LBB15_283:
+	tbnz	w22, #2, .LBB15_286
+.LBB15_284:
 	cmp	x3, #7
-	b.eq	.LBB15_275
-.LBB15_289:
+	b.eq	.LBB15_271
+.LBB15_285:
 	add	x4, x0, x3
 	add	x6, x13, x3
 	add	x3, x3, #1
 	ldrb	w5, [x4, #1]
 	ldrb	w4, [x6, #1]
 	cmp	w5, w4
-	b.ne	.LBB15_280
-	b	.LBB15_287
-.LBB15_290:
+	b.ne	.LBB15_276
+	b	.LBB15_283
+.LBB15_286:
 	ldrb	w4, [x16, x3]
 	orr	w4, w4, #0x4
 	strb	w4, [x16, x3]
 	cmp	x3, #7
-	b.ne	.LBB15_289
-	b	.LBB15_275
-.LBB15_291:
+	b.ne	.LBB15_285
+	b	.LBB15_271
+.LBB15_287:
 	ldr	w8, [x19, #504]
 	cmp	w8, #1
-	b.lt	.LBB15_294
+	b.lt	.LBB15_290
 	ldr	x10, [x19, #1760]
 	mov	x8, xzr
 	ldr	x9, [x19, #1264]
 	ldr	x10, [x10, #8]
-.LBB15_293:
+.LBB15_289:
 	ldrb	w11, [x10, x8]
 	and	w12, w11, #0xf0
 	tst	w11, #0x8
-	csel	w11, w12, w28, eq
+	csel	w11, w12, w24, eq
 	strb	w11, [x9, x8]
 	add	x8, x8, #1
 	ldr	w11, [x19, #504]
 	cmp	w8, w11
-	b.lt	.LBB15_293
-.LBB15_294:
+	b.lt	.LBB15_289
+.LBB15_290:
 	ldr	x0, [x19, #1552]
 	mov	w1, wzr
 	ldrsw	x2, [x19, #504]
@@ -4348,214 +4355,215 @@ ebc_thread:
 	mov	w1, wzr
 	ldrsw	x2, [x19, #504]
 	bl	memset
-	tbnz	w23, #2, .LBB15_301
-	ldr	w8, [x26]
+	tbnz	w22, #2, .LBB15_297
+	ldr	w8, [x20]
 	cmp	w8, #2
-	b.ge	.LBB15_423
-	tbnz	w23, #3, .LBB15_266
-	b	.LBB15_298
-.LBB15_297:
-	ldr	w8, [x26]
+	b.ge	.LBB15_431
+	tbnz	w22, #3, .LBB15_262
+	b	.LBB15_294
+.LBB15_293:
+	ldr	w8, [x20]
 	cmp	w8, #1
-	b.gt	.LBB15_424
-.LBB15_298:
+	b.gt	.LBB15_432
+.LBB15_294:
 	adrp	x7, .LJTI15_1
 	mov	w30, #65535
 	add	x7, x7, :lo12:.LJTI15_1
-.LBB15_299:
-	str	w23, [x19, #1872]
-	tbnz	w23, #3, .LBB15_314
-.LBB15_300:
-	tbz	w23, #3, .LBB15_315
-	b	.LBB15_317
-.LBB15_301:
+.LBB15_295:
+	str	w22, [x19, #1872]
+	tbnz	w22, #3, .LBB15_310
+.LBB15_296:
+	tbz	w22, #3, .LBB15_311
+	b	.LBB15_313
+.LBB15_297:
 	adrp	x7, .LJTI15_1
 	mov	w30, #65535
 	add	x7, x7, :lo12:.LJTI15_1
-	cmp	w22, #8
-	b.lt	.LBB15_309
+	cmp	w26, #8
+	b.lt	.LBB15_305
 	mov	w8, wzr
 	ldr	x9, [x19, #1336]
 	subs	w10, w21, #1
-	b.eq	.LBB15_307
+	b.eq	.LBB15_303
 	add	x11, x9, w10, uxtw #3
 	cmp	x11, x9
-	b.lo	.LBB15_307
+	b.lo	.LBB15_303
 	add	x10, x10, #1
 	and	x8, x10, #0x1fffffffe
 	mov	x12, x8
 	add	x11, x9, x8, lsl #3
 	add	x9, x9, #8
-.LBB15_305:
+.LBB15_301:
 	ldp	x13, x14, [x9, #-8]
 	subs	x12, x12, #2
 	orr	x13, x13, #0x404040404040404
 	orr	x14, x14, #0x404040404040404
 	stp	x13, x14, [x9, #-8]
 	add	x9, x9, #16
-	b.ne	.LBB15_305
+	b.ne	.LBB15_301
 	mov	x9, x11
 	cmp	x10, x8
-	b.eq	.LBB15_309
-.LBB15_307:
+	b.eq	.LBB15_305
+.LBB15_303:
 	sub	w8, w21, w8
-.LBB15_308:
+.LBB15_304:
 	ldr	x10, [x9]
 	subs	w8, w8, #1
 	orr	x10, x10, #0x404040404040404
 	str	x10, [x9], #8
-	b.ne	.LBB15_308
-.LBB15_309:
-	ldr	w8, [x26]
+	b.ne	.LBB15_304
+.LBB15_305:
+	ldr	w8, [x20]
 	cmp	w8, #2
-	b.ge	.LBB15_426
-.LBB15_310:
+	b.ge	.LBB15_434
+.LBB15_306:
 	mov	w8, #3
 	str	w8, [x19, #1872]
-	b	.LBB15_315
-.LBB15_311:
+	b	.LBB15_311
+.LBB15_307:
 	mov	w21, wzr
-.LBB15_312:
-	and	w8, w23, #0xfffffff9
-	ldr	w9, [x26]
+.LBB15_308:
+	and	w8, w22, #0xfffffff9
+	ldr	w9, [x20]
 	orr	w8, w8, #0x2
-	tst	w23, #0x4
-	csel	w22, w23, w8, eq
+	tst	w22, #0x4
+	csel	w20, w22, w8, eq
 	cmp	w9, #1
-	b.gt	.LBB15_422
-.LBB15_313:
+	b.gt	.LBB15_430
+.LBB15_309:
 	and	w8, w21, #0x1
-	mov	w23, w22
+	mov	w22, w20
+	ldr	x19, [sp, #120]
+	ldr	x20, [sp, #88]
 	strb	w8, [x19, #2078]
-	str	w23, [x19, #1872]
-	tbz	w23, #3, .LBB15_300
-.LBB15_314:
-	str	w20, [x27, #76]
-	tbnz	w23, #3, .LBB15_317
-.LBB15_315:
-	ldr	w8, [x26]
+	str	w22, [x19, #1872]
+	tbz	w22, #3, .LBB15_296
+.LBB15_310:
+	str	w27, [x23, #76]
+	tbnz	w22, #3, .LBB15_313
+.LBB15_311:
+	ldr	w8, [x20]
 	cmp	w8, #1
-	b.lt	.LBB15_318
+	b.lt	.LBB15_314
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.125
 	adrp	x2, .L.str.124
-	ldr	x0, [x25]
+	ldr	w3, [x25]
+	ldr	w4, [x23, #12]
 	add	x1, x1, :lo12:.L.str.125
-	ldr	w3, [x24]
+	ldr	x0, [x8]
 	add	x2, x2, :lo12:.L.str.124
-	ldr	w4, [x27, #12]
 	bl	_dev_info
-	b	.LBB15_351
-.LBB15_317:
-	ldr	w8, [x26]
+	b	.LBB15_345
+.LBB15_313:
+	ldr	w8, [x20]
 	cmp	w8, #1
-	b.ge	.LBB15_350
-.LBB15_318:
+	b.ge	.LBB15_344
+.LBB15_314:
 	ldrb	w8, [x19, #2108]
-	ldrb	w9, [x27, #101]
+	ldrb	w9, [x23, #101]
 	cmp	w8, #0
 	csel	w8, wzr, w9, eq
 	tst	w8, #0xff
-	strb	w8, [x27, #89]
-	b.eq	.LBB15_345
-	ldp	w23, w22, [x27, #108]
-	mov	w8, wzr
+	strb	w8, [x23, #89]
+	b.eq	.LBB15_341
+	ldp	w25, w22, [x23, #108]
 	ldr	x21, [x19, #1192]
-	str	wzr, [x27, #104]
-	strh	wzr, [x27, #116]
-	stp	w23, w22, [x27, #92]
-	strb	wzr, [x27, #118]
-	cbz	x21, .LBB15_347
-	ldr	w24, [x19, #516]
-	cmp	w24, #1
-	b.lt	.LBB15_347
+	str	wzr, [x23, #104]
+	strh	wzr, [x23, #116]
+	strb	wzr, [x23, #118]
+	stp	w25, w22, [x23, #92]
+	cbz	x21, .LBB15_348
+	ldr	w28, [x19, #516]
+	cmp	w28, #1
+	b.lt	.LBB15_348
 	ldr	w26, [x19, #512]
 	cmp	w26, #1
-	b.lt	.LBB15_346
-	cmp	w23, #1
-	b.lt	.LBB15_346
-	ldur	x8, [x29, #-72]
-	ldr	w8, [x8]
+	b.lt	.LBB15_348
+	cmp	w25, #1
+	b.lt	.LBB15_348
+	ldr	w8, [x20]
 	cmp	w8, #1
-	b.ge	.LBB15_355
+	b.ge	.LBB15_347
 	cmp	w22, #10
-	b.eq	.LBB15_356
-.LBB15_325:
+	b.eq	.LBB15_348
+.LBB15_321:
 	and	x8, x26, #0xffff
-	cbz	w8, .LBB15_356
-	mul	w10, w23, w23
+	cbz	w8, .LBB15_348
+	mul	w10, w25, w25
 	mov	x9, xzr
-	ubfx	w11, w24, #1, #16
+	ubfx	w11, w28, #1, #16
 	ubfx	x13, x26, #1, #16
 	lsl	w12, w10, #2
-	b	.LBB15_328
-.LBB15_327:
+	b	.LBB15_324
+.LBB15_323:
 	add	x9, x9, #1
 	cmp	x9, x8
-	b.eq	.LBB15_356
-.LBB15_328:
+	b.eq	.LBB15_348
+.LBB15_324:
 	sub	x17, x9, x13
 	cmp	x17, #0
-	cinc	w14, w20, lt
+	cinc	w14, w27, lt
 	cmp	w17, #0
 	cneg	w15, w17, mi
-	cbz	w11, .LBB15_327
+	cbz	w11, .LBB15_323
 	asr	x1, x17, #63
 	mul	x17, x17, x17
 	mov	w16, wzr
 	sub	w0, w26, w9
 	and	w1, w1, #0x3
-	b	.LBB15_333
-.LBB15_330:
-	sdiv	w2, w0, w23
-.LBB15_331:
+	b	.LBB15_329
+.LBB15_326:
+	sdiv	w2, w0, w25
+.LBB15_327:
 	cmp	w2, w30
 	csel	w2, w2, w30, lt
-.LBB15_332:
+.LBB15_328:
 	add	w16, w16, #1
 	cmp	w11, w16
 	strh	w2, [x21], #2
-	b.eq	.LBB15_327
-.LBB15_333:
+	b.eq	.LBB15_323
+.LBB15_329:
 	lsl	w2, w16, #1
 	sub	w3, w22, #1
 	cmp	w3, #8
-	b.hi	.LBB15_342
+	b.hi	.LBB15_338
 .Ltmp18:
 	adr	x4, .Ltmp18
 	ldrsw	x5, [x7, x3, lsl #2]
 	add	x4, x4, x5
 	br	x4
-.LBB15_335:
+.LBB15_331:
 	and	w2, w2, #0xffff
 	sub	w2, w2, w11
 	smaddl	x2, w2, w2, x17
 	udiv	x2, x2, x10
 	cmp	x2, x30
 	csel	w2, w2, w30, lo
-	b	.LBB15_332
-.LBB15_336:
+	b	.LBB15_328
+.LBB15_332:
 	and	w2, w2, #0xffff
 	subs	w2, w2, w11
 	cneg	w2, w2, mi
 	add	w2, w2, w15
-	b	.LBB15_339
-.LBB15_337:
+	b	.LBB15_335
+.LBB15_333:
 	and	w2, w2, #0xffff
 	subs	w2, w2, w11
 	cneg	w2, w2, mi
 	cmp	w2, w15
 	csel	w2, w2, w15, hi
-	b	.LBB15_339
-.LBB15_338:
+	b	.LBB15_335
+.LBB15_334:
 	and	w2, w2, #0xffff
 	subs	w2, w2, w11
 	cneg	w2, w2, mi
 	cmp	w2, w15
 	csel	w2, w2, w15, lo
-.LBB15_339:
-	udiv	w2, w2, w23
-	b	.LBB15_341
-.LBB15_340:
+.LBB15_335:
+	udiv	w2, w2, w25
+	b	.LBB15_337
+.LBB15_336:
 	and	w2, w2, #0xffff
 	sub	w2, w2, w11
 	cmp	w2, #0
@@ -4564,161 +4572,141 @@ ebc_thread:
 	orr	w2, w2, #0x4
 	udiv	x3, x3, x12
 	mul	w2, w2, w3
-.LBB15_341:
+.LBB15_337:
 	cmp	w2, w30
 	csel	w2, w2, w30, lo
-	b	.LBB15_332
-.LBB15_342:
+	b	.LBB15_328
+.LBB15_338:
 	and	w2, w2, #0xffff
-	sdiv	w2, w2, w23
-	b	.LBB15_332
-.LBB15_343:
-	sub	w2, w24, w2, uxth
-	sdiv	w2, w2, w23
-	b	.LBB15_331
-.LBB15_344:
-	sdiv	w2, w9, w23
-	b	.LBB15_332
-.LBB15_345:
-	ldr	w8, [x27, #12]
-	str	wzr, [sp, #48]
-	str	w8, [x27, #24]
-	b	.LBB15_357
-.LBB15_346:
-	ldur	x26, [x29, #-72]
-.LBB15_347:
-	str	w8, [sp, #48]
-	b	.LBB15_357
-.LBB15_348:
-	adrp	x1, .L.str.147
-	adrp	x2, .L.str.148
-	str	x0, [sp, #56]
-	ldr	x0, [x25]
-	add	x1, x1, :lo12:.L.str.147
-	add	x2, x2, :lo12:.L.str.148
-	mov	w21, w9
-	str	w10, [sp, #28]
+	sdiv	w2, w2, w25
+	b	.LBB15_328
+.LBB15_339:
+	sub	w2, w28, w2, uxth
+	sdiv	w2, w2, w25
+	b	.LBB15_327
+.LBB15_340:
+	sdiv	w2, w9, w25
+	b	.LBB15_328
+.LBB15_341:
+	ldr	w8, [x23, #12]
+	mov	w9, #257
+	str	wzr, [sp, #72]
+	strb	w27, [x23, #118]
+	strh	w9, [x23, #116]
+	str	w8, [x23, #24]
+	b	.LBB15_349
+.LBB15_342:
+	ldr	x8, [sp, #128]
+	adrp	x1, .L.str.133
+	adrp	x2, .L.str.134
+	add	x1, x1, :lo12:.L.str.133
+	add	x2, x2, :lo12:.L.str.134
+	ldr	x0, [x8]
 	bl	_dev_info
-	ldr	w10, [sp, #28]
-	mov	w9, w21
-	ldr	x0, [sp, #56]
-	ldrb	w8, [x27]
-	cbnz	w8, .LBB15_17
-	b	.LBB15_34
-.LBB15_349:
-	adrp	x1, .L.str.151
-	adrp	x2, .L.str.148
+	b	.LBB15_16
+.LBB15_343:
+	adrp	x1, .L.str.157
+	adrp	x2, .L.str.134
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.151
-	add	x2, x2, :lo12:.L.str.148
+	add	x1, x1, :lo12:.L.str.157
+	add	x2, x2, :lo12:.L.str.134
 	mov	w3, w21
 	bl	_dev_info
-	mov	w12, #24
 	ldr	w8, [x19, #184]
-	b	.LBB15_27
-.LBB15_350:
-	ldp	w4, w5, [x27, #12]
+	b	.LBB15_26
+.LBB15_344:
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.123
+	ldp	w4, w5, [x23, #12]
 	adrp	x2, .L.str.124
-	ldr	x0, [x25]
+	ldr	w3, [x25]
+	ldr	x0, [x8]
 	add	x1, x1, :lo12:.L.str.123
-	ldr	w3, [x24]
 	add	x2, x2, :lo12:.L.str.124
 	bl	_dev_info
-.LBB15_351:
+.LBB15_345:
 	adrp	x7, .LJTI15_1
 	mov	w30, #65535
 	add	x7, x7, :lo12:.LJTI15_1
-	b	.LBB15_318
-.LBB15_352:
-	adrp	x1, .L.str.149
-	ldr	x0, [x25]
-	add	x1, x1, :lo12:.L.str.149
-	mov	w2, #-12
-	mov	w21, #-12
-	mov	w24, w9
-	bl	_dev_err
-	ldr	w10, [sp, #28]
-	mov	w9, w24
-	b	.LBB15_33
-.LBB15_353:
-	adrp	x1, .L.str.150
-	adrp	x2, .L.str.148
-	mov	x24, x0
-	ldr	x0, [x25]
-	add	x1, x1, :lo12:.L.str.150
-	add	x2, x2, :lo12:.L.str.148
-	mov	w3, w21
-	mov	w21, w9
-	mov	w26, w10
-	bl	_dev_info
-	mov	w10, w26
-	mov	w9, w21
-	mov	x0, x24
-	b	.LBB15_34
-.LBB15_354:
+	b	.LBB15_314
+.LBB15_346:
 	ldrb	w8, [x19, #1872]
-	tbnz	w8, #2, .LBB15_184
-	b	.LBB15_185
-.LBB15_355:
-	adrp	x1, .L.str.180
-	adrp	x2, .L.str.181
-	ldr	x0, [x25]
-	add	x1, x1, :lo12:.L.str.180
-	add	x2, x2, :lo12:.L.str.181
+	tbnz	w8, #2, .LBB15_179
+	b	.LBB15_180
+.LBB15_347:
+	ldr	x8, [sp, #128]
+	adrp	x1, .L.str.186
+	adrp	x2, .L.str.187
+	add	x1, x1, :lo12:.L.str.186
+	add	x2, x2, :lo12:.L.str.187
 	mov	w3, w22
-	mov	w4, w23
+	ldr	x0, [x8]
+	mov	w4, w25
 	bl	_dev_info
 	adrp	x7, .LJTI15_1
 	mov	w30, #65535
 	add	x7, x7, :lo12:.LJTI15_1
 	cmp	w22, #10
-	b.ne	.LBB15_325
-.LBB15_356:
-	ldur	x26, [x29, #-72]
-	str	wzr, [sp, #48]
-.LBB15_357:
-	mov	w22, #2
-	ldr	w23, [sp, #56]
-.LBB15_358:
-	ldr	w8, [x19, #1872]
-	mov	w9, #9
-	tst	w8, w9
-	b.ne	.LBB15_363
-	ldr	w9, [sp, #68]
+	b.ne	.LBB15_321
+.LBB15_348:
+	str	wzr, [sp, #72]
+	mov	w28, #2
+	str	wzr, [x23, #24]
+.LBB15_349:
+	ldr	w22, [sp, #80]
+.LBB15_350:
+	ldrb	w9, [x19, #1872]
+	mov	w8, wzr
+	mov	w10, #9
+	tst	w9, w10
+	b.ne	.LBB15_360
+	ldr	w9, [sp, #84]
 	tst	w9, #0xff
-	b.ne	.LBB15_363
-	ldr	w9, [x19, #264]
-	cmp	w9, #230
-	b.eq	.LBB15_363
-	ldrb	w9, [x27, #121]
-	ldur	w10, [x29, #-60]
-	cmp	w9, #0
-	cset	w9, ne
-	eor	w10, w10, #0x1
-	orr	w9, w10, w9
-	tbnz	w9, #0, .LBB15_363
-	ldr	w9, [x27, #4]
-	cmp	w9, #1
-	b.eq	.LBB15_364
-.LBB15_363:
-	mov	w9, wzr
-.LBB15_364:
-	str	w9, [x27, #8]
-	tbz	w8, #3, .LBB15_367
-	ldrb	w8, [x27, #122]
-	ldrb	w9, [x27, #123]
+	b.ne	.LBB15_360
+	ldr	w8, [x19, #264]
+	cmp	w8, #230
+	b.eq	.LBB15_359
+	ldrb	w8, [x23, #121]
+	ldr	w9, [sp, #136]
+	cmp	w8, #0
+	cset	w8, ne
+	eor	w9, w9, #0x1
+	orr	w8, w9, w8
+	tbnz	w8, #0, .LBB15_359
+	ldr	w8, [x23, #4]
+	cmp	w8, #1
+	b.ne	.LBB15_359
+	ldrb	w8, [x23]
+	cbz	w8, .LBB15_411
+	mov	w25, w22
+	ldr	w22, [x19, #1800]
+	lsl	w4, w22, #8
+	cmp	w4, #4, lsl #12
+	b.le	.LBB15_412
+	ldr	w8, [x20]
+	cmp	w8, #1
+	b.ge	.LBB15_435
+	mov	w8, wzr
+	b	.LBB15_421
+.LBB15_359:
+	mov	w8, wzr
+.LBB15_360:
+	ldrb	w9, [x19, #1872]
+	str	w8, [x23, #8]
+	tbz	w9, #3, .LBB15_363
+	ldrb	w8, [x23, #122]
+	ldrb	w9, [x23, #123]
 	orr	w8, w9, w8
 	tst	w8, #0xff
-	strb	w8, [x27, #124]
-	b.ne	.LBB15_367
+	strb	w8, [x23, #124]
+	b.ne	.LBB15_363
 	ldrb	w8, [x19, #2078]
-	cbz	w8, .LBB15_400
-.LBB15_367:
-	ldr	w8, [x27, #76]
-.LBB15_368:
+	cbz	w8, .LBB15_396
+.LBB15_363:
+	ldr	w8, [x23, #76]
+.LBB15_364:
 	cmp	w8, #2
-	b.ne	.LBB15_387
+	b.ne	.LBB15_383
 	bl	ebc_power_on
 	mov	x0, x19
 	mov	w1, #14
@@ -4728,7 +4716,7 @@ ebc_thread:
 	ldr	x10, [x8, :lo12:global_ebc]
 	ldr	w8, [x10, #192]
 	cmp	w8, #1
-	b.lt	.LBB15_382
+	b.lt	.LBB15_378
 	ldr	w10, [x10, #188]
 	mov	w12, wzr
 	mov	w9, wzr
@@ -4739,200 +4727,255 @@ ebc_thread:
 	ldr	x15, [x19, #1336]
 	add	x16, x16, #1
 	ldr	x17, [x19, #1264]
-	b	.LBB15_373
-.LBB15_371:
+	b	.LBB15_369
+.LBB15_367:
 	add	x17, x17, x16
-.LBB15_372:
+.LBB15_368:
 	add	w9, w9, #1
 	cmp	w9, w8
-	b.eq	.LBB15_383
-.LBB15_373:
+	b.eq	.LBB15_379
+.LBB15_369:
 	cmp	w10, #1
-	b.lt	.LBB15_372
+	b.lt	.LBB15_368
 	mov	w0, w10
 	mov	x1, x17
-	b	.LBB15_378
-.LBB15_375:
+	b	.LBB15_374
+.LBB15_371:
 	mov	w2, #248
-.LBB15_376:
+.LBB15_372:
 	mov	w12, #4
 	strb	wzr, [x14]
 	strb	wzr, [x13]
 	strb	w2, [x15]
-	strb	w22, [x11]
-.LBB15_377:
+	strb	w28, [x11]
+.LBB15_373:
 	add	x1, x1, #1
 	add	x15, x15, #1
 	add	x14, x14, #1
 	add	x13, x13, #1
 	add	x11, x11, #1
 	subs	w0, w0, #1
-	b.eq	.LBB15_371
-.LBB15_378:
+	b.eq	.LBB15_367
+.LBB15_374:
 	ldrb	w2, [x1]
 	ldrb	w3, [x15]
 	cmp	w2, w3
-	b.ne	.LBB15_377
+	b.ne	.LBB15_373
 	ldrb	w2, [x14]
-	tbnz	w2, #2, .LBB15_375
-	tbz	w2, #3, .LBB15_377
+	tbnz	w2, #2, .LBB15_371
+	tbz	w2, #3, .LBB15_373
 	mov	w2, #232
-	b	.LBB15_376
-.LBB15_382:
+	b	.LBB15_372
+.LBB15_378:
 	mov	w12, wzr
-.LBB15_383:
-	ldrb	w8, [x27, #123]
-	str	wzr, [x27, #76]
-	ldrb	w9, [x27, #122]
+.LBB15_379:
+	ldrb	w8, [x23, #123]
+	str	wzr, [x23, #76]
+	ldrb	w9, [x23, #122]
 	orr	w10, w8, w12
 	orr	w9, w9, w12
-	strb	w10, [x27, #123]
-	strb	w9, [x27, #122]
-	cbz	w12, .LBB15_386
-	ldr	w8, [x26]
+	strb	w10, [x23, #123]
+	strb	w9, [x23, #122]
+	cbz	w12, .LBB15_382
+	ldr	w8, [x20]
 	cmp	w8, #0
-	b.le	.LBB15_387
-	adrp	x1, .L.str.152
-	add	x1, x1, :lo12:.L.str.152
-	b	.LBB15_409
-.LBB15_386:
+	b.le	.LBB15_383
+	adrp	x1, .L.str.158
+	add	x1, x1, :lo12:.L.str.158
+	b	.LBB15_405
+.LBB15_382:
 	orr	w8, w9, w8
-	adrp	x10, .L.str.155
+	adrp	x10, .L.str.161
 	cmp	w8, #0
-	adrp	x8, .L.str.154
-	ldr	w9, [x26]
-	add	x8, x8, :lo12:.L.str.154
-	add	x10, x10, :lo12:.L.str.155
+	adrp	x8, .L.str.160
+	ldr	w9, [x20]
+	add	x8, x8, :lo12:.L.str.160
+	add	x10, x10, :lo12:.L.str.161
 	csel	x1, x10, x8, eq
 	cmp	w9, #1
-	b.ge	.LBB15_409
-.LBB15_387:
-	mov	x0, x25
+	b.ge	.LBB15_405
+.LBB15_383:
+	ldr	x0, [sp, #128]
 	mov	w1, #-129
 	bl	ebc_dump_debug_buffers
 	adrp	x8, ebc_assist_task
 	ldr	x0, [x8, :lo12:ebc_assist_task]
 	bl	wake_up_process
-	ldrb	w8, [x27, #122]
-	ldrb	w9, [x27, #123]
+	ldrb	w8, [x23, #122]
+	ldrb	w9, [x23, #123]
 	orr	w8, w9, w8
 	tst	w8, #0xff
-	strb	w8, [x27, #124]
-	b.ne	.LBB15_389
+	strb	w8, [x23, #124]
+	b.ne	.LBB15_385
 	ldrb	w8, [x19, #2078]
-	cbz	w8, .LBB15_397
-.LBB15_389:
-	ldr	w8, [x27, #8]
 	cbz	w8, .LBB15_393
+.LBB15_385:
+	ldr	w8, [x23, #8]
+	cbz	w8, .LBB15_389
 	cmp	w8, #1
-	b.ne	.LBB15_420
-	ldr	w8, [x26]
+	b.ne	.LBB15_428
+	ldr	w8, [x20]
 	cmp	w8, #2
-	b.ge	.LBB15_415
-.LBB15_392:
-	ldr	x8, [sp, #80]
+	b.ge	.LBB15_422
+.LBB15_388:
+	ldr	x8, [sp, #96]
 	str	wzr, [x8, #48]
 	//APP
 	dmb	ish
 	//NO_APP
 	b	.LBB15_3
-.LBB15_393:
-	ldr	w8, [x26]
+.LBB15_389:
+	ldr	w8, [x20]
 	cmp	w8, #2
-	b.ge	.LBB15_416
-.LBB15_394:
+	b.ge	.LBB15_423
+.LBB15_390:
 	ldr	w8, [x19, #1872]
 	cmp	w8, #9
 	b.hi	.LBB15_1
-	lsl	w8, w20, w8
+	lsl	w8, w27, w8
 	mov	w9, #552
 	tst	w8, w9
 	b.eq	.LBB15_1
 	ldrsw	x8, [x19, #184]
-	mov	x1, x25
 	mov	w2, #2
+	ldr	x1, [sp, #128]
 	add	x8, x19, x8, lsl #3
 	ldr	x0, [x8, #1840]
 	bl	get_auto_data
 	b	.LBB15_2
-.LBB15_397:
-	ldrb	w8, [x27, #89]
-	cbz	w8, .LBB15_403
-	ldrb	w8, [x27, #116]
-	cbz	w8, .LBB15_389
-	ldrb	w8, [x27, #117]
-	cbnz	w8, .LBB15_404
-	b	.LBB15_389
+.LBB15_393:
+	ldrb	w8, [x23, #89]
+	cbz	w8, .LBB15_399
+	ldrb	w8, [x23, #116]
+	cbz	w8, .LBB15_385
+	ldrb	w8, [x23, #117]
+	cbnz	w8, .LBB15_400
+	b	.LBB15_385
+.LBB15_396:
+	ldrb	w8, [x23, #89]
+	cbz	w8, .LBB15_406
+	ldrb	w8, [x23, #116]
+	cbz	w8, .LBB15_363
+	ldrb	w8, [x23, #117]
+	cbnz	w8, .LBB15_407
+	b	.LBB15_363
+.LBB15_399:
+	ldr	w8, [x23, #24]
+	cmp	w8, #0
+	b.gt	.LBB15_385
 .LBB15_400:
-	ldrb	w8, [x27, #89]
-	cbz	w8, .LBB15_410
-	ldrb	w8, [x27, #116]
-	cbz	w8, .LBB15_367
-	ldrb	w8, [x27, #117]
-	cbnz	w8, .LBB15_411
-	b	.LBB15_367
+	ldrb	w8, [x19, #2076]
+	mov	w9, #257
+	str	wzr, [x23, #24]
+	strb	w27, [x23, #118]
+	strh	w9, [x23, #116]
+	cbnz	w8, .LBB15_385
+	ldrb	w8, [x19, #2077]
+	cbnz	w8, .LBB15_385
+	ldr	w8, [x20]
+	cmp	w8, #1
+	b.ge	.LBB15_437
 .LBB15_403:
-	ldr	w8, [x27, #24]
-	cmp	w8, #0
-	b.gt	.LBB15_389
-.LBB15_404:
-	mov	w9, #257
-	ldrb	w8, [x19, #2076]
-	strb	w20, [x27, #118]
-	strh	w9, [x27, #116]
-	mov	w9, #-1
-	str	w9, [x27, #24]
-	cbnz	w8, .LBB15_389
-	ldrb	w8, [x19, #2077]
-	cbnz	w8, .LBB15_389
-	ldr	w8, [x26]
+	ldrb	w8, [x23, #120]
 	cmp	w8, #1
-	b.ge	.LBB15_427
-.LBB15_407:
-	ldrb	w8, [x27, #120]
-	cmp	w8, #1
-	b.ne	.LBB15_419
-	stur	wzr, [x29, #-84]
-	strb	wzr, [x27, #120]
-	b	.LBB15_420
-.LBB15_409:
-	adrp	x2, .L.str.153
-	ldr	x0, [x25]
-	add	x2, x2, :lo12:.L.str.153
+	b.ne	.LBB15_427
+	str	wzr, [sp, #108]
+	strb	wzr, [x23, #120]
+	b	.LBB15_428
+.LBB15_405:
+	ldr	x8, [sp, #128]
+	adrp	x2, .L.str.159
+	add	x2, x2, :lo12:.L.str.159
+	ldr	x0, [x8]
 	bl	_dev_info
-	b	.LBB15_387
-.LBB15_410:
-	ldr	w8, [x27, #24]
+	b	.LBB15_383
+.LBB15_406:
+	ldr	w8, [x23, #24]
 	cmp	w8, #0
-	b.gt	.LBB15_367
-.LBB15_411:
-	mov	w9, #257
+	b.gt	.LBB15_363
+.LBB15_407:
 	ldrb	w8, [x19, #2076]
-	strb	w20, [x27, #118]
-	strh	w9, [x27, #116]
-	mov	w9, #-1
-	str	w9, [x27, #24]
-	cbnz	w8, .LBB15_367
+	mov	w9, #257
+	str	wzr, [x23, #24]
+	strb	w27, [x23, #118]
+	strh	w9, [x23, #116]
+	cbnz	w8, .LBB15_363
 	ldrb	w8, [x19, #2077]
-	cbnz	w8, .LBB15_367
-	ldr	w8, [x27, #76]
+	cbnz	w8, .LBB15_363
+	ldr	w8, [x23, #76]
 	cmp	w8, #1
-	b.ne	.LBB15_368
+	b.ne	.LBB15_364
 	ldr	x1, [x19, #408]
 	mov	w0, #8
-	ldr	x2, [sp, #8]
+	ldr	x2, [sp, #16]
 	mov	w3, #3
 	bl	queue_delayed_work_on
-	b	.LBB15_367
+	b	.LBB15_363
+.LBB15_411:
+	mov	w8, #1
+	b	.LBB15_360
+.LBB15_412:
+	sxtw	x2, w4
+	ldr	x0, [sp, #64]
+	mov	w1, wzr
+	ldr	x21, [x19, #1824]
+	bl	memset
+	mov	x8, xzr
+	lsl	x9, x22, #10
+	b	.LBB15_414
+.LBB15_413:
+	add	x8, x8, #1
+	cmp	x8, #32
+	b.eq	.LBB15_419
+.LBB15_414:
+	mov	x10, xzr
+	lsl	x11, x8, #1
+	ldr	x12, [sp, #64]
+	b	.LBB15_416
 .LBB15_415:
+	add	x10, x10, #1
+	add	x12, x12, #8
+	cmp	x10, #32
+	b.eq	.LBB15_413
+.LBB15_416:
+	cmp	w22, #1
+	b.lt	.LBB15_415
+	add	x14, x8, x10, lsl #5
+	mov	x13, xzr
+	add	x14, x21, x14
+	mov	x15, x12
+.LBB15_418:
+	ldrb	w16, [x14, w13, sxtw]
+	add	x13, x13, #1024
+	ldr	x17, [x15]
+	cmp	x9, x13
+	lsl	x16, x16, x11
+	orr	x16, x16, x17
+	str	x16, [x15]
+	add	x15, x15, #256
+	b.ne	.LBB15_418
+	b	.LBB15_415
+.LBB15_419:
+	ldr	w8, [x20]
+	cmp	w8, #2
+	mov	w8, #256
+	strh	w8, [x23]
+	b.ge	.LBB15_436
+.LBB15_420:
+	mov	w8, #1
+.LBB15_421:
+	mov	w22, w25
+	b	.LBB15_360
+.LBB15_422:
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.127
 	adrp	x2, .L.str.118
-	ldr	x0, [x25]
 	add	x1, x1, :lo12:.L.str.127
 	add	x2, x2, :lo12:.L.str.118
+	ldr	x0, [x8]
 	bl	_dev_info
-	b	.LBB15_392
-.LBB15_416:
+	b	.LBB15_388
+.LBB15_423:
 	adrp	x1, .L.str.128
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
@@ -4942,141 +4985,177 @@ ebc_thread:
 	ldr	w4, [x19, #520]
 	ldr	w5, [x19, #1872]
 	bl	_dev_info
-	b	.LBB15_394
-.LBB15_417:
-	ldr	x8, [sp, #72]
-	adrp	x1, .L.str.167
-	adrp	x2, .L.str.168
-	add	x1, x1, :lo12:.L.str.167
-	add	x2, x2, :lo12:.L.str.168
-	mov	w26, w12
+	b	.LBB15_390
+.LBB15_424:
+	ldr	x8, [sp, #128]
+	adrp	x1, .L.str.173
+	adrp	x2, .L.str.174
+	add	x1, x1, :lo12:.L.str.173
+	add	x2, x2, :lo12:.L.str.174
+	mov	w28, w12
 	ldr	x0, [x8]
 	bl	_dev_info
-	mov	w12, w26
-	b	.LBB15_132
-.LBB15_418:
-	adrp	x2, .L.str.153
-	ldr	x0, [x25]
-	add	x2, x2, :lo12:.L.str.153
+	mov	w12, w28
+	b	.LBB15_127
+.LBB15_425:
+	ldr	x8, [sp, #128]
+	adrp	x1, .L.str.137
+	adrp	x2, .L.str.134
+	add	x1, x1, :lo12:.L.str.137
+	add	x2, x2, :lo12:.L.str.134
+	ldr	x0, [x8]
 	bl	_dev_info
-	b	.LBB15_59
-.LBB15_419:
-	stur	wzr, [x29, #-84]
-.LBB15_420:
+	b	.LBB15_23
+.LBB15_426:
+	ldr	x8, [sp, #128]
+	adrp	x2, .L.str.159
+	add	x2, x2, :lo12:.L.str.159
+	ldr	x0, [x8]
+	bl	_dev_info
+	b	.LBB15_55
+.LBB15_427:
+	str	wzr, [sp, #108]
+.LBB15_428:
 	bl	schedule
-	ldr	w8, [x26]
+	ldr	w8, [x20]
 	cmp	w8, #2
 	b.lt	.LBB15_4
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.129
 	adrp	x2, .L.str.118
-	ldr	x0, [x25]
 	add	x1, x1, :lo12:.L.str.129
 	add	x2, x2, :lo12:.L.str.118
+	ldr	x0, [x8]
 	bl	_dev_info
 	b	.LBB15_4
-.LBB15_422:
-	adrp	x8, .L.str.179
-	adrp	x9, .L.str.171
-	tst	w23, #0x4
-	add	x8, x8, :lo12:.L.str.179
-	add	x9, x9, :lo12:.L.str.171
-	adrp	x1, .L.str.178
+.LBB15_430:
+	adrp	x8, .L.str.185
+	adrp	x9, .L.str.177
+	tst	w22, #0x4
+	add	x8, x8, :lo12:.L.str.185
+	add	x9, x9, :lo12:.L.str.177
+	adrp	x1, .L.str.184
 	csel	x3, x9, x8, eq
-	adrp	x8, .L.str.113
+	ldr	x8, [sp, #128]
 	adrp	x9, .L.str.112
 	tst	w21, #0x1
-	add	x8, x8, :lo12:.L.str.113
 	add	x9, x9, :lo12:.L.str.112
-	adrp	x2, .L.str.153
-	ldr	x0, [x25]
+	adrp	x2, .L.str.159
+	ldr	x0, [x8]
+	adrp	x8, .L.str.113
+	add	x8, x8, :lo12:.L.str.113
+	add	x1, x1, :lo12:.L.str.184
 	csel	x4, x8, x9, ne
-	add	x1, x1, :lo12:.L.str.178
-	add	x2, x2, :lo12:.L.str.153
+	add	x2, x2, :lo12:.L.str.159
 	bl	_dev_info
 	adrp	x7, .LJTI15_1
 	mov	w30, #65535
 	add	x7, x7, :lo12:.LJTI15_1
-	b	.LBB15_313
-.LBB15_423:
-	adrp	x8, .L.str.171
-	adrp	x9, .L.str.172
-	tst	w23, #0x2
-	add	x8, x8, :lo12:.L.str.171
-	add	x9, x9, :lo12:.L.str.172
-	adrp	x1, .L.str.170
-	adrp	x2, .L.str.168
-	ldr	x0, [x25]
+	b	.LBB15_309
+.LBB15_431:
+	ldr	x8, [sp, #128]
+	adrp	x9, .L.str.178
+	tst	w22, #0x2
+	add	x9, x9, :lo12:.L.str.178
+	adrp	x1, .L.str.176
+	adrp	x2, .L.str.174
+	ldr	x0, [x8]
+	adrp	x8, .L.str.177
+	add	x8, x8, :lo12:.L.str.177
+	add	x1, x1, :lo12:.L.str.176
 	csel	x3, x9, x8, eq
-	add	x1, x1, :lo12:.L.str.170
-	add	x2, x2, :lo12:.L.str.168
+	add	x2, x2, :lo12:.L.str.174
 	bl	_dev_info
-	tbnz	w23, #3, .LBB15_266
-	b	.LBB15_298
-.LBB15_424:
+	tbnz	w22, #3, .LBB15_262
+	b	.LBB15_294
+.LBB15_432:
+	adrp	x1, .L.str.181
+	add	x1, x1, :lo12:.L.str.181
+.LBB15_433:
+	ldr	x8, [sp, #128]
+	adrp	x2, .L.str.174
+	add	x2, x2, :lo12:.L.str.174
+	ldr	x0, [x8]
+	bl	_dev_info
+	b	.LBB15_294
+.LBB15_434:
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.175
+	adrp	x2, .L.str.174
 	add	x1, x1, :lo12:.L.str.175
-.LBB15_425:
-	adrp	x2, .L.str.168
-	ldr	x0, [x25]
-	add	x2, x2, :lo12:.L.str.168
-	bl	_dev_info
-	b	.LBB15_298
-.LBB15_426:
-	adrp	x1, .L.str.169
-	adrp	x2, .L.str.168
-	ldr	x0, [x25]
-	add	x1, x1, :lo12:.L.str.169
-	add	x2, x2, :lo12:.L.str.168
+	add	x2, x2, :lo12:.L.str.174
+	ldr	x0, [x8]
 	bl	_dev_info
 	adrp	x7, .LJTI15_1
 	mov	w30, #65535
 	add	x7, x7, :lo12:.LJTI15_1
-	b	.LBB15_310
-.LBB15_427:
+	b	.LBB15_306
+.LBB15_435:
+	ldr	x8, [sp, #128]
+	adrp	x1, .L.str.143
+	adrp	x2, .L.str.144
+	add	x1, x1, :lo12:.L.str.143
+	add	x2, x2, :lo12:.L.str.144
+	mov	w3, w22
+	ldr	x0, [x8]
+	bl	_dev_info
+	mov	w8, wzr
+	b	.LBB15_421
+.LBB15_436:
+	ldr	x8, [sp, #128]
+	adrp	x1, .L.str.188
+	adrp	x2, .L.str.144
+	add	x1, x1, :lo12:.L.str.188
+	add	x2, x2, :lo12:.L.str.144
+	ldr	x0, [x8]
+	bl	_dev_info
+	b	.LBB15_420
+.LBB15_437:
+	ldr	x8, [sp, #128]
 	adrp	x1, .L.str.126
 	adrp	x2, .L.str.118
-	ldr	x0, [x25]
 	add	x1, x1, :lo12:.L.str.126
 	add	x2, x2, :lo12:.L.str.118
+	ldr	x0, [x8]
 	bl	_dev_info
-	b	.LBB15_407
+	b	.LBB15_403
 .Lfunc_end15:
 	.size	ebc_thread, .Lfunc_end15-ebc_thread
 	.section	.rodata,"a",@progbits
 	.p2align	2
 .LJTI15_0:
+	.word	.LBB15_240-.Ltmp17
+	.word	.LBB15_237-.Ltmp17
+	.word	.LBB15_241-.Ltmp17
+	.word	.LBB15_232-.Ltmp17
+	.word	.LBB15_233-.Ltmp17
+	.word	.LBB15_234-.Ltmp17
+	.word	.LBB15_242-.Ltmp17
+	.word	.LBB15_243-.Ltmp17
+	.word	.LBB15_232-.Ltmp17
+	.word	.LBB15_233-.Ltmp17
+	.word	.LBB15_234-.Ltmp17
+	.word	.LBB15_235-.Ltmp17
+	.word	.LBB15_235-.Ltmp17
+	.word	.LBB15_236-.Ltmp17
 	.word	.LBB15_244-.Ltmp17
-	.word	.LBB15_241-.Ltmp17
-	.word	.LBB15_245-.Ltmp17
 	.word	.LBB15_236-.Ltmp17
-	.word	.LBB15_237-.Ltmp17
-	.word	.LBB15_238-.Ltmp17
 	.word	.LBB15_246-.Ltmp17
-	.word	.LBB15_247-.Ltmp17
-	.word	.LBB15_236-.Ltmp17
 	.word	.LBB15_237-.Ltmp17
-	.word	.LBB15_238-.Ltmp17
-	.word	.LBB15_239-.Ltmp17
-	.word	.LBB15_239-.Ltmp17
-	.word	.LBB15_240-.Ltmp17
-	.word	.LBB15_248-.Ltmp17
-	.word	.LBB15_240-.Ltmp17
-	.word	.LBB15_250-.Ltmp17
-	.word	.LBB15_241-.Ltmp17
-	.word	.LBB15_241-.Ltmp17
-	.word	.LBB15_241-.Ltmp17
-	.word	.LBB15_249-.Ltmp17
+	.word	.LBB15_237-.Ltmp17
+	.word	.LBB15_237-.Ltmp17
+	.word	.LBB15_245-.Ltmp17
 	.p2align	2
 .LJTI15_1:
-	.word	.LBB15_335-.Ltmp18
+	.word	.LBB15_331-.Ltmp18
+	.word	.LBB15_332-.Ltmp18
+	.word	.LBB15_333-.Ltmp18
+	.word	.LBB15_334-.Ltmp18
 	.word	.LBB15_336-.Ltmp18
-	.word	.LBB15_337-.Ltmp18
 	.word	.LBB15_338-.Ltmp18
+	.word	.LBB15_326-.Ltmp18
+	.word	.LBB15_339-.Ltmp18
 	.word	.LBB15_340-.Ltmp18
-	.word	.LBB15_342-.Ltmp18
-	.word	.LBB15_330-.Ltmp18
-	.word	.LBB15_343-.Ltmp18
-	.word	.LBB15_344-.Ltmp18
 
 	.text
 	.p2align	2
@@ -5133,11 +5212,11 @@ ebc_delay_power_off:
 	cbnz	w8, .LBB16_7
 	b	.LBB16_8
 .LBB16_11:
-	adrp	x1, .L.str.146
-	adrp	x2, .L.str.145
+	adrp	x1, .L.str.132
+	adrp	x2, .L.str.131
 	ldr	x0, [x20, #304]
-	add	x1, x1, :lo12:.L.str.146
-	add	x2, x2, :lo12:.L.str.145
+	add	x1, x1, :lo12:.L.str.132
+	add	x2, x2, :lo12:.L.str.131
 	mov	w3, w19
 	bl	_dev_info
 	b	.LBB16_9
@@ -5150,7 +5229,7 @@ ebc_wake_up_for_ghost_rm_last:
 	str	x30, [x18], #8
 	stp	x29, x30, [sp, #-16]!
 	adrp	x8, global_ebc
-	mov	w9, #18568
+	mov	w9, #34952
 	mov	x29, sp
 	ldr	x8, [x8, :lo12:global_ebc]
 	add	x8, x8, x9
@@ -5187,7 +5266,7 @@ get_auto_data:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	stur	x8, [x29, #-8]
-	mov	w8, #18212
+	mov	w8, #34596
 	ldr	x21, [x9, :lo12:global_ebc]
 	add	x3, x1, x8
 	str	w2, [sp, #8]
@@ -5219,18 +5298,17 @@ get_auto_data:
 	ldr	w8, [x8, #120]
 	stp	x10, x9, [x29, #-64]
 	str	w8, [sp, #44]
-	cbz	w12, .LBB18_10
+	cbz	w12, .LBB18_11
 	ldrb	w8, [x3, #104]
-	cbz	w8, .LBB18_11
+	cbz	w8, .LBB18_10
 	ldrb	w8, [x3, #105]
-	mov	w10, #1
-	cbz	w8, .LBB18_12
+	mov	w9, #1
+	cbz	w8, .LBB18_10
 	mov	w8, #257
-	mov	w9, #-1
-	strb	w10, [x3, #106]
-	mov	w10, wzr
+	strb	w9, [x3, #106]
+	str	wzr, [sp, #68]
+	str	wzr, [x3, #12]
 	strh	w8, [x3, #104]
-	str	w9, [x3, #12]
 	b	.LBB18_12
 .LBB18_5:
 	ldr	x13, [x21, #120]
@@ -5260,43 +5338,42 @@ get_auto_data:
 	mov	w17, #1
 	cbz	w13, .LBB18_56
 	mov	w13, #257
-	mov	w14, #-1
 	strb	w17, [x3, #106]
 	mov	w17, wzr
+	str	wzr, [x3, #12]
 	strh	w13, [x3, #104]
-	str	w14, [x3, #12]
 	b	.LBB18_56
 .LBB18_10:
-	mov	w10, wzr
+	mov	w8, #1
+	str	w8, [sp, #68]
 	b	.LBB18_12
 .LBB18_11:
-	mov	w10, #1
+	str	wzr, [sp, #68]
 .LBB18_12:
-	ldp	w11, w8, [x21, #188]
-	str	w10, [sp, #68]
+	ldp	w10, w8, [x21, #188]
 	cmp	w8, #0
-	str	w11, [sp, #32]
+	str	w10, [sp, #32]
 	cinc	w9, w8, lt
-	lsr	w20, w11, #3
-	asr	w11, w9, #1
+	lsr	w20, w10, #3
+	asr	w10, w9, #1
 	cmp	w2, #2
 	b.ne	.LBB18_14
 	mov	w21, wzr
 	b	.LBB18_15
 .LBB18_14:
-	mul	w9, w11, w20
-	mov	w21, w11
-	mov	w11, w8
+	mul	w9, w10, w20
+	mov	w21, w10
+	mov	w10, w8
 	sbfiz	x9, x9, #3, #32
 	add	x24, x24, x9
 	add	x19, x19, x9
 	add	x25, x25, x9
 	add	x26, x26, x9
 .LBB18_15:
+	str	w10, [sp, #40]
+	subs	w8, w10, w21
 	ldr	w10, [sp, #44]
-	subs	w8, w11, w21
 	mov	w1, wzr
-	str	w11, [sp, #40]
 	mul	w2, w8, w10
 	ldr	x8, [sp, #24]
 	mul	w9, w21, w10
@@ -5571,11 +5648,10 @@ get_auto_data:
 	mov	w22, #1
 	cbz	w9, .LBB18_110
 	mov	w9, #257
-	mov	w10, #-1
+	str	wzr, [x3, #12]
 	strb	w22, [x3, #106]
 	mov	w22, wzr
 	strh	w9, [x3, #104]
-	str	w10, [x3, #12]
 	ldr	w9, [x21, #188]
 	str	w9, [sp, #44]
 	b	.LBB18_111
@@ -6256,7 +6332,7 @@ get_full_or_part_data:
 	add	x29, sp, #160
 	stp	x28, x27, [sp, #176]
 	ldr	x22, [x8, :lo12:global_ebc]
-	mov	w8, #18212
+	mov	w8, #34596
 	add	x14, x1, x8
 	stp	x26, x25, [sp, #192]
 	stp	x24, x23, [sp, #208]
@@ -8010,6 +8086,83 @@ get_full_or_part_data:
 	.size	get_full_or_part_data, .Lfunc_end19-get_full_or_part_data
 
 	.p2align	2
+	.type	ebc_power_on,@function
+ebc_power_on:
+	str	x30, [x18], #8
+	stp	x29, x30, [sp, #-48]!
+	adrp	x8, global_ebc
+	str	x21, [sp, #16]
+	stp	x20, x19, [sp, #32]
+	mov	x29, sp
+	ldr	x21, [x8, :lo12:global_ebc]
+	add	x0, x21, #320
+	bl	cancel_delayed_work_sync
+	ldr	w8, [x21, #1868]
+	cmp	w8, #1
+	b.eq	.LBB20_9
+	ldr	w8, [x21, #2084]
+	cbz	w8, .LBB20_3
+	mov	w0, #1
+	bl	ebc_notify
+.LBB20_3:
+	ldr	w8, [x21, #2072]
+	cbnz	w8, .LBB20_5
+	mov	w8, #1
+	add	x0, x21, #1880
+	str	w8, [x21, #2072]
+	bl	__pm_stay_awake
+.LBB20_5:
+	mov	w8, #1
+	ldr	x0, [x21, #16]
+	add	x19, x21, #112
+	str	w8, [x21, #1868]
+	cbz	x0, .LBB20_10
+	ldr	x8, [x0, #32]
+	mov	w1, #1
+	blr	x8
+	mov	w20, wzr
+	ldrb	w8, [x21, #296]
+	cbz	w8, .LBB20_8
+.LBB20_7:
+	mov	w0, #50
+	bl	msleep
+.LBB20_8:
+	ldr	x0, [x21, #8]
+	mov	x1, x19
+	ldr	x8, [x0, #168]
+	blr	x8
+	ldr	w8, [x21, #2088]
+	mov	w9, #34888
+	mov	w10, #1
+	cmp	w8, #1
+	strb	w10, [x21, x9]
+	b.ge	.LBB20_11
+.LBB20_9:
+	ldp	x20, x19, [sp, #32]
+	ldr	x21, [sp, #16]
+	ldp	x29, x30, [sp], #48
+	ldr	x30, [x18, #-8]!
+	ret
+.LBB20_10:
+	ldr	x0, [x21, #24]
+	bl	regulator_enable
+	mov	w20, w0
+	ldrb	w8, [x21, #296]
+	cbnz	w8, .LBB20_7
+	b	.LBB20_8
+.LBB20_11:
+	adrp	x1, .L.str.130
+	adrp	x2, .L.str.131
+	ldr	x0, [x21, #304]
+	add	x1, x1, :lo12:.L.str.130
+	add	x2, x2, :lo12:.L.str.131
+	mov	w3, w20
+	bl	_dev_info
+	b	.LBB20_9
+.Lfunc_end20:
+	.size	ebc_power_on, .Lfunc_end20-ebc_power_on
+
+	.p2align	2
 	.type	ebc_dump_debug_buffers,@function
 ebc_dump_debug_buffers:
 	str	x30, [x18], #8
@@ -8027,39 +8180,39 @@ ebc_dump_debug_buffers:
 	mov	w1, wzr
 	mov	w2, #1024
 	stur	x8, [x29, #-8]
-	mov	w8, #18224
+	mov	w8, #34608
 	add	x23, x0, x8
 	ldr	w20, [x0, #216]
 	add	x0, sp, #8
 	ldr	x22, [x9, :lo12:global_ebc]
 	bl	memset
-	mov	w9, #18322
-	mov	w10, #18323
+	mov	w9, #34706
+	mov	w10, #34707
 	mov	w8, wzr
-	mov	w11, #18324
+	mov	w11, #34708
 	ldrb	w9, [x19, x9]
 	ldrb	w10, [x19, x10]
 	orr	w9, w10, w9
 	tst	w9, #0xff
 	strb	w9, [x19, x11]
-	b.ne	.LBB20_3
+	b.ne	.LBB21_3
 	ldrb	w8, [x19, #1774]
-	cbz	w8, .LBB20_33
-.LBB20_2:
+	cbz	w8, .LBB21_33
+.LBB21_2:
 	mov	w8, wzr
-.LBB20_3:
-	cbz	w21, .LBB20_31
-	tbnz	w8, #0, .LBB20_31
+.LBB21_3:
+	cbz	w21, .LBB21_31
+	tbnz	w8, #0, .LBB21_31
 	ldr	w8, [x23, #104]
 	and	w9, w21, w8
-	tbz	w9, #0, .LBB20_8
+	tbz	w9, #0, .LBB21_8
 	ldr	x9, [x19, #1456]
 	ldr	x9, [x9, #8]
-	cbz	x9, .LBB20_8
+	cbz	x9, .LBB21_8
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.130
+	adrp	x2, .L.str.148
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.130
+	add	x2, x2, :lo12:.L.str.148
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x8, [x19, #1456]
@@ -8069,16 +8222,16 @@ ebc_dump_debug_buffers:
 	ldr	x1, [x8, #8]
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_8:
+.LBB21_8:
 	and	w9, w21, w8
-	tbz	w9, #1, .LBB20_11
+	tbz	w9, #1, .LBB21_11
 	ldr	x9, [x19, #1464]
 	ldr	x9, [x9, #8]
-	cbz	x9, .LBB20_11
+	cbz	x9, .LBB21_11
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.131
+	adrp	x2, .L.str.149
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.131
+	add	x2, x2, :lo12:.L.str.149
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x8, [x19, #1464]
@@ -8088,15 +8241,15 @@ ebc_dump_debug_buffers:
 	ldr	x1, [x8, #8]
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_11:
+.LBB21_11:
 	and	w9, w21, w8
-	tbz	w9, #2, .LBB20_14
+	tbz	w9, #2, .LBB21_14
 	ldr	x9, [x19, #1032]
-	cbz	x9, .LBB20_14
+	cbz	x9, .LBB21_14
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.132
+	adrp	x2, .L.str.150
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.132
+	add	x2, x2, :lo12:.L.str.150
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x1, [x19, #1032]
@@ -8105,15 +8258,15 @@ ebc_dump_debug_buffers:
 	mov	w3, w20
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_14:
+.LBB21_14:
 	and	w9, w21, w8
-	tbz	w9, #3, .LBB20_17
+	tbz	w9, #3, .LBB21_17
 	ldr	x9, [x19, #960]
-	cbz	x9, .LBB20_17
+	cbz	x9, .LBB21_17
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.133
+	adrp	x2, .L.str.151
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.133
+	add	x2, x2, :lo12:.L.str.151
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x1, [x19, #960]
@@ -8122,15 +8275,15 @@ ebc_dump_debug_buffers:
 	mov	w3, w20
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_17:
+.LBB21_17:
 	and	w9, w21, w8
-	tbz	w9, #4, .LBB20_20
+	tbz	w9, #4, .LBB21_20
 	ldr	x9, [x19, #1176]
-	cbz	x9, .LBB20_20
+	cbz	x9, .LBB21_20
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.134
+	adrp	x2, .L.str.152
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.134
+	add	x2, x2, :lo12:.L.str.152
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x1, [x19, #1176]
@@ -8139,15 +8292,15 @@ ebc_dump_debug_buffers:
 	mov	w3, w20
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_20:
+.LBB21_20:
 	and	w9, w21, w8
-	tbz	w9, #5, .LBB20_23
+	tbz	w9, #5, .LBB21_23
 	ldr	x9, [x19, #1104]
-	cbz	x9, .LBB20_23
+	cbz	x9, .LBB21_23
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.135
+	adrp	x2, .L.str.153
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.135
+	add	x2, x2, :lo12:.L.str.153
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x1, [x19, #1104]
@@ -8156,15 +8309,15 @@ ebc_dump_debug_buffers:
 	mov	w3, w20
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_23:
+.LBB21_23:
 	and	w9, w21, w8
-	tbz	w9, #6, .LBB20_26
+	tbz	w9, #6, .LBB21_26
 	ldr	x9, [x19, #1248]
-	cbz	x9, .LBB20_26
+	cbz	x9, .LBB21_26
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.136
+	adrp	x2, .L.str.154
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.136
+	add	x2, x2, :lo12:.L.str.154
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x1, [x19, #1248]
@@ -8173,13 +8326,13 @@ ebc_dump_debug_buffers:
 	mov	w3, w20
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_26:
+.LBB21_26:
 	and	w9, w21, w8
-	tbz	w9, #7, .LBB20_28
+	tbz	w9, #7, .LBB21_28
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.137
+	adrp	x2, .L.str.155
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.137
+	add	x2, x2, :lo12:.L.str.155
 	mov	w1, #1024
 	bl	snprintf
 	ldrsw	x8, [x22, #184]
@@ -8190,16 +8343,16 @@ ebc_dump_debug_buffers:
 	ldr	x1, [x8, #1536]
 	bl	write_buffer_to_file
 	ldr	w8, [x23, #104]
-.LBB20_28:
+.LBB21_28:
 	and	w8, w21, w8
-	tbz	w8, #8, .LBB20_31
+	tbz	w8, #8, .LBB21_31
 	ldr	x8, [x19, #1472]
 	ldr	x8, [x8, #8]
-	cbz	x8, .LBB20_31
+	cbz	x8, .LBB21_31
 	ldp	w3, w4, [x22, #188]
-	adrp	x2, .L.str.138
+	adrp	x2, .L.str.156
 	add	x0, sp, #8
-	add	x2, x2, :lo12:.L.str.138
+	add	x2, x2, :lo12:.L.str.156
 	mov	w1, #1024
 	bl	snprintf
 	ldr	x8, [x19, #1472]
@@ -8208,12 +8361,12 @@ ebc_dump_debug_buffers:
 	mov	w3, w20
 	ldr	x1, [x8, #8]
 	bl	write_buffer_to_file
-.LBB20_31:
+.LBB21_31:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldur	x9, [x29, #-8]
 	cmp	x8, x9
-	b.ne	.LBB20_39
+	b.ne	.LBB21_39
 	add	sp, sp, #1040
 	ldp	x20, x19, [sp, #48]
 	ldp	x22, x21, [sp, #32]
@@ -8221,112 +8374,35 @@ ebc_dump_debug_buffers:
 	ldp	x29, x30, [sp], #64
 	ldr	x30, [x18, #-8]!
 	ret
-.LBB20_33:
+.LBB21_33:
 	ldrb	w8, [x23, #65]
-	cbz	w8, .LBB20_36
+	cbz	w8, .LBB21_36
 	ldrb	w8, [x23, #92]
-	cbz	w8, .LBB20_3
+	cbz	w8, .LBB21_3
 	ldrb	w8, [x23, #93]
-	cbnz	w8, .LBB20_37
-	b	.LBB20_3
-.LBB20_36:
+	cbnz	w8, .LBB21_37
+	b	.LBB21_3
+.LBB21_36:
 	ldr	w8, [x23]
 	cmp	w8, #0
-	b.gt	.LBB20_2
-.LBB20_37:
-	mov	w8, #257
-	mov	w9, #1
-	mov	w10, #-1
+	b.gt	.LBB21_2
+.LBB21_37:
+	mov	w8, wzr
+	mov	w9, #257
+	mov	w10, #1
 	ldrb	w11, [x19, #1772]
-	strh	w8, [x23, #92]
-	strb	w9, [x23, #94]
-	str	w10, [x23]
-	cbnz	w11, .LBB20_2
+	str	wzr, [x23]
+	strh	w9, [x23, #92]
+	strb	w10, [x23, #94]
+	cbnz	w11, .LBB21_3
 	ldrb	w8, [x19, #1773]
 	cmp	w8, #0
 	cset	w8, eq
-	b	.LBB20_3
-.LBB20_39:
+	b	.LBB21_3
+.LBB21_39:
 	bl	__stack_chk_fail
-.Lfunc_end20:
-	.size	ebc_dump_debug_buffers, .Lfunc_end20-ebc_dump_debug_buffers
-
-	.p2align	2
-	.type	ebc_power_on,@function
-ebc_power_on:
-	str	x30, [x18], #8
-	stp	x29, x30, [sp, #-48]!
-	adrp	x8, global_ebc
-	str	x21, [sp, #16]
-	stp	x20, x19, [sp, #32]
-	mov	x29, sp
-	ldr	x21, [x8, :lo12:global_ebc]
-	add	x0, x21, #320
-	bl	cancel_delayed_work_sync
-	ldr	w8, [x21, #1868]
-	cmp	w8, #1
-	b.eq	.LBB21_9
-	ldr	w8, [x21, #2084]
-	cbz	w8, .LBB21_3
-	mov	w0, #1
-	bl	ebc_notify
-.LBB21_3:
-	ldr	w8, [x21, #2072]
-	cbnz	w8, .LBB21_5
-	mov	w8, #1
-	add	x0, x21, #1880
-	str	w8, [x21, #2072]
-	bl	__pm_stay_awake
-.LBB21_5:
-	mov	w8, #1
-	ldr	x0, [x21, #16]
-	add	x19, x21, #112
-	str	w8, [x21, #1868]
-	cbz	x0, .LBB21_10
-	ldr	x8, [x0, #32]
-	mov	w1, #1
-	blr	x8
-	mov	w20, wzr
-	ldrb	w8, [x21, #296]
-	cbz	w8, .LBB21_8
-.LBB21_7:
-	mov	w0, #50
-	bl	msleep
-.LBB21_8:
-	ldr	x0, [x21, #8]
-	mov	x1, x19
-	ldr	x8, [x0, #168]
-	blr	x8
-	ldr	w8, [x21, #2088]
-	mov	w9, #18504
-	mov	w10, #1
-	cmp	w8, #1
-	strb	w10, [x21, x9]
-	b.ge	.LBB21_11
-.LBB21_9:
-	ldp	x20, x19, [sp, #32]
-	ldr	x21, [sp, #16]
-	ldp	x29, x30, [sp], #48
-	ldr	x30, [x18, #-8]!
-	ret
-.LBB21_10:
-	ldr	x0, [x21, #24]
-	bl	regulator_enable
-	mov	w20, w0
-	ldrb	w8, [x21, #296]
-	cbnz	w8, .LBB21_7
-	b	.LBB21_8
-.LBB21_11:
-	adrp	x1, .L.str.144
-	adrp	x2, .L.str.145
-	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.144
-	add	x2, x2, :lo12:.L.str.145
-	mov	w3, w20
-	bl	_dev_info
-	b	.LBB21_9
 .Lfunc_end21:
-	.size	ebc_power_on, .Lfunc_end21-ebc_power_on
+	.size	ebc_dump_debug_buffers, .Lfunc_end21-ebc_dump_debug_buffers
 
 	.p2align	2
 	.type	get_ebc_mode_and_fix_buf_mode,@function
@@ -8350,7 +8426,7 @@ get_ebc_mode_and_fix_buf_mode:
 	tst	w5, #0xff
 	b.ne	.LBB22_6
 	tbz	w6, #0, .LBB22_6
-	mov	w8, #18332
+	mov	w8, #34716
 	ldrb	w8, [x0, x8]
 	cbz	w8, .LBB22_10
 .LBB22_6:
@@ -8421,10 +8497,10 @@ get_ebc_mode_and_fix_buf_mode:
 	mov	w0, #9
 	b	.LBB22_2
 .LBB22_26:
-	adrp	x1, .L.str.156
+	adrp	x1, .L.str.162
 	adrp	x2, .L.str.118
 	ldr	x0, [x0]
-	add	x1, x1, :lo12:.L.str.156
+	add	x1, x1, :lo12:.L.str.162
 	add	x2, x2, :lo12:.L.str.118
 	mov	w3, w8
 	bl	_dev_info
@@ -8467,7 +8543,7 @@ ebc_lut_update:
 	stp	x29, x30, [sp, #48]
 	add	x29, sp, #48
 	stp	x24, x23, [sp, #64]
-	mov	w9, #18532
+	mov	w9, #34916
 	stp	x22, x21, [sp, #80]
 	mov	w21, w1
 	stp	x20, x19, [sp, #96]
@@ -8475,7 +8551,7 @@ ebc_lut_update:
 	ldr	x8, [x8, #1584]
 	mov	w20, w2
 	mov	x19, x0
-	mov	w24, #18504
+	mov	w24, #34888
 	stur	x8, [x29, #-8]
 	mov	w8, #25
 	ldr	w3, [x0, x9]
@@ -8613,92 +8689,92 @@ ebc_lut_update:
 	add	sp, sp, #112
 	ret
 .LBB23_28:
-	adrp	x1, .L.str.163
+	adrp	x1, .L.str.169
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
 	and	w3, w22, #0xffff
 	and	w4, w23, #0xffff
 	ldur	w5, [x29, #-12]
-	add	x1, x1, :lo12:.L.str.163
+	add	x1, x1, :lo12:.L.str.169
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
 	b	.LBB23_19
 .LBB23_29:
-	adrp	x1, .L.str.157
+	adrp	x1, .L.str.163
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.157
+	add	x1, x1, :lo12:.L.str.163
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
 	ldur	w3, [x29, #-12]
 	tbz	w3, #31, .LBB23_2
 	b	.LBB23_8
 .LBB23_30:
-	adrp	x1, .L.str.161
+	adrp	x1, .L.str.167
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.161
+	add	x1, x1, :lo12:.L.str.167
 	ldur	w4, [x29, #-12]
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
 	b	.LBB23_14
 .LBB23_31:
-	adrp	x1, .L.str.162
+	adrp	x1, .L.str.168
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.162
+	add	x1, x1, :lo12:.L.str.168
 	ldur	w4, [x29, #-12]
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
 	b	.LBB23_17
 .LBB23_32:
-	adrp	x1, .L.str.164
+	adrp	x1, .L.str.170
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.164
+	add	x1, x1, :lo12:.L.str.170
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
 	b	.LBB23_26
 .LBB23_33:
-	adrp	x1, .L.str.159
-	adrp	x2, .L.str.118
-	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.159
-	add	x2, x2, :lo12:.L.str.118
-	bl	_dev_info
-	b	.LBB23_4
-.LBB23_34:
 	adrp	x1, .L.str.165
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
 	add	x1, x1, :lo12:.L.str.165
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
+	b	.LBB23_4
+.LBB23_34:
+	adrp	x1, .L.str.171
+	adrp	x2, .L.str.118
+	ldr	x0, [x19, #304]
+	add	x1, x1, :lo12:.L.str.171
+	add	x2, x2, :lo12:.L.str.118
+	bl	_dev_info
 	tbnz	w20, #0, .LBB23_23
 	b	.LBB23_26
 .LBB23_35:
-	adrp	x1, .L.str.166
+	adrp	x1, .L.str.172
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.166
+	add	x1, x1, :lo12:.L.str.172
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
 	b	.LBB23_24
 .LBB23_36:
-	adrp	x1, .L.str.160
+	adrp	x1, .L.str.166
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.160
+	add	x1, x1, :lo12:.L.str.166
 	add	x2, x2, :lo12:.L.str.118
 	mov	w3, w8
 	bl	_dev_info
 	ldur	w3, [x29, #-12]
 	b	.LBB23_12
 .LBB23_37:
-	adrp	x1, .L.str.158
+	adrp	x1, .L.str.164
 	adrp	x2, .L.str.118
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.158
+	add	x1, x1, :lo12:.L.str.164
 	add	x2, x2, :lo12:.L.str.118
 	bl	_dev_info
 	b	.LBB23_9
@@ -8723,7 +8799,7 @@ fast_update_to_auto_image:
 	ldr	w8, [x11, #192]
 	subs	w9, w8, #1
 	b.lt	.LBB24_40
-	mov	w12, #18212
+	mov	w12, #34596
 	ldrsw	x11, [x11, #188]
 	add	x14, x0, x12
 	ldr	x7, [x0, #1472]
@@ -8906,11 +8982,11 @@ fast_update_to_auto_image:
 	ldr	x30, [x18, #-8]!
 	ret
 .LBB24_42:
-	adrp	x1, .L.str.174
-	adrp	x2, .L.str.153
+	adrp	x1, .L.str.180
+	adrp	x2, .L.str.159
 	ldr	x0, [x0]
-	add	x1, x1, :lo12:.L.str.174
-	add	x2, x2, :lo12:.L.str.153
+	add	x1, x1, :lo12:.L.str.180
+	add	x2, x2, :lo12:.L.str.159
 	bl	_dev_info
 	b	.LBB24_41
 .Lfunc_end24:
@@ -8933,9 +9009,9 @@ write_buffer_to_file:
 	stur	w3, [x29, #-12]
 	str	xzr, [sp, #8]
 	b.hi	.LBB25_2
-	adrp	x0, .L.str.139
+	adrp	x0, .L.str.138
 	mov	x1, x19
-	add	x0, x0, :lo12:.L.str.139
+	add	x0, x0, :lo12:.L.str.138
 	bl	_printk
 	b	.LBB25_10
 .LBB25_2:
@@ -8946,9 +9022,9 @@ write_buffer_to_file:
 	bl	filp_open
 	cmn	x0, #4095
 	b.lo	.LBB25_4
-	adrp	x0, .L.str.140
+	adrp	x0, .L.str.139
 	mov	x1, x20
-	add	x0, x0, :lo12:.L.str.140
+	add	x0, x0, :lo12:.L.str.139
 	bl	_printk
 	b	.LBB25_10
 .LBB25_4:
@@ -8959,8 +9035,8 @@ write_buffer_to_file:
 	bl	kernel_write
 	tbz	x0, #63, .LBB25_6
 	mov	x1, x0
-	adrp	x0, .L.str.141
-	add	x0, x0, :lo12:.L.str.141
+	adrp	x0, .L.str.140
+	add	x0, x0, :lo12:.L.str.140
 	b	.LBB25_8
 .LBB25_6:
 	sub	x1, x29, #12
@@ -8970,8 +9046,8 @@ write_buffer_to_file:
 	bl	kernel_write
 	tbz	x0, #63, .LBB25_9
 	mov	x1, x0
-	adrp	x0, .L.str.142
-	add	x0, x0, :lo12:.L.str.142
+	adrp	x0, .L.str.141
+	add	x0, x0, :lo12:.L.str.141
 .LBB25_8:
 	bl	_printk
 	mov	x0, x21
@@ -8982,9 +9058,9 @@ write_buffer_to_file:
 	mov	x0, x21
 	mov	x1, xzr
 	bl	filp_close
-	adrp	x0, .L.str.143
+	adrp	x0, .L.str.142
 	mov	x1, x19
-	add	x0, x0, :lo12:.L.str.143
+	add	x0, x0, :lo12:.L.str.142
 	mov	x2, x20
 	bl	_printk
 .LBB25_10:
@@ -9005,6 +9081,95 @@ write_buffer_to_file:
 	.size	write_buffer_to_file, .Lfunc_end25-write_buffer_to_file
 
 	.p2align	2
+	.type	ebc_dump_lut_data,@function
+ebc_dump_lut_data:
+	sub	sp, sp, #112
+	str	x30, [x18], #8
+	stp	x22, x21, [sp, #80]
+	mov	x22, x0
+	str	x1, [sp]
+	mov	w0, #262144
+	mov	w1, #3520
+	stp	x29, x30, [sp, #16]
+	stp	x28, x27, [sp, #32]
+	add	x29, sp, #16
+	stp	x26, x25, [sp, #48]
+	stp	x24, x23, [sp, #64]
+	stp	x20, x19, [sp, #96]
+	bl	kmalloc_large
+	ldr	w19, [x22, #1496]
+	str	x0, [sp, #8]
+	lsl	w4, w19, #8
+	cmp	w4, #4, lsl #12
+	b.le	.LBB26_3
+	ldr	w8, [x22, #1784]
+	tbnz	w8, #31, .LBB26_10
+	adrp	x1, .L.str.143
+	adrp	x2, .L.str.144
+	ldr	x0, [x22]
+	add	x1, x1, :lo12:.L.str.143
+	add	x2, x2, :lo12:.L.str.144
+	mov	w3, w19
+	bl	_dev_info
+	b	.LBB26_10
+.LBB26_3:
+	adrp	x24, .L.str.146
+	mov	x22, xzr
+	lsl	x27, x19, #10
+	add	x24, x24, :lo12:.L.str.146
+.LBB26_4:
+	mov	x26, xzr
+	lsl	x28, x22, #1
+	ldr	x25, [sp]
+.LBB26_5:
+	adrp	x0, .L.str.145
+	mov	w1, w26
+	add	x0, x0, :lo12:.L.str.145
+	mov	w2, w22
+	bl	_printk
+	cmp	w19, #1
+	b.lt	.LBB26_8
+	ldr	x9, [sp, #8]
+	add	x8, x22, x26, lsl #5
+	mov	x21, xzr
+	mov	x20, x25
+	add	x23, x9, x8
+.LBB26_7:
+	ldr	x8, [x20]
+	mov	x0, x24
+	lsr	x8, x8, x28
+	and	w1, w8, #0x3
+	strb	w1, [x23, w21, sxtw]
+	bl	_printk
+	add	x21, x21, #1024
+	add	x20, x20, #256
+	cmp	x27, x21
+	b.ne	.LBB26_7
+.LBB26_8:
+	adrp	x0, .L.str.147
+	add	x0, x0, :lo12:.L.str.147
+	bl	_printk
+	add	x26, x26, #1
+	add	x25, x25, #8
+	cmp	x26, #32
+	b.ne	.LBB26_5
+	add	x22, x22, #1
+	cmp	x22, #32
+	b.ne	.LBB26_4
+.LBB26_10:
+	ldp	x20, x19, [sp, #96]
+	ldp	x22, x21, [sp, #80]
+	ldp	x24, x23, [sp, #64]
+	ldp	x26, x25, [sp, #48]
+	ldp	x28, x27, [sp, #32]
+	ldp	x29, x30, [sp, #16]
+	ldr	x30, [x18, #-8]!
+	add	sp, sp, #112
+	ret
+.Lfunc_end26:
+	.size	ebc_dump_lut_data, .Lfunc_end26-ebc_dump_lut_data
+
+	.p2align	2
 	.type	ebc_logo_free_reserved_area,@function
 ebc_logo_free_reserved_area:
 	str	x30, [x18], #8
@@ -9019,7 +9184,7 @@ ebc_logo_free_reserved_area:
 	stp	x26, x25, [sp, #32]
 	stp	x24, x23, [sp, #48]
 	mov	x29, sp
-	b.hs	.LBB26_13
+	b.hs	.LBB27_13
 	adrp	x22, memstart_addr
 	lsr	x8, x0, #6
 	mov	x9, #-8589934592
@@ -9030,9 +9195,9 @@ ebc_logo_free_reserved_area:
 	ldr	x8, [x22, :lo12:memstart_addr]
 	mov	w26, #4096
 	mov	w27, #1
-	b	.LBB26_5
+	b	.LBB27_5
 .Ltmp19:
-.LBB26_2:
+.LBB27_2:
 	add	x8, x25, x8
 	//APP
 	// atomic64_andnot
@@ -9043,7 +9208,7 @@ ebc_logo_free_reserved_area:
 	stxr	w10, x9, [x8]
 	cbnz	w10, .Ltmp20
 	//NO_APP
-.LBB26_3:
+.LBB27_3:
 	mov	x0, x19
 	mov	w1, wzr
 	str	w27, [x19, #52]
@@ -9052,16 +9217,16 @@ ebc_logo_free_reserved_area:
 	mov	w1, #1
 	bl	adjust_managed_page_count
 	ldr	x8, [x22, :lo12:memstart_addr]
-.LBB26_4:
+.LBB27_4:
 	add	x20, x20, #1, lsl #12
 	add	x25, x25, #64
 	cmp	x20, x21
-	b.hs	.LBB26_13
-.LBB26_5:
+	b.hs	.LBB27_13
+.LBB27_5:
 	cmp	x20, x23
-	b.hi	.LBB26_4
+	b.hi	.LBB27_4
 	ldr	x9, [x24, :lo12:mem_section]
-	cbz	x9, .LBB26_4
+	cbz	x9, .LBB27_4
 	lsr	x10, x20, #32
 	and	x10, x10, #0xfffffff8
 	ldr	x9, [x9, x10]
@@ -9069,18 +9234,18 @@ ebc_logo_free_reserved_area:
 	cmp	x9, #0
 	add	x10, x9, w10, uxtb #4
 	ccmp	x10, #0, #4, ne
-	b.eq	.LBB26_4
+	b.eq	.LBB27_4
 	ldr	x10, [x10]
-	tbz	w10, #1, .LBB26_4
-	tbnz	w10, #3, .LBB26_11
+	tbz	w10, #1, .LBB27_4
+	tbnz	w10, #3, .LBB27_11
 	ubfx	x10, x20, #27, #8
 	add	x9, x9, x10, lsl #4
 	lsr	x10, x20, #21
 	ldr	x9, [x9, #8]
 	ldr	x9, [x9]
 	lsr	x9, x9, x10
-	tbz	w9, #0, .LBB26_4
-.LBB26_11:
+	tbz	w9, #0, .LBB27_4
+.LBB27_11:
 	asr	x8, x8, #12
 	sub	x19, x25, x8, lsl #6
 	neg	x8, x8, lsl #6
@@ -9107,8 +9272,8 @@ ebc_logo_free_reserved_area:
 	stclr	x26, [x8]
 
 	//NO_APP
-	b	.LBB26_3
-.LBB26_13:
+	b	.LBB27_3
+.LBB27_13:
 	ldp	x20, x19, [sp, #80]
 	ldp	x22, x21, [sp, #64]
 	ldp	x24, x23, [sp, #48]
@@ -9117,8 +9282,8 @@ ebc_logo_free_reserved_area:
 	ldp	x29, x30, [sp], #96
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end26:
-	.size	ebc_logo_free_reserved_area, .Lfunc_end26-ebc_logo_free_reserved_area
+.Lfunc_end27:
+	.size	ebc_logo_free_reserved_area, .Lfunc_end27-ebc_logo_free_reserved_area
 
 	.p2align	2
 	.type	ebc_io_ctl,@function
@@ -9144,45 +9309,45 @@ ebc_io_ctl:
 	stp	xzr, xzr, [x29, #-48]
 	stp	xzr, xzr, [x29, #-64]
 	stp	xzr, xzr, [x29, #-80]
-	b.hi	.LBB27_114
-	mov	w9, #18508
+	b.hi	.LBB28_114
+	mov	w9, #34892
 	add	x22, x21, x9
-	adrp	x9, .LJTI27_0
-	add	x9, x9, :lo12:.LJTI27_0
-	adr	x10, .LBB27_2
+	adrp	x9, .LJTI28_0
+	add	x9, x9, :lo12:.LJTI28_0
+	adr	x10, .LBB28_2
 	ldrh	w11, [x9, x8, lsl #1]
 	add	x10, x10, x11, lsl #2
 	br	x10
-.LBB27_2:
+.LBB28_2:
 	mov	x19, x2
-	cbz	x2, .LBB27_28
+	cbz	x2, .LBB28_28
 	cmp	w8, #38
-	b.hi	.LBB27_114
-	adrp	x9, .LJTI27_1
-	add	x9, x9, :lo12:.LJTI27_1
-	adr	x10, .LBB27_5
+	b.hi	.LBB28_114
+	adrp	x9, .LJTI28_1
+	add	x9, x9, :lo12:.LJTI28_1
+	adr	x10, .LBB28_5
 	ldrh	w11, [x9, x8, lsl #1]
 	add	x10, x10, x11, lsl #2
 	br	x10
-.LBB27_5:
+.LBB28_5:
 	ldr	w8, [x21, #2088]
 	mov	w20, w1
 	cmp	w8, #2
-	b.ge	.LBB27_117
+	b.ge	.LBB28_117
 	ldrb	w8, [x21, #2107]
-	cbz	w8, .LBB27_104
-.LBB27_7:
+	cbz	w8, .LBB28_104
+.LBB28_7:
 	sub	x0, x29, #80
 	mov	x1, x19
 	mov	w2, #68
 	bl	_copy_from_user
-	cbnz	x0, .LBB27_104
+	cbnz	x0, .LBB28_104
 	mov	w8, #28710
 	cmp	w20, w8
 	cset	w8, eq
 	strb	w8, [x22, #115]
 	bl	ebc_osd_buf_clone
-	cbz	x0, .LBB27_122
+	cbz	x0, .LBB28_122
 	ldur	w8, [x29, #-76]
 	ldur	w9, [x29, #-60]
 	str	w8, [x0, #32]
@@ -9192,92 +9357,92 @@ ebc_io_ctl:
 	stur	x8, [x0, #44]
 	str	w10, [x0, #52]
 	bl	ebc_add_to_osd_buf_list_tail
-	b	.LBB27_38
-.LBB27_10:
+	b	.LBB28_38
+.LBB28_10:
 	bl	ebc_overlay_enable_control
-	cbz	w0, .LBB27_12
-	tbz	w0, #0, .LBB27_13
-.LBB27_12:
+	cbz	w0, .LBB28_12
+	tbz	w0, #0, .LBB28_13
+.LBB28_12:
 	ldrb	w8, [x22, #117]
 	orr	w8, w8, #0x1
 	strb	w8, [x22, #117]
-.LBB27_13:
+.LBB28_13:
 	ldr	w8, [x21, #2088]
-	tbnz	w8, #31, .LBB27_121
-	adrp	x1, .L.str.219
+	tbnz	w8, #31, .LBB28_121
+	adrp	x1, .L.str.226
 	ldr	x0, [x21, #304]
 	ldrb	w3, [x22, #117]
-	add	x1, x1, :lo12:.L.str.219
-	b	.LBB27_20
-.LBB27_15:
+	add	x1, x1, :lo12:.L.str.226
+	b	.LBB28_20
+.LBB28_15:
 	bl	ebc_overlay_enable_control
-	cbz	w0, .LBB27_17
-	tbz	w0, #0, .LBB27_18
-.LBB27_17:
+	cbz	w0, .LBB28_17
+	tbz	w0, #0, .LBB28_18
+.LBB28_17:
 	ldrb	w8, [x22, #117]
 	and	w8, w8, #0xfe
 	strb	w8, [x22, #117]
-.LBB27_18:
+.LBB28_18:
 	ldr	w8, [x21, #2088]
-	tbnz	w8, #31, .LBB27_121
+	tbnz	w8, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.220
+	adrp	x1, .L.str.227
 	ldrb	w3, [x22, #117]
-	add	x1, x1, :lo12:.L.str.220
-.LBB27_20:
-	adrp	x2, .L.str.202
-	add	x2, x2, :lo12:.L.str.202
+	add	x1, x1, :lo12:.L.str.227
+.LBB28_20:
+	adrp	x2, .L.str.209
+	add	x2, x2, :lo12:.L.str.209
 	bl	_dev_info
-	b	.LBB27_121
-.LBB27_21:
+	b	.LBB28_121
+.LBB28_21:
 	bl	ebc_drop_one_dsp_buf
-	cbnz	w0, .LBB27_104
-	b	.LBB27_121
-.LBB27_22:
+	cbnz	w0, .LBB28_104
+	b	.LBB28_121
+.LBB28_22:
 	ldr	w8, [x21, #2088]
-	tbz	w8, #31, .LBB27_115
-.LBB27_23:
+	tbz	w8, #31, .LBB28_115
+.LBB28_23:
 	mov	w0, #2
 	bl	ebc_notify
 	mov	w8, #1
 	mov	x0, xzr
 	str	w8, [x21, #2112]
-	b	.LBB27_122
-.LBB27_24:
+	b	.LBB28_122
+.LBB28_24:
 	ldr	w8, [x21, #2088]
-	tbz	w8, #31, .LBB27_116
+	tbz	w8, #31, .LBB28_116
 	ldr	w8, [x21, #2112]
-	cbz	w8, .LBB27_27
-.LBB27_26:
+	cbz	w8, .LBB28_27
+.LBB28_26:
 	mov	w0, #3
 	bl	ebc_notify
-.LBB27_27:
+.LBB28_27:
 	mov	x0, xzr
 	str	wzr, [x21, #2112]
-	b	.LBB27_122
-.LBB27_28:
-	adrp	x1, .L.str.199
+	b	.LBB28_122
+.LBB28_28:
+	adrp	x1, .L.str.206
 	adrp	x2, .L__func__.ebc_io_ctl
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.199
+	add	x1, x1, :lo12:.L.str.206
 	add	x2, x2, :lo12:.L__func__.ebc_io_ctl
 	bl	_dev_err
 	mov	x0, #-14
-	b	.LBB27_123
-.LBB27_29:
+	b	.LBB28_123
+.LBB28_29:
 	ldr	w8, [x21, #2088]
 	cmp	w8, #2
-	b.ge	.LBB27_125
-.LBB27_30:
+	b.ge	.LBB28_125
+.LBB28_30:
 	sub	x0, x29, #80
 	mov	x1, x19
 	mov	w2, #68
 	sub	x20, x29, #80
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	add	x0, x20, #48
 	bl	ebc_empty_buf_get
-	cbz	x0, .LBB27_128
+	cbz	x0, .LBB28_128
 	ldp	w10, w9, [x21, #188]
 	ldrsw	x8, [x0, #4]
 	stur	wzr, [x29, #-36]
@@ -9293,24 +9458,24 @@ ebc_io_ctl:
 	ldr	w8, [x9, x8, lsl #2]
 	stur	w8, [x29, #-16]
 	bl	_copy_to_user
-	cbz	w0, .LBB27_121
+	cbz	w0, .LBB28_121
 	mov	x0, x20
 	bl	ebc_buf_release
 	mov	x0, #-14
-	b	.LBB27_123
-.LBB27_34:
+	b	.LBB28_123
+.LBB28_34:
 	ldr	w8, [x21, #2088]
 	cmp	w8, #2
-	b.ge	.LBB27_126
-.LBB27_35:
+	b.ge	.LBB28_126
+.LBB28_35:
 	sub	x0, x29, #80
 	mov	x1, x19
 	mov	w2, #68
 	bl	_copy_from_user
-	cbnz	x0, .LBB27_104
+	cbnz	x0, .LBB28_104
 	ldur	w0, [x29, #-80]
 	bl	ebc_find_buf_by_id
-	cbz	x0, .LBB27_122
+	cbz	x0, .LBB28_122
 	ldur	w8, [x29, #-76]
 	ldp	w9, w11, [x29, #-60]
 	str	w8, [x0, #32]
@@ -9320,15 +9485,15 @@ ebc_io_ctl:
 	stp	w12, w8, [x0, #52]
 	str	w10, [x0, #48]
 	bl	ebc_add_to_dsp_buf_list_tail
-.LBB27_38:
+.LBB28_38:
 	ldr	x8, [x24, :lo12:global_ebc]
 	add	x0, x8, #416
 	bl	cancel_delayed_work_sync
 	adrp	x8, ebc_task
 	ldr	x0, [x8, :lo12:ebc_task]
 	bl	wake_up_process
-	b	.LBB27_121
-.LBB27_39:
+	b	.LBB28_121
+.LBB28_39:
 	ldp	w8, w9, [x21, #188]
 	ldr	w10, [x21, #264]
 	sub	x1, x29, #80
@@ -9340,19 +9505,19 @@ ebc_io_ctl:
 	stur	w10, [x29, #-64]
 	stp	w11, w8, [x29, #-44]
 	bl	_copy_to_user
-	cbz	x0, .LBB27_122
-	adrp	x1, .L.str.206
+	cbz	x0, .LBB28_122
+	adrp	x1, .L.str.213
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.206
+	add	x1, x1, :lo12:.L.str.213
 	bl	_dev_err
-	b	.LBB27_104
-.LBB27_41:
+	b	.LBB28_104
+.LBB28_41:
 	ldr	w8, [x21, #2088]
 	cmp	w8, #2
-	b.ge	.LBB27_127
+	b.ge	.LBB28_127
 	bl	ebc_empty_osd_buf_get
-	cbz	x0, .LBB27_128
-.LBB27_43:
+	cbz	x0, .LBB28_128
+.LBB28_43:
 	ldp	w10, w9, [x21, #188]
 	ldrsw	x8, [x0, #4]
 	stur	wzr, [x29, #-36]
@@ -9367,8 +9532,8 @@ ebc_io_ctl:
 	ldr	w8, [x9, x8, lsl #2]
 	stur	w8, [x29, #-16]
 	bl	_copy_to_user
-	b	.LBB27_122
-.LBB27_44:
+	b	.LBB28_122
+.LBB28_44:
 	mov	x0, sp
 	mov	w1, wzr
 	mov	w2, #272
@@ -9378,15 +9543,15 @@ ebc_io_ctl:
 	ldr	w22, [x21, #1496]
 	ldrb	w8, [x21, #2107]
 	ldr	w20, [x21, #1568]
-	cbnz	w8, .LBB27_46
+	cbnz	w8, .LBB28_46
 	ldrb	w8, [x21, #2104]
-	cbz	w8, .LBB27_104
-.LBB27_46:
+	cbz	w8, .LBB28_104
+.LBB28_46:
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #272
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldp	w8, w9, [x21, #188]
 	str	w25, [sp]
 	sxtw	x10, w25
@@ -9415,131 +9580,131 @@ ebc_io_ctl:
 	ldr	x8, [x23]
 	ldr	w8, [x8, x9, lsl #2]
 	str	w8, [sp, #268]
-	b	.LBB27_84
-.LBB27_48:
+	b	.LBB28_84
+.LBB28_48:
 	mov	w8, #1
-	b	.LBB27_86
-.LBB27_49:
+	b	.LBB28_86
+.LBB28_49:
 	add	x1, x21, #2072
-	b	.LBB27_87
-.LBB27_50:
+	b	.LBB28_87
+.LBB28_50:
 	mov	w8, #-1
 	ldrb	w9, [x21, #2104]
 	str	w8, [sp]
-	cbz	w9, .LBB27_121
+	cbz	w9, .LBB28_121
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w3, [sp]
-	tbnz	w3, #31, .LBB27_118
+	tbnz	w3, #31, .LBB28_118
 	cmp	w3, #11
-	b.lo	.LBB27_119
+	b.lo	.LBB28_119
 	mov	w8, #10
 	str	w8, [x22, #36]
-	b	.LBB27_120
-.LBB27_55:
+	b	.LBB28_120
+.LBB28_55:
 	ldr	w8, [x22, #40]
 	ldrb	w9, [x21, #2104]
 	str	w8, [sp]
-	cbz	w9, .LBB27_121
+	cbz	w9, .LBB28_121
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w3, [sp]
 	ldr	w9, [x21, #2088]
 	cmn	w3, #1
 	csinc	w8, w3, wzr, ne
 	str	w8, [x22, #40]
-	tbnz	w9, #31, .LBB27_121
+	tbnz	w9, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.211
-	add	x1, x1, :lo12:.L.str.211
-	b	.LBB27_20
-.LBB27_59:
+	adrp	x1, .L.str.218
+	add	x1, x1, :lo12:.L.str.218
+	b	.LBB28_20
+.LBB28_59:
 	ldrb	w8, [x21, #2105]
-	b	.LBB27_86
-.LBB27_60:
+	b	.LBB28_86
+.LBB28_60:
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	str	wzr, [sp]
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w3, [sp]
 	ldr	w8, [x21, #516]
 	cmp	w3, #1
-	b.lt	.LBB27_63
+	b.lt	.LBB28_63
 	cmp	w3, w8
-	b.le	.LBB27_64
-.LBB27_63:
+	b.le	.LBB28_64
+.LBB28_63:
 	mov	w3, w8
 	str	w8, [sp]
-.LBB27_64:
+.LBB28_64:
 	ldr	w8, [x21, #2088]
 	str	w3, [x22, #104]
-	tbnz	w8, #31, .LBB27_121
+	tbnz	w8, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.213
-	add	x1, x1, :lo12:.L.str.213
-	b	.LBB27_20
-.LBB27_66:
+	adrp	x1, .L.str.220
+	add	x1, x1, :lo12:.L.str.220
+	b	.LBB28_20
+.LBB28_66:
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	str	wzr, [sp]
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w3, [sp]
 	cmp	w3, #11
-	b.lo	.LBB27_109
+	b.lo	.LBB28_109
 	str	wzr, [sp]
-	b	.LBB27_111
-.LBB27_69:
+	b	.LBB28_111
+.LBB28_69:
 	mov	w8, #-1
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	str	w8, [sp]
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w3, [sp]
 	ldr	w8, [x21, #2088]
 	str	w3, [x22, #24]
-	tbnz	w8, #31, .LBB27_121
+	tbnz	w8, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.215
-	add	x1, x1, :lo12:.L.str.215
-	b	.LBB27_20
-.LBB27_72:
+	adrp	x1, .L.str.222
+	add	x1, x1, :lo12:.L.str.222
+	b	.LBB28_20
+.LBB28_72:
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	str	wzr, [sp]
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w8, [sp]
 	ldr	w10, [x21, #2088]
 	cmp	w8, #0
 	cset	w9, ne
 	strb	w9, [x22, #28]
-	tbnz	w10, #31, .LBB27_121
+	tbnz	w10, #31, .LBB28_121
 	ldr	x0, [x21, #304]
 	cmp	w8, #0
-	adrp	x1, .L.str.216
+	adrp	x1, .L.str.223
 	cset	w3, ne
-	add	x1, x1, :lo12:.L.str.216
-	b	.LBB27_20
-.LBB27_75:
+	add	x1, x1, :lo12:.L.str.223
+	b	.LBB28_20
+.LBB28_75:
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	str	wzr, [sp]
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldrsw	x8, [sp]
 	mov	w9, #26215
 	movk	w9, #26214, lsl #16
@@ -9554,38 +9719,38 @@ ebc_io_ctl:
 	csinc	w3, w8, wzr, le
 	ldr	w8, [x21, #2088]
 	str	w3, [x22, #80]
-	tbnz	w8, #31, .LBB27_121
+	tbnz	w8, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.217
-	add	x1, x1, :lo12:.L.str.217
-	b	.LBB27_20
-.LBB27_78:
+	adrp	x1, .L.str.224
+	add	x1, x1, :lo12:.L.str.224
+	b	.LBB28_20
+.LBB28_78:
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	str	wzr, [sp]
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w8, [sp]
 	ldr	w10, [x21, #2088]
 	cmp	w8, #0
 	cset	w9, ne
 	strb	w9, [x22, #84]
-	tbnz	w10, #31, .LBB27_121
+	tbnz	w10, #31, .LBB28_121
 	ldr	x0, [x21, #304]
 	cmp	w8, #0
-	adrp	x1, .L.str.218
+	adrp	x1, .L.str.225
 	cset	w3, ne
-	add	x1, x1, :lo12:.L.str.218
-	b	.LBB27_20
-.LBB27_81:
+	add	x1, x1, :lo12:.L.str.225
+	b	.LBB28_20
+.LBB28_81:
 	sub	x0, x29, #80
 	mov	x1, x19
 	mov	w2, #68
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	x8, [x21, #1768]
-	cbz	x8, .LBB27_128
+	cbz	x8, .LBB28_128
 	ldp	w10, w9, [x21, #188]
 	ldrsw	x8, [x8, #4]
 	stur	wzr, [x29, #-36]
@@ -9599,93 +9764,93 @@ ebc_io_ctl:
 	ldr	x9, [x23]
 	ldr	w8, [x9, x8, lsl #2]
 	stur	w8, [x29, #-16]
-.LBB27_84:
+.LBB28_84:
 	bl	_copy_to_user
-	cbnz	w0, .LBB27_104
-	b	.LBB27_121
-.LBB27_85:
+	cbnz	w0, .LBB28_104
+	b	.LBB28_121
+.LBB28_85:
 	bl	epd_lut_get_wf_bit
 	cmp	w0, #32
 	cset	w8, eq
-.LBB27_86:
+.LBB28_86:
 	str	w8, [sp]
 	mov	x1, sp
-.LBB27_87:
+.LBB28_87:
 	mov	x0, x19
 	mov	w2, #4
 	bl	_copy_to_user
-	b	.LBB27_122
-.LBB27_88:
+	b	.LBB28_122
+.LBB28_88:
 	mov	w8, #1
 	ldrb	w9, [x21, #2105]
 	str	w8, [sp]
-	cbz	w9, .LBB27_121
+	cbz	w9, .LBB28_121
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w8, [sp]
 	str	w8, [x22, #76]
-	b	.LBB27_121
-.LBB27_91:
+	b	.LBB28_121
+.LBB28_91:
 	ldr	w8, [x22, #32]
 	ldrb	w9, [x21, #2104]
 	str	w8, [sp]
-	cbz	w9, .LBB27_121
+	cbz	w9, .LBB28_121
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w8, [sp]
 	cmn	w8, #1
 	csinc	w3, w8, wzr, ne
 	ldr	w8, [x21, #2088]
 	str	w3, [x22, #32]
-	tbnz	w8, #31, .LBB27_121
+	tbnz	w8, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.210
-	add	x1, x1, :lo12:.L.str.210
-	b	.LBB27_20
-.LBB27_95:
+	adrp	x1, .L.str.217
+	add	x1, x1, :lo12:.L.str.217
+	b	.LBB28_20
+.LBB28_95:
 	ldrb	w8, [x21, #2109]
 	str	wzr, [sp]
-	cbz	w8, .LBB27_121
+	cbz	w8, .LBB28_121
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w8, [sp]
 	str	w8, [x22]
-	b	.LBB27_121
-.LBB27_98:
+	b	.LBB28_121
+.LBB28_98:
 	stp	xzr, xzr, [sp, #48]
 	stp	xzr, xzr, [sp, #32]
 	stp	xzr, xzr, [sp, #16]
 	stp	xzr, xzr, [sp]
 	bl	epd_lut_get_wf_version
-	adrp	x1, .L.str.200
+	adrp	x1, .L.str.207
 	mov	x2, x0
-	add	x1, x1, :lo12:.L.str.200
+	add	x1, x1, :lo12:.L.str.207
 	mov	x0, sp
 	bl	sprintf
 	mov	x1, sp
 	mov	x0, x19
 	mov	w2, #64
 	bl	_copy_to_user
-	b	.LBB27_122
-.LBB27_99:
+	b	.LBB28_122
+.LBB28_99:
 	ldr	w8, [x22, #44]
 	ldrb	w9, [x21, #2104]
 	str	w8, [sp]
-	cbz	w9, .LBB27_121
+	cbz	w9, .LBB28_121
 	mov	x0, sp
 	mov	x1, x19
 	mov	w2, #4
 	bl	_copy_from_user
-	cbnz	w0, .LBB27_104
+	cbnz	w0, .LBB28_104
 	ldr	w3, [sp]
 	ldr	w9, [x21, #2088]
 	sub	w8, w3, #1
@@ -9693,12 +9858,12 @@ ebc_io_ctl:
 	mov	w8, #2
 	csel	w8, w3, w8, lo
 	str	w8, [x22, #44]
-	tbnz	w9, #31, .LBB27_121
+	tbnz	w9, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.212
-	add	x1, x1, :lo12:.L.str.212
-	b	.LBB27_20
-.LBB27_103:
+	adrp	x1, .L.str.219
+	add	x1, x1, :lo12:.L.str.219
+	b	.LBB28_20
+.LBB28_103:
 	bl	ebc_overlay_enable_control
 	mov	w20, w0
 	mov	x0, sp
@@ -9706,12 +9871,12 @@ ebc_io_ctl:
 	mov	w2, #4
 	str	wzr, [sp]
 	bl	_copy_from_user
-	cbz	w0, .LBB27_105
-.LBB27_104:
+	cbz	w0, .LBB28_105
+.LBB28_104:
 	mov	x0, #-14
-	b	.LBB27_123
-.LBB27_105:
-	tbz	w20, #1, .LBB27_107
+	b	.LBB28_123
+.LBB28_105:
+	tbz	w20, #1, .LBB28_107
 	ldr	w8, [sp]
 	ldrb	w9, [x22, #117]
 	cmp	w8, #0
@@ -9719,92 +9884,92 @@ ebc_io_ctl:
 	and	w9, w9, #0xfffffffd
 	orr	w8, w9, w8, lsl #1
 	strb	w8, [x22, #117]
-.LBB27_107:
+.LBB28_107:
 	ldr	w8, [x21, #2088]
-	tbnz	w8, #31, .LBB27_121
-	adrp	x1, .L.str.221
-	adrp	x2, .L.str.202
+	tbnz	w8, #31, .LBB28_121
+	adrp	x1, .L.str.228
+	adrp	x2, .L.str.209
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.221
+	add	x1, x1, :lo12:.L.str.228
 	ldr	w3, [sp]
-	add	x2, x2, :lo12:.L.str.202
+	add	x2, x2, :lo12:.L.str.209
 	ldrb	w4, [x22, #117]
 	bl	_dev_info
-	b	.LBB27_121
-.LBB27_109:
-	cbz	w3, .LBB27_111
+	b	.LBB28_121
+.LBB28_109:
+	cbz	w3, .LBB28_111
 	mov	w8, #1
-	b	.LBB27_112
-.LBB27_111:
+	b	.LBB28_112
+.LBB28_111:
 	mov	w8, wzr
 	mov	w3, wzr
-.LBB27_112:
+.LBB28_112:
 	ldr	w9, [x21, #2088]
 	strb	w8, [x22, #97]
 	str	w3, [x22, #108]
-	tbnz	w9, #31, .LBB27_121
+	tbnz	w9, #31, .LBB28_121
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.214
-	add	x1, x1, :lo12:.L.str.214
-	b	.LBB27_20
-.LBB27_114:
-	adrp	x1, .L.str.222
+	adrp	x1, .L.str.221
+	add	x1, x1, :lo12:.L.str.221
+	b	.LBB28_20
+.LBB28_114:
+	adrp	x1, .L.str.229
 	adrp	x2, .L__func__.ebc_io_ctl
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.222
+	add	x1, x1, :lo12:.L.str.229
 	add	x2, x2, :lo12:.L__func__.ebc_io_ctl
 	bl	_dev_err
-	b	.LBB27_121
-.LBB27_115:
-	adrp	x1, .L.str.207
-	adrp	x2, .L.str.202
+	b	.LBB28_121
+.LBB28_115:
+	adrp	x1, .L.str.214
+	adrp	x2, .L.str.209
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.207
-	add	x2, x2, :lo12:.L.str.202
+	add	x1, x1, :lo12:.L.str.214
+	add	x2, x2, :lo12:.L.str.209
 	bl	_dev_info
-	b	.LBB27_23
-.LBB27_116:
-	adrp	x1, .L.str.208
-	adrp	x2, .L.str.202
+	b	.LBB28_23
+.LBB28_116:
+	adrp	x1, .L.str.215
+	adrp	x2, .L.str.209
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.208
-	add	x2, x2, :lo12:.L.str.202
+	add	x1, x1, :lo12:.L.str.215
+	add	x2, x2, :lo12:.L.str.209
 	bl	_dev_info
 	ldr	w8, [x21, #2112]
-	cbnz	w8, .LBB27_26
-	b	.LBB27_27
-.LBB27_117:
-	adrp	x1, .L.str.205
-	adrp	x2, .L.str.202
+	cbnz	w8, .LBB28_26
+	b	.LBB28_27
+.LBB28_117:
+	adrp	x1, .L.str.212
+	adrp	x2, .L.str.209
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.205
-	add	x2, x2, :lo12:.L.str.202
+	add	x1, x1, :lo12:.L.str.212
+	add	x2, x2, :lo12:.L.str.209
 	bl	_dev_info
 	ldrb	w8, [x21, #2107]
-	cbnz	w8, .LBB27_7
-	b	.LBB27_104
-.LBB27_118:
+	cbnz	w8, .LBB28_7
+	b	.LBB28_104
+.LBB28_118:
 	ldrb	w8, [x21, #2104]
 	cmp	w8, #0
 	mov	w8, #10
 	csel	w8, wzr, w8, eq
 	str	w8, [x22, #36]
-	b	.LBB27_120
-.LBB27_119:
+	b	.LBB28_120
+.LBB28_119:
 	str	w3, [x22, #36]
-.LBB27_120:
+.LBB28_120:
 	ldr	w8, [x21, #2088]
-	tbz	w8, #31, .LBB27_129
-.LBB27_121:
+	tbz	w8, #31, .LBB28_129
+.LBB28_121:
 	mov	x0, xzr
-.LBB27_122:
+.LBB28_122:
 	sxtw	x0, w0
-.LBB27_123:
+.LBB28_123:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldur	x9, [x29, #-8]
 	cmp	x8, x9
-	b.ne	.LBB27_130
+	b.ne	.LBB28_130
 	ldp	x20, x19, [sp, #416]
 	ldp	x22, x21, [sp, #400]
 	ldp	x24, x23, [sp, #384]
@@ -9813,126 +9978,126 @@ ebc_io_ctl:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #432
 	ret
-.LBB27_125:
-	adrp	x1, .L.str.203
-	adrp	x2, .L.str.202
+.LBB28_125:
+	adrp	x1, .L.str.210
+	adrp	x2, .L.str.209
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.203
-	add	x2, x2, :lo12:.L.str.202
+	add	x1, x1, :lo12:.L.str.210
+	add	x2, x2, :lo12:.L.str.209
 	bl	_dev_info
-	b	.LBB27_30
-.LBB27_126:
-	adrp	x1, .L.str.204
-	adrp	x2, .L.str.202
+	b	.LBB28_30
+.LBB28_126:
+	adrp	x1, .L.str.211
+	adrp	x2, .L.str.209
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.204
-	add	x2, x2, :lo12:.L.str.202
+	add	x1, x1, :lo12:.L.str.211
+	add	x2, x2, :lo12:.L.str.209
 	bl	_dev_info
-	b	.LBB27_35
-.LBB27_127:
-	adrp	x1, .L.str.201
-	adrp	x2, .L.str.202
+	b	.LBB28_35
+.LBB28_127:
+	adrp	x1, .L.str.208
+	adrp	x2, .L.str.209
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.201
-	add	x2, x2, :lo12:.L.str.202
+	add	x1, x1, :lo12:.L.str.208
+	add	x2, x2, :lo12:.L.str.209
 	bl	_dev_info
 	bl	ebc_empty_osd_buf_get
-	cbnz	x0, .LBB27_43
-.LBB27_128:
+	cbnz	x0, .LBB28_43
+.LBB28_128:
 	mov	x0, #-1
-	b	.LBB27_123
-.LBB27_129:
+	b	.LBB28_123
+.LBB28_129:
 	ldr	x0, [x21, #304]
-	adrp	x1, .L.str.209
-	add	x1, x1, :lo12:.L.str.209
-	b	.LBB27_20
-.LBB27_130:
+	adrp	x1, .L.str.216
+	add	x1, x1, :lo12:.L.str.216
+	b	.LBB28_20
+.LBB28_130:
 	bl	__stack_chk_fail
-.Lfunc_end27:
-	.size	ebc_io_ctl, .Lfunc_end27-ebc_io_ctl
+.Lfunc_end28:
+	.size	ebc_io_ctl, .Lfunc_end28-ebc_io_ctl
 	.section	.rodata,"a",@progbits
 	.p2align	1
-.LJTI27_0:
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_10-.LBB27_2)>>2
-	.hword	(.LBB27_15-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_114-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_21-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_22-.LBB27_2)>>2
-	.hword	(.LBB27_24-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
-	.hword	(.LBB27_2-.LBB27_2)>>2
+.LJTI28_0:
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_10-.LBB28_2)>>2
+	.hword	(.LBB28_15-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_114-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_21-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_22-.LBB28_2)>>2
+	.hword	(.LBB28_24-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
+	.hword	(.LBB28_2-.LBB28_2)>>2
 	.p2align	1
-.LJTI27_1:
-	.hword	(.LBB27_29-.LBB27_5)>>2
-	.hword	(.LBB27_34-.LBB27_5)>>2
-	.hword	(.LBB27_39-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_10-.LBB27_5)>>2
-	.hword	(.LBB27_15-.LBB27_5)>>2
-	.hword	(.LBB27_41-.LBB27_5)>>2
-	.hword	(.LBB27_5-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_44-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_114-.LBB27_5)>>2
-	.hword	(.LBB27_48-.LBB27_5)>>2
-	.hword	(.LBB27_21-.LBB27_5)>>2
-	.hword	(.LBB27_49-.LBB27_5)>>2
-	.hword	(.LBB27_22-.LBB27_5)>>2
-	.hword	(.LBB27_24-.LBB27_5)>>2
-	.hword	(.LBB27_50-.LBB27_5)>>2
-	.hword	(.LBB27_55-.LBB27_5)>>2
-	.hword	(.LBB27_59-.LBB27_5)>>2
-	.hword	(.LBB27_60-.LBB27_5)>>2
-	.hword	(.LBB27_66-.LBB27_5)>>2
-	.hword	(.LBB27_69-.LBB27_5)>>2
-	.hword	(.LBB27_72-.LBB27_5)>>2
-	.hword	(.LBB27_75-.LBB27_5)>>2
-	.hword	(.LBB27_78-.LBB27_5)>>2
-	.hword	(.LBB27_81-.LBB27_5)>>2
-	.hword	(.LBB27_85-.LBB27_5)>>2
-	.hword	(.LBB27_88-.LBB27_5)>>2
-	.hword	(.LBB27_91-.LBB27_5)>>2
-	.hword	(.LBB27_95-.LBB27_5)>>2
-	.hword	(.LBB27_98-.LBB27_5)>>2
-	.hword	(.LBB27_99-.LBB27_5)>>2
-	.hword	(.LBB27_103-.LBB27_5)>>2
-	.hword	(.LBB27_5-.LBB27_5)>>2
+.LJTI28_1:
+	.hword	(.LBB28_29-.LBB28_5)>>2
+	.hword	(.LBB28_34-.LBB28_5)>>2
+	.hword	(.LBB28_39-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_10-.LBB28_5)>>2
+	.hword	(.LBB28_15-.LBB28_5)>>2
+	.hword	(.LBB28_41-.LBB28_5)>>2
+	.hword	(.LBB28_5-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_44-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_114-.LBB28_5)>>2
+	.hword	(.LBB28_48-.LBB28_5)>>2
+	.hword	(.LBB28_21-.LBB28_5)>>2
+	.hword	(.LBB28_49-.LBB28_5)>>2
+	.hword	(.LBB28_22-.LBB28_5)>>2
+	.hword	(.LBB28_24-.LBB28_5)>>2
+	.hword	(.LBB28_50-.LBB28_5)>>2
+	.hword	(.LBB28_55-.LBB28_5)>>2
+	.hword	(.LBB28_59-.LBB28_5)>>2
+	.hword	(.LBB28_60-.LBB28_5)>>2
+	.hword	(.LBB28_66-.LBB28_5)>>2
+	.hword	(.LBB28_69-.LBB28_5)>>2
+	.hword	(.LBB28_72-.LBB28_5)>>2
+	.hword	(.LBB28_75-.LBB28_5)>>2
+	.hword	(.LBB28_78-.LBB28_5)>>2
+	.hword	(.LBB28_81-.LBB28_5)>>2
+	.hword	(.LBB28_85-.LBB28_5)>>2
+	.hword	(.LBB28_88-.LBB28_5)>>2
+	.hword	(.LBB28_91-.LBB28_5)>>2
+	.hword	(.LBB28_95-.LBB28_5)>>2
+	.hword	(.LBB28_98-.LBB28_5)>>2
+	.hword	(.LBB28_99-.LBB28_5)>>2
+	.hword	(.LBB28_103-.LBB28_5)>>2
+	.hword	(.LBB28_5-.LBB28_5)>>2
 
 	.text
 	.p2align	2
@@ -9952,31 +10117,31 @@ ebc_open:
 	stp	x24, x23, [sp, #16]
 	mov	x29, sp
 	bl	kmalloc_trace
-	cbz	x0, .LBB28_4
+	cbz	x0, .LBB29_4
 	ldrsw	x8, [x21, #524]
 	mov	x20, x0
 	mov	w1, #3520
 	lsl	x0, x8, #2
 	bl	__kmalloc
 	str	x0, [x20]
-	cbz	x0, .LBB28_5
+	cbz	x0, .LBB29_5
 	ldr	w8, [x21, #528]
 	cmp	w8, #1
-	b.lt	.LBB28_12
+	b.lt	.LBB29_12
 	mov	x22, xzr
 	add	x23, x21, #712
 	mov	w24, #1
-	b	.LBB28_9
-.LBB28_4:
+	b	.LBB29_9
+.LBB29_4:
 	mov	w0, #-12
-	b	.LBB28_33
-.LBB28_5:
+	b	.LBB29_33
+.LBB29_5:
 	mov	x0, x20
 	bl	kfree
 	mov	w0, #-12
-	b	.LBB28_33
+	b	.LBB29_33
 .Ltmp27:
-.LBB28_6:
+.LBB29_6:
 	add	x8, x8, #56
 	//APP
 	// atomic64_add
@@ -9987,21 +10152,21 @@ ebc_open:
 	stxr	w10, x9, [x8]
 	cbnz	w10, .Ltmp28
 	//NO_APP
-.LBB28_7:
+.LBB29_7:
 	mov	w1, #524288
 	bl	dma_buf_fd
 	ldursw	x8, [x23, #-8]
 	ldr	x9, [x20]
 	str	w0, [x9, x8, lsl #2]
 	ldr	w8, [x21, #528]
-.LBB28_8:
+.LBB29_8:
 	add	x22, x22, #1
 	add	x23, x23, #72
 	cmp	x22, w8, sxtw
-	b.ge	.LBB28_12
-.LBB28_9:
+	b.ge	.LBB29_12
+.LBB29_9:
 	ldur	x9, [x23, #-24]
-	cbz	x9, .LBB28_8
+	cbz	x9, .LBB29_8
 	ldr	x0, [x23]
 	ldr	x8, [x0, #8]
 	//APP
@@ -10027,10 +10192,10 @@ ebc_open:
 	stadd	x24, [x8]
 
 	//NO_APP
-	b	.LBB28_7
-.LBB28_12:
+	b	.LBB29_7
+.LBB29_12:
 	ldr	x8, [x21, #1120]
-	cbz	x8, .LBB28_16
+	cbz	x8, .LBB29_16
 	ldr	x0, [x21, #1144]
 	ldr	x8, [x0, #8]
 	//APP
@@ -10057,15 +10222,15 @@ ebc_open:
 	stadd	x9, [x8]
 
 	//NO_APP
-.LBB28_15:
+.LBB29_15:
 	mov	w1, #524288
 	bl	dma_buf_fd
 	ldrsw	x8, [x21, #1136]
 	ldr	x9, [x20]
 	str	w0, [x9, x8, lsl #2]
-.LBB28_16:
+.LBB29_16:
 	ldr	x8, [x21, #1264]
-	cbz	x8, .LBB28_20
+	cbz	x8, .LBB29_20
 	ldr	x0, [x21, #1288]
 	ldr	x8, [x0, #8]
 	//APP
@@ -10092,15 +10257,15 @@ ebc_open:
 	stadd	x9, [x8]
 
 	//NO_APP
-.LBB28_19:
+.LBB29_19:
 	mov	w1, #524288
 	bl	dma_buf_fd
 	ldrsw	x8, [x21, #1280]
 	ldr	x9, [x20]
 	str	w0, [x9, x8, lsl #2]
-.LBB28_20:
+.LBB29_20:
 	ldr	x8, [x21, #1336]
-	cbz	x8, .LBB28_24
+	cbz	x8, .LBB29_24
 	ldr	x0, [x21, #1360]
 	ldr	x8, [x0, #8]
 	//APP
@@ -10127,15 +10292,15 @@ ebc_open:
 	stadd	x9, [x8]
 
 	//NO_APP
-.LBB28_23:
+.LBB29_23:
 	mov	w1, #524288
 	bl	dma_buf_fd
 	ldrsw	x8, [x21, #1352]
 	ldr	x9, [x20]
 	str	w0, [x9, x8, lsl #2]
-.LBB28_24:
+.LBB29_24:
 	ldr	x8, [x21, #1480]
-	cbz	x8, .LBB28_28
+	cbz	x8, .LBB29_28
 	ldr	x0, [x21, #1504]
 	ldr	x8, [x0, #8]
 	//APP
@@ -10162,15 +10327,15 @@ ebc_open:
 	stadd	x9, [x8]
 
 	//NO_APP
-.LBB28_27:
+.LBB29_27:
 	mov	w1, #524288
 	bl	dma_buf_fd
 	ldrsw	x8, [x21, #1496]
 	ldr	x9, [x20]
 	str	w0, [x9, x8, lsl #2]
-.LBB28_28:
+.LBB29_28:
 	ldr	x8, [x21, #1552]
-	cbz	x8, .LBB28_32
+	cbz	x8, .LBB29_32
 	ldr	x0, [x21, #1576]
 	ldr	x8, [x0, #8]
 	//APP
@@ -10197,17 +10362,17 @@ ebc_open:
 	stadd	x9, [x8]
 
 	//NO_APP
-.LBB28_31:
+.LBB29_31:
 	mov	w1, #524288
 	bl	dma_buf_fd
 	ldrsw	x8, [x21, #1568]
 	ldr	x9, [x20]
 	str	w0, [x9, x8, lsl #2]
-.LBB28_32:
+.LBB29_32:
 	mov	w0, wzr
 	str	x20, [x19, #200]
 	str	xzr, [x19, #104]
-.LBB28_33:
+.LBB29_33:
 	ldp	x20, x19, [sp, #48]
 	ldp	x22, x21, [sp, #32]
 	ldp	x24, x23, [sp, #16]
@@ -10215,7 +10380,7 @@ ebc_open:
 	ldr	x30, [x18, #-8]!
 	ret
 .Ltmp35:
-.LBB28_34:
+.LBB29_34:
 	add	x8, x8, #56
 	//APP
 	// atomic64_add
@@ -10226,9 +10391,9 @@ ebc_open:
 	stxr	w10, x9, [x8]
 	cbnz	w10, .Ltmp70
 	//NO_APP
-	b	.LBB28_15
+	b	.LBB29_15
 .Ltmp42:
-.LBB28_35:
+.LBB29_35:
 	add	x8, x8, #56
 	//APP
 	// atomic64_add
@@ -10239,9 +10404,9 @@ ebc_open:
 	stxr	w10, x9, [x8]
 	cbnz	w10, .Ltmp71
 	//NO_APP
-	b	.LBB28_19
+	b	.LBB29_19
 .Ltmp49:
-.LBB28_36:
+.LBB29_36:
 	add	x8, x8, #56
 	//APP
 	// atomic64_add
@@ -10252,9 +10417,9 @@ ebc_open:
 	stxr	w10, x9, [x8]
 	cbnz	w10, .Ltmp72
 	//NO_APP
-	b	.LBB28_23
+	b	.LBB29_23
 .Ltmp56:
-.LBB28_37:
+.LBB29_37:
 	add	x8, x8, #56
 	//APP
 	// atomic64_add
@@ -10265,9 +10430,9 @@ ebc_open:
 	stxr	w10, x9, [x8]
 	cbnz	w10, .Ltmp73
 	//NO_APP
-	b	.LBB28_27
+	b	.LBB29_27
 .Ltmp63:
-.LBB28_38:
+.LBB29_38:
 	add	x8, x8, #56
 	//APP
 	// atomic64_add
@@ -10278,9 +10443,9 @@ ebc_open:
 	stxr	w10, x9, [x8]
 	cbnz	w10, .Ltmp74
 	//NO_APP
-	b	.LBB28_31
-.Lfunc_end28:
-	.size	ebc_open, .Lfunc_end28-ebc_open
+	b	.LBB29_31
+.Lfunc_end29:
+	.size	ebc_open, .Lfunc_end29-ebc_open
 
 	.p2align	2
 	.type	ebc_release,@function
@@ -10291,9 +10456,9 @@ ebc_release:
 	ldr	x19, [x1, #200]
 	mov	x29, sp
 	ldr	x0, [x19]
-	cbz	x0, .LBB29_2
+	cbz	x0, .LBB30_2
 	bl	kfree
-.LBB29_2:
+.LBB30_2:
 	mov	x0, x19
 	bl	kfree
 	ldr	x19, [sp, #16]
@@ -10301,8 +10466,8 @@ ebc_release:
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end29:
-	.size	ebc_release, .Lfunc_end29-ebc_release
+.Lfunc_end30:
+	.size	ebc_release, .Lfunc_end30-ebc_release
 
 	.p2align	2
 	.type	_copy_to_user,@function
@@ -10314,20 +10479,20 @@ _copy_to_user:
 	//NO_APP
 	ldrb	w9, [x8, #70]
 	mov	x29, sp
-	tbnz	w9, #5, .LBB30_2
+	tbnz	w9, #5, .LBB31_2
 	ldr	x10, [x8]
 	mov	x9, x0
-	tbz	w10, #26, .LBB30_3
-.LBB30_2:
+	tbz	w10, #26, .LBB31_3
+.LBB31_2:
 	lsl	x9, x0, #8
 	and	x9, x0, x9, asr #8
-.LBB30_3:
+.LBB31_3:
 	mov	x10, #549755813888
 	cmp	x2, x10
-	b.hi	.LBB30_19
+	b.hi	.LBB31_19
 	sub	x10, x10, x2
 	cmp	x10, x9
-	b.lo	.LBB30_19
+	b.lo	.LBB31_19
 	//APP
 .Ltmp76:
 	b	.Ltmp75
@@ -10372,7 +10537,7 @@ _copy_to_user:
 
 
 	//NO_APP
-.LBB30_7:
+.LBB31_7:
 	//APP
 .Ltmp91:
 	mrs	x9, DAIF
@@ -10493,7 +10658,7 @@ _copy_to_user:
 
 
 	//NO_APP
-	cbnz	w10, .LBB30_11
+	cbnz	w10, .LBB31_11
 	//APP
 .Ltmp108:
 	nop
@@ -10510,7 +10675,7 @@ _copy_to_user:
 
 	//NO_APP
 	mov	w10, #96
-.LBB30_10:
+.LBB31_10:
 	//APP
 .Ltmp112:
 	msr	DAIFSet, #3	// arch_local_irq_disable
@@ -10605,7 +10770,7 @@ _copy_to_user:
 
 
 	//NO_APP
-.LBB30_11:
+.LBB31_11:
 	ldr	x8, [x8, #8]
 	//APP
 	mrs	x10, TTBR1_EL1
@@ -10734,7 +10899,7 @@ _copy_to_user:
 
 	//NO_APP
 .Ltmp82:
-.LBB30_12:
+.LBB31_12:
 	//APP
 	and	x0, x0, #0xff7fffffffffffff
 
@@ -10785,7 +10950,7 @@ _copy_to_user:
 
 
 	//NO_APP
-.LBB30_14:
+.LBB31_14:
 	//APP
 .Ltmp149:
 	mrs	x8, DAIF
@@ -10906,7 +11071,7 @@ _copy_to_user:
 
 
 	//NO_APP
-	cbnz	w9, .LBB30_18
+	cbnz	w9, .LBB31_18
 	//APP
 .Ltmp166:
 	nop
@@ -10923,7 +11088,7 @@ _copy_to_user:
 
 	//NO_APP
 	mov	w9, #96
-.LBB30_17:
+.LBB31_17:
 	//APP
 .Ltmp170:
 	msr	DAIFSet, #3	// arch_local_irq_disable
@@ -11018,7 +11183,7 @@ _copy_to_user:
 
 
 	//NO_APP
-.LBB30_18:
+.LBB31_18:
 	//APP
 	mrs	x9, TTBR1_EL1
 	//NO_APP
@@ -11146,45 +11311,45 @@ _copy_to_user:
 
 	//NO_APP
 .Ltmp140:
-.LBB30_19:
+.LBB31_19:
 	mov	x0, x2
 	ldp	x29, x30, [sp], #16
 	ldr	x30, [x18, #-8]!
 	ret
 .Ltmp75:
-.LBB30_20:
+.LBB31_20:
 	adrp	x9, cpu_hwcaps
 	ldr	x9, [x9, :lo12:cpu_hwcaps]
-	tbnz	w9, #29, .LBB30_12
-	b	.LBB30_7
+	tbnz	w9, #29, .LBB31_12
+	b	.LBB31_7
 .Ltmp128:
-.LBB30_21:
+.LBB31_21:
 	//APP
 	dsb	sy
 	//NO_APP
-	b	.LBB30_12
+	b	.LBB31_12
 .Ltmp133:
-.LBB30_22:
+.LBB31_22:
 	adrp	x8, cpu_hwcaps
 	ldr	x8, [x8, :lo12:cpu_hwcaps]
-	tbnz	w8, #29, .LBB30_19
-	b	.LBB30_14
+	tbnz	w8, #29, .LBB31_19
+	b	.LBB31_14
 .Ltmp186:
-.LBB30_23:
+.LBB31_23:
 	//APP
 	dsb	sy
 	//NO_APP
-	b	.LBB30_19
+	b	.LBB31_19
 .Ltmp107:
-.LBB30_24:
+.LBB31_24:
 	mov	w10, #160
-	b	.LBB30_10
+	b	.LBB31_10
 .Ltmp165:
-.LBB30_25:
+.LBB31_25:
 	mov	w9, #160
-	b	.LBB30_17
-.Lfunc_end30:
-	.size	_copy_to_user, .Lfunc_end30-_copy_to_user
+	b	.LBB31_17
+.Lfunc_end31:
+	.size	_copy_to_user, .Lfunc_end31-_copy_to_user
 
 	.p2align	2
 	.type	_copy_from_user,@function
@@ -11200,22 +11365,22 @@ _copy_from_user:
 	mov	x20, x0
 	str	x21, [sp, #16]
 	mov	x29, sp
-	tbnz	w9, #5, .LBB31_2
+	tbnz	w9, #5, .LBB32_2
 	ldr	x10, [x8]
 	mov	x9, x1
-	tbz	w10, #26, .LBB31_3
-.LBB31_2:
+	tbz	w10, #26, .LBB32_3
+.LBB32_2:
 	lsl	x9, x1, #8
 	and	x9, x1, x9, asr #8
-.LBB31_3:
+.LBB32_3:
 	mov	x21, x19
 	mov	x10, #549755813888
 	cmp	x19, x10
-	b.hi	.LBB31_19
+	b.hi	.LBB32_19
 	mov	x21, x19
 	sub	x10, x10, x19
 	cmp	x10, x9
-	b.lo	.LBB31_19
+	b.lo	.LBB32_19
 	//APP
 .Ltmp192:
 	b	.Ltmp191
@@ -11260,7 +11425,7 @@ _copy_from_user:
 
 
 	//NO_APP
-.LBB31_7:
+.LBB32_7:
 	//APP
 .Ltmp207:
 	mrs	x9, DAIF
@@ -11381,7 +11546,7 @@ _copy_from_user:
 
 
 	//NO_APP
-	cbnz	w10, .LBB31_11
+	cbnz	w10, .LBB32_11
 	//APP
 .Ltmp224:
 	nop
@@ -11398,7 +11563,7 @@ _copy_from_user:
 
 	//NO_APP
 	mov	w10, #96
-.LBB31_10:
+.LBB32_10:
 	//APP
 .Ltmp228:
 	msr	DAIFSet, #3	// arch_local_irq_disable
@@ -11493,7 +11658,7 @@ _copy_from_user:
 
 
 	//NO_APP
-.LBB31_11:
+.LBB32_11:
 	ldr	x8, [x8, #8]
 	//APP
 	mrs	x10, TTBR1_EL1
@@ -11622,7 +11787,7 @@ _copy_from_user:
 
 	//NO_APP
 .Ltmp198:
-.LBB31_12:
+.LBB32_12:
 	//APP
 	and	x1, x1, #0xff7fffffffffffff
 
@@ -11675,7 +11840,7 @@ _copy_from_user:
 
 
 	//NO_APP
-.LBB31_14:
+.LBB32_14:
 	//APP
 .Ltmp265:
 	mrs	x8, DAIF
@@ -11796,7 +11961,7 @@ _copy_from_user:
 
 
 	//NO_APP
-	cbnz	w9, .LBB31_18
+	cbnz	w9, .LBB32_18
 	//APP
 .Ltmp282:
 	nop
@@ -11813,7 +11978,7 @@ _copy_from_user:
 
 	//NO_APP
 	mov	w9, #96
-.LBB31_17:
+.LBB32_17:
 	//APP
 .Ltmp286:
 	msr	DAIFSet, #3	// arch_local_irq_disable
@@ -11908,7 +12073,7 @@ _copy_from_user:
 
 
 	//NO_APP
-.LBB31_18:
+.LBB32_18:
 	//APP
 	mrs	x9, TTBR1_EL1
 	//NO_APP
@@ -12036,87 +12201,87 @@ _copy_from_user:
 
 	//NO_APP
 .Ltmp256:
-.LBB31_19:
-	cbnz	x21, .LBB31_21
-.LBB31_20:
+.LBB32_19:
+	cbnz	x21, .LBB32_21
+.LBB32_20:
 	ldp	x20, x19, [sp, #32]
 	mov	x0, x21
 	ldr	x21, [sp, #16]
 	ldp	x29, x30, [sp], #48
 	ldr	x30, [x18, #-8]!
 	ret
-.LBB31_21:
+.LBB32_21:
 	sub	x8, x19, x21
 	mov	w1, wzr
 	add	x0, x20, x8
 	mov	x2, x21
 	bl	memset
-	b	.LBB31_20
+	b	.LBB32_20
 .Ltmp191:
-.LBB31_22:
+.LBB32_22:
 	adrp	x9, cpu_hwcaps
 	ldr	x9, [x9, :lo12:cpu_hwcaps]
-	tbnz	w9, #29, .LBB31_12
-	b	.LBB31_7
+	tbnz	w9, #29, .LBB32_12
+	b	.LBB32_7
 .Ltmp244:
-.LBB31_23:
+.LBB32_23:
 	//APP
 	dsb	sy
 	//NO_APP
-	b	.LBB31_12
+	b	.LBB32_12
 .Ltmp249:
-.LBB31_24:
+.LBB32_24:
 	adrp	x8, cpu_hwcaps
 	ldr	x8, [x8, :lo12:cpu_hwcaps]
-	tbnz	w8, #29, .LBB31_19
-	b	.LBB31_14
+	tbnz	w8, #29, .LBB32_19
+	b	.LBB32_14
 .Ltmp302:
-.LBB31_25:
+.LBB32_25:
 	//APP
 	dsb	sy
 	//NO_APP
-	b	.LBB31_19
+	b	.LBB32_19
 .Ltmp223:
-.LBB31_26:
+.LBB32_26:
 	mov	w10, #160
-	b	.LBB31_10
+	b	.LBB32_10
 .Ltmp281:
-.LBB31_27:
+.LBB32_27:
 	mov	w9, #160
-	b	.LBB31_17
-.Lfunc_end31:
-	.size	_copy_from_user, .Lfunc_end31-_copy_from_user
+	b	.LBB32_17
+.Lfunc_end32:
+	.size	_copy_from_user, .Lfunc_end32-_copy_from_user
 
 	.p2align	2
 	.type	waveform_llseek,@function
 waveform_llseek:
 	adrp	x8, global_ebc
 	ldr	x8, [x8, :lo12:global_ebc]
-	cbz	w2, .LBB32_6
+	cbz	w2, .LBB33_6
 	cmp	w2, #2
-	b.eq	.LBB32_4
+	b.eq	.LBB33_4
 	cmp	w2, #1
-	b.ne	.LBB32_8
+	b.ne	.LBB33_8
 	ldr	x9, [x0, #104]
-	b	.LBB32_5
-.LBB32_4:
+	b	.LBB33_5
+.LBB33_4:
 	ldrsw	x9, [x8, #1792]
-.LBB32_5:
+.LBB33_5:
 	add	x1, x9, x1
-.LBB32_6:
-	tbnz	x1, #63, .LBB32_8
+.LBB33_6:
+	tbnz	x1, #63, .LBB33_8
 	ldrsw	x8, [x8, #1792]
 	cmp	x1, x8
-	b.le	.LBB32_9
-.LBB32_8:
+	b.le	.LBB33_9
+.LBB33_8:
 	mov	x0, #-22
 	ret
-.LBB32_9:
+.LBB33_9:
 	str	x1, [x0, #104]
 	mov	x0, x1
 	ret
-.Lfunc_end32:
-	.size	waveform_llseek, .Lfunc_end32-waveform_llseek
+.Lfunc_end33:
+	.size	waveform_llseek, .Lfunc_end33-waveform_llseek
 
 	.p2align	2
 	.type	waveform_read,@function
@@ -12131,13 +12296,13 @@ waveform_read:
 	ldr	x9, [x9, :lo12:global_ebc]
 	ldrsw	x10, [x9, #1792]
 	cmp	x8, x10
-	b.ge	.LBB33_4
+	b.ge	.LBB34_4
 	add	x11, x8, x2
 	sub	x12, x10, x8
 	cmp	x11, x10
 	csel	x19, x12, x2, hi
 	lsr	x10, x19, #31
-	cbnz	x10, .LBB33_7
+	cbnz	x10, .LBB34_7
 	ldr	x9, [x9, #1856]
 	mov	x21, x1
 	mov	x1, x19
@@ -12150,24 +12315,24 @@ waveform_read:
 	mov	x1, x22
 	mov	x2, x19
 	bl	_copy_to_user
-	cbz	x0, .LBB33_5
+	cbz	x0, .LBB34_5
 	mov	x19, #-14
-	b	.LBB33_6
-.LBB33_4:
+	b	.LBB34_6
+.LBB34_4:
 	mov	x19, xzr
-	b	.LBB33_6
-.LBB33_5:
+	b	.LBB34_6
+.LBB34_5:
 	ldr	x8, [x20]
 	add	x8, x8, x19
 	str	x8, [x20]
-.LBB33_6:
+.LBB34_6:
 	mov	x0, x19
 	ldp	x20, x19, [sp, #32]
 	ldp	x22, x21, [sp, #16]
 	ldp	x29, x30, [sp], #48
 	ldr	x30, [x18, #-8]!
 	ret
-.LBB33_7:
+.LBB34_7:
 	mov	x19, #-14
 	//APP
 	.section	__bug_table,"aw",@progbits
@@ -12189,9 +12354,9 @@ waveform_read:
 .Ltmp308:
 	brk	#0x800
 	//NO_APP
-	b	.LBB33_6
-.Lfunc_end33:
-	.size	waveform_read, .Lfunc_end33-waveform_read
+	b	.LBB34_6
+.Lfunc_end34:
+	.size	waveform_read, .Lfunc_end34-waveform_read
 
 	.p2align	2
 	.type	waveform_write,@function
@@ -12214,13 +12379,13 @@ waveform_write:
 	cmp	w10, #0
 	cset	w24, eq
 	cmp	x8, x9
-	b.ge	.LBB34_4
+	b.ge	.LBB35_4
 	add	x10, x8, x2
 	sub	x11, x9, x8
 	cmp	x10, x9
 	csel	x19, x11, x2, hi
 	lsr	x9, x19, #31
-	cbnz	x9, .LBB34_8
+	cbnz	x9, .LBB35_8
 	ldr	x9, [x23, #1856]
 	mov	x21, x1
 	mov	x1, x19
@@ -12233,13 +12398,13 @@ waveform_write:
 	mov	x1, x21
 	mov	x2, x19
 	bl	_copy_from_user
-	cbz	x0, .LBB34_5
+	cbz	x0, .LBB35_5
 	mov	x19, #-14
-	b	.LBB34_6
-.LBB34_4:
+	b	.LBB35_6
+.LBB35_4:
 	mov	x19, #-28
-	b	.LBB34_6
-.LBB34_5:
+	b	.LBB35_6
+.LBB35_5:
 	ldr	x8, [x20]
 	add	x8, x8, x19
 	str	x8, [x20]
@@ -12255,12 +12420,12 @@ waveform_write:
 	stp	x8, xzr, [sp, #8]
 	str	wzr, [sp, #32]
 	bl	epd_lut_get
-.LBB34_6:
+.LBB35_6:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldur	x9, [x29, #-8]
 	cmp	x8, x9
-	b.ne	.LBB34_9
+	b.ne	.LBB35_9
 	mov	x0, x19
 	ldp	x20, x19, [sp, #96]
 	ldp	x22, x21, [sp, #80]
@@ -12269,7 +12434,7 @@ waveform_write:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #112
 	ret
-.LBB34_8:
+.LBB35_8:
 	mov	x19, #-14
 	//APP
 	.section	__bug_table,"aw",@progbits
@@ -12291,11 +12456,11 @@ waveform_write:
 .Ltmp313:
 	brk	#0x800
 	//NO_APP
-	b	.LBB34_6
-.LBB34_9:
+	b	.LBB35_6
+.LBB35_9:
 	bl	__stack_chk_fail
-.Lfunc_end34:
-	.size	waveform_write, .Lfunc_end34-waveform_write
+.Lfunc_end35:
+	.size	waveform_write, .Lfunc_end35-waveform_write
 
 	.p2align	2
 	.type	waveform_mmap,@function
@@ -12313,13 +12478,13 @@ waveform_mmap:
 	ldr	w9, [x1, #40]
 	ldr	x20, [x8, #1784]
 	cmp	w9, w21
-	b.eq	.LBB35_2
+	b.eq	.LBB36_2
 	ldr	x0, [x19, #48]
 	bl	down_write
 	str	w21, [x19, #40]
 	ldr	x0, [x19, #48]
 	bl	up_write
-.LBB35_2:
+.LBB36_2:
 	ldp	x4, x8, [x19, #24]
 	mov	w10, #16384
 	lsr	x2, x20, #12
@@ -12338,8 +12503,8 @@ waveform_mmap:
 	ldp	x29, x30, [sp], #48
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end35:
-	.size	waveform_mmap, .Lfunc_end35-waveform_mmap
+.Lfunc_end36:
+	.size	waveform_mmap, .Lfunc_end36-waveform_mmap
 
 	.p2align	2
 	.type	waveform_open,@function
@@ -12347,40 +12512,40 @@ waveform_open:
 	mov	w0, wzr
 	str	xzr, [x1, #104]
 	ret
-.Lfunc_end36:
-	.size	waveform_open, .Lfunc_end36-waveform_open
+.Lfunc_end37:
+	.size	waveform_open, .Lfunc_end37-waveform_open
 
 	.p2align	2
 	.type	transition_lut_llseek,@function
 transition_lut_llseek:
 	adrp	x8, global_ebc
 	ldr	x8, [x8, :lo12:global_ebc]
-	cbz	w2, .LBB37_6
+	cbz	w2, .LBB38_6
 	cmp	w2, #2
-	b.eq	.LBB37_4
+	b.eq	.LBB38_4
 	cmp	w2, #1
-	b.ne	.LBB37_8
+	b.ne	.LBB38_8
 	add	x9, x0, #104
-	b	.LBB37_5
-.LBB37_4:
+	b	.LBB38_5
+.LBB38_4:
 	add	x9, x8, #1200
-.LBB37_5:
+.LBB38_5:
 	ldr	x9, [x9]
 	add	x1, x9, x1
-.LBB37_6:
-	tbnz	x1, #63, .LBB37_8
+.LBB38_6:
+	tbnz	x1, #63, .LBB38_8
 	ldr	x8, [x8, #1200]
 	cmp	x1, x8
-	b.ls	.LBB37_9
-.LBB37_8:
+	b.ls	.LBB38_9
+.LBB38_8:
 	mov	x0, #-22
 	ret
-.LBB37_9:
+.LBB38_9:
 	str	x1, [x0, #104]
 	mov	x0, x1
 	ret
-.Lfunc_end37:
-	.size	transition_lut_llseek, .Lfunc_end37-transition_lut_llseek
+.Lfunc_end38:
+	.size	transition_lut_llseek, .Lfunc_end38-transition_lut_llseek
 
 	.p2align	2
 	.type	transition_lut_read,@function
@@ -12400,8 +12565,8 @@ transition_lut_read:
 	ldp	x29, x30, [sp], #16
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end38:
-	.size	transition_lut_read, .Lfunc_end38-transition_lut_read
+.Lfunc_end39:
+	.size	transition_lut_read, .Lfunc_end39-transition_lut_read
 
 	.p2align	2
 	.type	transition_lut_write,@function
@@ -12420,17 +12585,17 @@ transition_lut_write:
 	add	x0, x19, #1184
 	bl	transition_copy_data
 	cmp	x0, #1
-	b.lt	.LBB39_2
-	mov	w8, #18604
+	b.lt	.LBB40_2
+	mov	w8, #34988
 	mov	w9, #1
 	strb	w9, [x19, x8]
-.LBB39_2:
+.LBB40_2:
 	ldr	x19, [sp, #16]
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end39:
-	.size	transition_lut_write, .Lfunc_end39-transition_lut_write
+.Lfunc_end40:
+	.size	transition_lut_write, .Lfunc_end40-transition_lut_write
 
 	.p2align	2
 	.type	transition_lut_mmap,@function
@@ -12450,13 +12615,13 @@ transition_lut_mmap:
 	ldr	w21, [x10, #152]
 	ldr	x20, [x8, :lo12:global_ebc]
 	cmp	w9, w21
-	b.eq	.LBB40_2
+	b.eq	.LBB41_2
 	ldr	x0, [x19, #48]
 	bl	down_write
 	str	w21, [x19, #40]
 	ldr	x0, [x19, #48]
 	bl	up_write
-.LBB40_2:
+.LBB41_2:
 	ldr	x8, [x19, #32]
 	mov	w9, #335806464
 	ldr	x21, [sp, #16]
@@ -12469,8 +12634,8 @@ transition_lut_mmap:
 	ldp	x29, x30, [sp], #48
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end40:
-	.size	transition_lut_mmap, .Lfunc_end40-transition_lut_mmap
+.Lfunc_end41:
+	.size	transition_lut_mmap, .Lfunc_end41-transition_lut_mmap
 
 	.p2align	2
 	.type	transition_lut_open,@function
@@ -12482,8 +12647,8 @@ transition_lut_open:
 	mov	w8, #-19
 	csel	w0, w8, wzr, eq
 	ret
-.Lfunc_end41:
-	.size	transition_lut_open, .Lfunc_end41-transition_lut_open
+.Lfunc_end42:
+	.size	transition_lut_open, .Lfunc_end42-transition_lut_open
 
 	.p2align	2
 	.type	transition_copy_data,@function
@@ -12502,14 +12667,14 @@ transition_copy_data:
 	stp	x22, x21, [sp, #96]
 	stp	x20, x19, [sp, #112]
 	stur	x2, [x29, #-8]
-	b.ls	.LBB42_15
+	b.ls	.LBB43_15
 	cmp	x8, x3
 	ldr	x24, [x0, #48]
 	csel	x22, x8, x3, lo
-	cbz	x24, .LBB42_16
+	cbz	x24, .LBB43_16
 	ldr	w8, [x24, #8]
 	str	x1, [sp]
-	cbz	w8, .LBB42_17
+	cbz	w8, .LBB43_17
 	mov	x19, xzr
 	mov	x8, xzr
 	mov	w21, wzr
@@ -12519,8 +12684,8 @@ transition_copy_data:
 	//NO_APP
 	stur	w26, [x29, #-12]
 	str	x24, [sp, #8]
-	b	.LBB42_5
-.LBB42_4:
+	b	.LBB43_5
+.LBB43_4:
 	mov	x0, x23
 	add	w21, w21, #1
 	bl	sg_next
@@ -12528,13 +12693,13 @@ transition_copy_data:
 	mov	x23, x0
 	mov	x8, x20
 	cmp	w21, w9
-	b.hs	.LBB42_18
-.LBB42_5:
+	b.hs	.LBB43_18
+.LBB43_5:
 	ldr	w9, [x23, #12]
 	add	x20, x8, x9
 	cmp	x27, x20
 	ccmp	x22, x19, #0, lo
-	b.ls	.LBB42_4
+	b.ls	.LBB43_4
 	ldr	w10, [x23, #8]
 	subs	x8, x27, x8
 	ldr	x11, [x23]
@@ -12558,8 +12723,8 @@ transition_copy_data:
 	str	w12, [x28, #2760]
 	//APP
 	//NO_APP
-	tbz	w26, #0, .LBB42_9
-	cbnz	x8, .LBB42_20
+	tbz	w26, #0, .LBB43_9
+	cbnz	x8, .LBB43_20
 	ldur	x8, [x29, #-8]
 	mov	x0, x25
 	mov	x1, x24
@@ -12570,10 +12735,10 @@ transition_copy_data:
 	mov	x1, x25
 	mov	x2, x24
 	bl	_copy_to_user
-	cbz	x0, .LBB42_11
-	b	.LBB42_21
-.LBB42_9:
-	cbnz	x8, .LBB42_23
+	cbz	x0, .LBB43_11
+	b	.LBB43_21
+.LBB43_9:
+	cbnz	x8, .LBB43_23
 	ldur	x8, [x29, #-8]
 	mov	x0, x25
 	mov	x1, x24
@@ -12584,8 +12749,8 @@ transition_copy_data:
 	mov	x1, x26
 	mov	x2, x24
 	bl	_copy_from_user
-	cbnz	x0, .LBB42_24
-.LBB42_11:
+	cbnz	x0, .LBB43_24
+.LBB43_11:
 	//APP
 	//NO_APP
 	ldr	w8, [x28, #2760]
@@ -12596,34 +12761,34 @@ transition_copy_data:
 	ldr	x8, [x28, #16]
 	subs	x8, x8, #1
 	str	w8, [x28, #16]
-	b.eq	.LBB42_14
+	b.eq	.LBB43_14
 	ldr	x8, [x28, #16]
-	cbz	x8, .LBB42_14
-.LBB42_13:
+	cbz	x8, .LBB43_14
+.LBB43_13:
 	add	x19, x24, x19
 	add	x27, x24, x27
 	ldur	w26, [x29, #-12]
 	cmp	x19, x22
 	ldr	x24, [sp, #8]
-	b.lo	.LBB42_4
-	b	.LBB42_18
-.LBB42_14:
+	b.lo	.LBB43_4
+	b	.LBB43_18
+.LBB43_14:
 	bl	preempt_schedule
-	b	.LBB42_13
-.LBB42_15:
+	b	.LBB43_13
+.LBB43_15:
 	tst	w26, #0x1
 	mov	x8, #-28
 	csel	x19, xzr, x8, ne
-	b	.LBB42_19
-.LBB42_16:
+	b	.LBB43_19
+.LBB43_16:
 	mov	x19, #-28
-	b	.LBB42_19
-.LBB42_17:
+	b	.LBB43_19
+.LBB43_17:
 	mov	x19, xzr
-.LBB42_18:
+.LBB43_18:
 	ldr	x8, [sp]
 	str	x27, [x8]
-.LBB42_19:
+.LBB43_19:
 	mov	x0, x19
 	ldp	x20, x19, [sp, #112]
 	ldp	x22, x21, [sp, #96]
@@ -12634,7 +12799,7 @@ transition_copy_data:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #128
 	ret
-.LBB42_20:
+.LBB43_20:
 	//APP
 	.section	__bug_table,"aw",@progbits
 	.p2align	2
@@ -12655,7 +12820,7 @@ transition_copy_data:
 .Ltmp318:
 	brk	#0x800
 	//NO_APP
-.LBB42_21:
+.LBB43_21:
 	//APP
 	//NO_APP
 	ldr	w8, [x28, #2760]
@@ -12666,11 +12831,11 @@ transition_copy_data:
 	ldr	x8, [x28, #16]
 	subs	x8, x8, #1
 	str	w8, [x28, #16]
-	b.eq	.LBB42_27
+	b.eq	.LBB43_27
 	ldr	x8, [x28, #16]
-	cbnz	x8, .LBB42_26
-	b	.LBB42_27
-.LBB42_23:
+	cbnz	x8, .LBB43_26
+	b	.LBB43_27
+.LBB43_23:
 	//APP
 	.section	__bug_table,"aw",@progbits
 	.p2align	2
@@ -12691,7 +12856,7 @@ transition_copy_data:
 .Ltmp323:
 	brk	#0x800
 	//NO_APP
-.LBB42_24:
+.LBB43_24:
 	//APP
 	//NO_APP
 	ldr	w8, [x28, #2760]
@@ -12702,18 +12867,18 @@ transition_copy_data:
 	ldr	x8, [x28, #16]
 	subs	x8, x8, #1
 	str	w8, [x28, #16]
-	b.eq	.LBB42_27
+	b.eq	.LBB43_27
 	ldr	x8, [x28, #16]
-	cbz	x8, .LBB42_27
-.LBB42_26:
+	cbz	x8, .LBB43_27
+.LBB43_26:
 	mov	x19, #-14
-	b	.LBB42_19
-.LBB42_27:
+	b	.LBB43_19
+.LBB43_27:
 	bl	preempt_schedule
 	mov	x19, #-14
-	b	.LBB42_19
-.Lfunc_end42:
-	.size	transition_copy_data, .Lfunc_end42-transition_copy_data
+	b	.LBB43_19
+.Lfunc_end43:
+	.size	transition_copy_data, .Lfunc_end43-transition_copy_data
 
 	.p2align	2
 	.type	transition_lut_vm_fault,@function
@@ -12727,30 +12892,30 @@ transition_lut_vm_fault:
 	stp	x22, x21, [sp, #32]
 	ldr	x8, [x8, #144]
 	ldr	x20, [x8, #48]
-	cbz	x20, .LBB43_9
+	cbz	x20, .LBB44_9
 	ldr	w8, [x20, #8]
-	cbz	w8, .LBB43_9
+	cbz	w8, .LBB44_9
 	ldr	x9, [x0, #16]
 	mov	x19, x0
 	mov	x8, xzr
 	mov	w21, wzr
 	ldr	x0, [x20]
 	lsl	x22, x9, #12
-	b	.LBB43_4
-.LBB43_3:
+	b	.LBB44_4
+.LBB44_3:
 	add	w21, w21, #1
 	bl	sg_next
 	ldr	w9, [x20, #8]
 	mov	x8, x23
 	cmp	w21, w9
-	b.hs	.LBB43_9
-.LBB43_4:
+	b.hs	.LBB44_9
+.LBB44_4:
 	ldr	w9, [x0, #12]
 	add	x23, x8, x9
 	subs	x8, x22, x8
-	b.lo	.LBB43_3
+	b.lo	.LBB44_3
 	cmp	x22, x23
-	b.hs	.LBB43_3
+	b.hs	.LBB44_3
 	ldr	x9, [x0]
 	lsr	x8, x8, #6
 	and	x8, x8, #0x3ffffffffffffc0
@@ -12784,13 +12949,13 @@ transition_lut_vm_fault:
 	stadd	w10, [x9]
 
 	//NO_APP
-.LBB43_8:
+.LBB44_8:
 	mov	w0, wzr
 	str	x8, [x19, #80]
-	b	.LBB43_10
-.LBB43_9:
+	b	.LBB44_10
+.LBB44_9:
 	mov	w0, #2
-.LBB43_10:
+.LBB44_10:
 	ldp	x20, x19, [sp, #48]
 	ldp	x22, x21, [sp, #32]
 	ldr	x23, [sp, #16]
@@ -12798,7 +12963,7 @@ transition_lut_vm_fault:
 	ldr	x30, [x18, #-8]!
 	ret
 .Ltmp327:
-.LBB43_11:
+.LBB44_11:
 	add	x9, x9, #52
 	//APP
 	// atomic_add
@@ -12810,9 +12975,9 @@ transition_lut_vm_fault:
 	cbnz	w11, .Ltmp334
 
 	//NO_APP
-	b	.LBB43_8
-.Lfunc_end43:
-	.size	transition_lut_vm_fault, .Lfunc_end43-transition_lut_vm_fault
+	b	.LBB44_8
+.Lfunc_end44:
+	.size	transition_lut_vm_fault, .Lfunc_end44-transition_lut_vm_fault
 
 	.p2align	2
 	.type	waveform_version_read,@function
@@ -12823,9 +12988,9 @@ waveform_version_read:
 	mov	x29, sp
 	mov	x19, x2
 	bl	epd_lut_get_wf_version
-	adrp	x1, .L.str.200
+	adrp	x1, .L.str.207
 	mov	x2, x0
-	add	x1, x1, :lo12:.L.str.200
+	add	x1, x1, :lo12:.L.str.207
 	mov	x0, x19
 	bl	sprintf
 	ldr	x19, [sp, #16]
@@ -12833,8 +12998,8 @@ waveform_version_read:
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end44:
-	.size	waveform_version_read, .Lfunc_end44-waveform_version_read
+.Lfunc_end45:
+	.size	waveform_version_read, .Lfunc_end45-waveform_version_read
 
 	.p2align	2
 	.type	pmic_name_read,@function
@@ -12842,9 +13007,9 @@ pmic_name_read:
 	str	x30, [x18], #8
 	stp	x29, x30, [sp, #-16]!
 	adrp	x8, global_ebc
-	adrp	x1, .L.str.200
+	adrp	x1, .L.str.207
 	mov	x0, x2
-	add	x1, x1, :lo12:.L.str.200
+	add	x1, x1, :lo12:.L.str.207
 	mov	x29, sp
 	ldr	x8, [x8, :lo12:global_ebc]
 	ldr	x8, [x8, #16]
@@ -12854,8 +13019,8 @@ pmic_name_read:
 	ldp	x29, x30, [sp], #16
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end45:
-	.size	pmic_name_read, .Lfunc_end45-pmic_name_read
+.Lfunc_end46:
+	.size	pmic_name_read, .Lfunc_end46-pmic_name_read
 
 	.p2align	2
 	.type	pmic_temp_read,@function
@@ -12875,16 +13040,16 @@ pmic_temp_read:
 	str	wzr, [sp, #4]
 	bl	ebc_power_on
 	ldr	x0, [x21, #16]
-	cbz	x0, .LBB46_2
+	cbz	x0, .LBB47_2
 	ldr	x8, [x0, #56]
 	add	x1, sp, #4
 	blr	x8
-	b	.LBB46_3
-.LBB46_2:
+	b	.LBB47_3
+.LBB47_2:
 	ldr	x0, [x21, #104]
 	add	x1, sp, #4
 	bl	thermal_zone_get_temp
-.LBB46_3:
+.LBB47_3:
 	ldr	x21, [x20, :lo12:global_ebc]
 	ldr	x20, [x21, #312]
 	bl	ebc_get_power_off_delay
@@ -12894,16 +13059,16 @@ pmic_temp_read:
 	mov	w0, #8
 	mov	x1, x20
 	bl	queue_delayed_work_on
-	adrp	x1, .L.str.230
+	adrp	x1, .L.str.237
 	ldr	w2, [sp, #4]
-	add	x1, x1, :lo12:.L.str.230
+	add	x1, x1, :lo12:.L.str.237
 	mov	x0, x19
 	bl	sprintf
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldr	x9, [sp, #8]
 	cmp	x8, x9
-	b.ne	.LBB46_5
+	b.ne	.LBB47_5
 	ldp	x20, x19, [sp, #48]
 	sxtw	x0, w0
 	ldp	x29, x30, [sp, #16]
@@ -12911,10 +13076,10 @@ pmic_temp_read:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #64
 	ret
-.LBB46_5:
+.LBB47_5:
 	bl	__stack_chk_fail
-.Lfunc_end46:
-	.size	pmic_temp_read, .Lfunc_end46-pmic_temp_read
+.Lfunc_end47:
+	.size	pmic_temp_read, .Lfunc_end47-pmic_temp_read
 
 	.p2align	2
 	.type	pmic_vcom_read,@function
@@ -12927,12 +13092,12 @@ pmic_vcom_read:
 	mov	x29, sp
 	ldr	x8, [x8, :lo12:global_ebc]
 	ldr	x0, [x8, #16]
-	cbz	x0, .LBB47_2
+	cbz	x0, .LBB48_2
 	ldr	x8, [x0, #64]
 	blr	x8
 	mov	w2, w0
-	b	.LBB47_3
-.LBB47_2:
+	b	.LBB48_3
+.LBB48_2:
 	ldr	x0, [x8, #24]
 	bl	regulator_get_voltage
 	mov	w8, #19923
@@ -12941,18 +13106,18 @@ pmic_vcom_read:
 	lsr	x9, x8, #63
 	asr	x8, x8, #38
 	add	w2, w8, w9
-.LBB47_3:
-	adrp	x1, .L.str.230
+.LBB48_3:
+	adrp	x1, .L.str.237
 	mov	x0, x19
-	add	x1, x1, :lo12:.L.str.230
+	add	x1, x1, :lo12:.L.str.237
 	bl	sprintf
 	ldr	x19, [sp, #16]
 	sxtw	x0, w0
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end47:
-	.size	pmic_vcom_read, .Lfunc_end47-pmic_vcom_read
+.Lfunc_end48:
+	.size	pmic_vcom_read, .Lfunc_end48-pmic_vcom_read
 
 	.p2align	2
 	.type	pmic_vcom_write,@function
@@ -12975,38 +13140,38 @@ pmic_vcom_write:
 	ldr	x21, [x9, :lo12:global_ebc]
 	str	wzr, [sp, #4]
 	bl	kstrtouint
-	cbnz	w0, .LBB48_5
+	cbnz	w0, .LBB49_5
 	ldr	x0, [x21, #16]
-	cbz	x0, .LBB48_3
+	cbz	x0, .LBB49_3
 	ldr	w1, [sp, #4]
 	bl	ebc_pmic_set_vcom
-	cbz	w0, .LBB48_7
-	b	.LBB48_4
-.LBB48_3:
+	cbz	w0, .LBB49_7
+	b	.LBB49_4
+.LBB49_3:
 	ldr	x0, [x21, #24]
 	ldr	w1, [sp, #4]
 	bl	ebc_regulator_set_vcom
-	cbz	w0, .LBB48_7
-.LBB48_4:
-	adrp	x1, .L.str.233
+	cbz	w0, .LBB49_7
+.LBB49_4:
+	adrp	x1, .L.str.240
 	ldr	x0, [x21]
-	add	x1, x1, :lo12:.L.str.233
+	add	x1, x1, :lo12:.L.str.240
 	bl	_dev_err
-	b	.LBB48_6
-.LBB48_5:
-	adrp	x1, .L.str.232
+	b	.LBB49_6
+.LBB49_5:
+	adrp	x1, .L.str.239
 	ldr	x0, [x21]
-	add	x1, x1, :lo12:.L.str.232
+	add	x1, x1, :lo12:.L.str.239
 	mov	x2, x20
 	bl	_dev_err
-.LBB48_6:
+.LBB49_6:
 	mov	x19, #-1
-.LBB48_7:
+.LBB49_7:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldr	x9, [sp, #8]
 	cmp	x8, x9
-	b.ne	.LBB48_9
+	b.ne	.LBB49_9
 	mov	x0, x19
 	ldr	x21, [sp, #32]
 	ldp	x20, x19, [sp, #48]
@@ -13014,10 +13179,10 @@ pmic_vcom_write:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #64
 	ret
-.LBB48_9:
+.LBB49_9:
 	bl	__stack_chk_fail
-.Lfunc_end48:
-	.size	pmic_vcom_write, .Lfunc_end48-pmic_vcom_write
+.Lfunc_end49:
+	.size	pmic_vcom_write, .Lfunc_end49-pmic_vcom_write
 
 	.p2align	2
 	.type	ebc_version_read,@function
@@ -13025,9 +13190,9 @@ ebc_version_read:
 	str	x30, [x18], #8
 	stp	x29, x30, [sp, #-16]!
 	mov	x0, x2
-	adrp	x1, .L.str.200
+	adrp	x1, .L.str.207
 	adrp	x2, .L.str.2
-	add	x1, x1, :lo12:.L.str.200
+	add	x1, x1, :lo12:.L.str.207
 	add	x2, x2, :lo12:.L.str.2
 	mov	x29, sp
 	bl	sprintf
@@ -13035,8 +13200,8 @@ ebc_version_read:
 	ldp	x29, x30, [sp], #16
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end49:
-	.size	ebc_version_read, .Lfunc_end49-ebc_version_read
+.Lfunc_end50:
+	.size	ebc_version_read, .Lfunc_end50-ebc_version_read
 
 	.p2align	2
 	.type	ebc_state_read,@function
@@ -13047,31 +13212,31 @@ ebc_state_read:
 	adrp	x21, global_ebc
 	stp	x20, x19, [sp, #32]
 	mov	x19, x2
-	adrp	x1, .L.str.236
+	adrp	x1, .L.str.243
 	mov	x0, x19
 	ldr	x8, [x21, :lo12:global_ebc]
-	add	x1, x1, :lo12:.L.str.236
+	add	x1, x1, :lo12:.L.str.243
 	mov	x29, sp
 	ldr	w2, [x8, #2072]
 	bl	sprintf
-	mov	w8, #18625
+	mov	w8, #35009
 	ldr	x9, [x21, :lo12:global_ebc]
-	adrp	x1, .L.str.237
+	adrp	x1, .L.str.244
 	mov	w20, w0
 	add	x0, x19, w0, sxtw
-	add	x1, x1, :lo12:.L.str.237
+	add	x1, x1, :lo12:.L.str.244
 	ldrb	w2, [x9, x8]
 	bl	sprintf
-	mov	w8, #18624
+	mov	w8, #35008
 	ldr	x9, [x21, :lo12:global_ebc]
 	add	w20, w0, w20
-	adrp	x1, .L.str.238
-	add	x1, x1, :lo12:.L.str.238
+	adrp	x1, .L.str.245
+	add	x1, x1, :lo12:.L.str.245
 	ldrb	w2, [x9, x8]
 	add	x0, x19, w20, sxtw
 	bl	sprintf
 	ldr	x8, [x21, :lo12:global_ebc]
-	mov	w9, #18626
+	mov	w9, #35010
 	add	w20, w0, w20
 	add	x9, x8, x9
 	ldrb	w10, [x9]
@@ -13079,16 +13244,16 @@ ebc_state_read:
 	orr	w10, w11, w10
 	tst	w10, #0xff
 	strb	w10, [x9, #2]
-	b.eq	.LBB50_2
+	b.eq	.LBB51_2
 	mov	w2, wzr
-	b	.LBB50_3
-.LBB50_2:
+	b	.LBB51_3
+.LBB51_2:
 	ldrb	w8, [x8, #2078]
 	eor	w2, w8, #0x1
-.LBB50_3:
-	adrp	x1, .L.str.239
+.LBB51_3:
+	adrp	x1, .L.str.246
 	add	x0, x19, w20, sxtw
-	add	x1, x1, :lo12:.L.str.239
+	add	x1, x1, :lo12:.L.str.246
 	bl	sprintf
 	add	w8, w0, w20
 	ldr	x21, [sp, #16]
@@ -13097,8 +13262,8 @@ ebc_state_read:
 	ldp	x29, x30, [sp], #48
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end50:
-	.size	ebc_state_read, .Lfunc_end50-ebc_state_read
+.Lfunc_end51:
+	.size	ebc_state_read, .Lfunc_end51-ebc_state_read
 
 	.p2align	2
 	.type	ebc_buf_state_read,@function
@@ -13112,8 +13277,8 @@ ebc_buf_state_read:
 	ldp	x29, x30, [sp], #16
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end51:
-	.size	ebc_buf_state_read, .Lfunc_end51-ebc_buf_state_read
+.Lfunc_end52:
+	.size	ebc_buf_state_read, .Lfunc_end52-ebc_buf_state_read
 
 	.p2align	2
 	.type	ebc_buf_state_write,@function
@@ -13121,20 +13286,20 @@ ebc_buf_state_write:
 	str	x30, [x18], #8
 	stp	x29, x30, [sp, #-48]!
 	adrp	x8, global_ebc
-	adrp	x1, .L.str.241
+	adrp	x1, .L.str.248
 	mov	x0, x2
-	add	x1, x1, :lo12:.L.str.241
+	add	x1, x1, :lo12:.L.str.248
 	stp	x20, x19, [sp, #32]
 	mov	x29, sp
 	ldr	x20, [x8, :lo12:global_ebc]
 	str	x21, [sp, #16]
 	mov	x19, x3
 	bl	strstr
-	cbz	x0, .LBB52_3
-	mov	w8, #18637
+	cbz	x0, .LBB53_3
+	mov	w8, #35021
 	add	x21, x20, x8
 	ldrb	w8, [x21]
-	cbnz	w8, .LBB52_3
+	cbnz	w8, .LBB53_3
 	adrp	x1, dev_attr_dump_buffer
 	ldr	x0, [x20, #304]
 	add	x1, x1, :lo12:dev_attr_dump_buffer
@@ -13157,15 +13322,15 @@ ebc_buf_state_write:
 	bl	device_create_file
 	mov	w8, #1
 	strb	w8, [x21]
-.LBB52_3:
+.LBB53_3:
 	mov	x0, x19
 	ldr	x21, [sp, #16]
 	ldp	x20, x19, [sp, #32]
 	ldp	x29, x30, [sp], #48
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end52:
-	.size	ebc_buf_state_write, .Lfunc_end52-ebc_buf_state_write
+.Lfunc_end53:
+	.size	ebc_buf_state_write, .Lfunc_end53-ebc_buf_state_write
 
 	.p2align	2
 	.type	dump_buffer_write,@function
@@ -13188,16 +13353,16 @@ dump_buffer_write:
 	ldr	x21, [x9, :lo12:global_ebc]
 	str	wzr, [sp, #4]
 	bl	kstrtouint
-	cbnz	w0, .LBB53_4
-	mov	w8, #18632
+	cbnz	w0, .LBB54_4
+	mov	w8, #35016
 	ldr	w9, [sp, #4]
 	str	w9, [x21, x8]
-.LBB53_2:
+.LBB54_2:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldr	x9, [sp, #8]
 	cmp	x8, x9
-	b.ne	.LBB53_5
+	b.ne	.LBB54_5
 	mov	x0, x19
 	ldr	x21, [sp, #32]
 	ldp	x20, x19, [sp, #48]
@@ -13205,18 +13370,18 @@ dump_buffer_write:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #64
 	ret
-.LBB53_4:
-	adrp	x1, .L.str.232
+.LBB54_4:
+	adrp	x1, .L.str.239
 	ldr	x0, [x21]
-	add	x1, x1, :lo12:.L.str.232
+	add	x1, x1, :lo12:.L.str.239
 	mov	x2, x20
 	bl	_dev_err
 	mov	x19, #-1
-	b	.LBB53_2
-.LBB53_5:
+	b	.LBB54_2
+.LBB54_5:
 	bl	__stack_chk_fail
-.Lfunc_end53:
-	.size	dump_buffer_write, .Lfunc_end53-dump_buffer_write
+.Lfunc_end54:
+	.size	dump_buffer_write, .Lfunc_end54-dump_buffer_write
 
 	.p2align	2
 	.type	force_overlay_write,@function
@@ -13239,18 +13404,18 @@ force_overlay_write:
 	ldr	x21, [x9, :lo12:global_ebc]
 	str	wzr, [sp, #4]
 	bl	kstrtouint
-	cbnz	w0, .LBB54_4
+	cbnz	w0, .LBB55_4
 	ldr	w8, [sp, #4]
 	cmp	w8, #0
-	mov	w8, #18636
+	mov	w8, #35020
 	cset	w9, ne
 	strb	w9, [x21, x8]
-.LBB54_2:
+.LBB55_2:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldr	x9, [sp, #8]
 	cmp	x8, x9
-	b.ne	.LBB54_5
+	b.ne	.LBB55_5
 	mov	x0, x19
 	ldr	x21, [sp, #32]
 	ldp	x20, x19, [sp, #48]
@@ -13258,93 +13423,101 @@ force_overlay_write:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #64
 	ret
-.LBB54_4:
-	adrp	x1, .L.str.232
+.LBB55_4:
+	adrp	x1, .L.str.239
 	ldr	x0, [x21]
-	add	x1, x1, :lo12:.L.str.232
+	add	x1, x1, :lo12:.L.str.239
 	mov	x2, x20
 	bl	_dev_err
 	mov	x19, #-1
-	b	.LBB54_2
-.LBB54_5:
+	b	.LBB55_2
+.LBB55_5:
 	bl	__stack_chk_fail
-.Lfunc_end54:
-	.size	force_overlay_write, .Lfunc_end54-force_overlay_write
+.Lfunc_end55:
+	.size	force_overlay_write, .Lfunc_end55-force_overlay_write
 
 	.p2align	2
 	.type	wf_data_write,@function
 wf_data_write:
+	sub	sp, sp, #112
 	str	x30, [x18], #8
-	stp	x29, x30, [sp, #-96]!
 	adrp	x8, global_ebc
-	adrp	x1, .L.str.241
+	stp	x26, x25, [sp, #48]
+	adrp	x1, .L.str.248
 	mov	x0, x2
-	add	x1, x1, :lo12:.L.str.241
-	stp	x26, x25, [sp, #32]
-	mov	x29, sp
-	ldr	x8, [x8, :lo12:global_ebc]
-	stp	x28, x27, [sp, #16]
-	stp	x24, x23, [sp, #48]
-	stp	x22, x21, [sp, #64]
-	ldr	w9, [x8, #1800]
-	stp	x20, x19, [sp, #80]
-	ldr	w10, [x8, #1808]
+	add	x1, x1, :lo12:.L.str.248
+	stp	x29, x30, [sp, #16]
+	ldr	x25, [x8, :lo12:global_ebc]
+	stp	x28, x27, [sp, #32]
+	stp	x24, x23, [sp, #64]
+	add	x29, sp, #16
+	stp	x22, x21, [sp, #80]
+	ldr	w8, [x25, #1800]
+	stp	x20, x19, [sp, #96]
+	ldr	w9, [x25, #1808]
 	mov	x19, x3
-	ldr	x25, [x8, #1824]
-	cmp	w10, w9
-	csel	w20, w10, w9, gt
+	ldr	x26, [x25, #1824]
+	cmp	w9, w8
+	csel	w20, w9, w8, gt
 	bl	strstr
-	cbnz	x0, .LBB55_2
-.LBB55_1:
+	cbnz	x0, .LBB56_3
+	mov	w8, wzr
+.LBB56_2:
+	mov	w9, #35022
 	mov	x0, x19
-	ldp	x20, x19, [sp, #80]
-	ldp	x22, x21, [sp, #64]
-	ldp	x24, x23, [sp, #48]
-	ldp	x26, x25, [sp, #32]
-	ldp	x28, x27, [sp, #16]
-	ldp	x29, x30, [sp], #96
+	ldp	x20, x19, [sp, #96]
+	strb	w8, [x25, x9]
+	ldp	x22, x21, [sp, #80]
+	ldp	x24, x23, [sp, #64]
+	ldp	x26, x25, [sp, #48]
+	ldp	x28, x27, [sp, #32]
+	ldp	x29, x30, [sp, #16]
 	ldr	x30, [x18, #-8]!
+	add	sp, sp, #112
 	ret
-.LBB55_2:
-	adrp	x0, .L.str.245
+.LBB56_3:
+	adrp	x0, .L.str.252
 	mov	w1, w20
-	add	x0, x0, :lo12:.L.str.245
+	add	x0, x0, :lo12:.L.str.252
+	str	x19, [sp, #8]
 	bl	_printk
-	adrp	x22, .L.str.246
-	adrp	x23, .L.str.247
+	adrp	x22, .L.str.253
+	adrp	x23, .L.str.254
 	mov	x21, xzr
-	lsl	x26, x20, #10
-	add	x22, x22, :lo12:.L.str.246
-	add	x23, x23, :lo12:.L.str.247
-.LBB55_3:
+	lsl	x27, x20, #10
+	add	x22, x22, :lo12:.L.str.253
+	add	x23, x23, :lo12:.L.str.254
+.LBB56_4:
 	mov	x24, xzr
-.LBB55_4:
+.LBB56_5:
 	mov	x0, x22
 	mov	w1, w24
 	mov	w2, w21
 	bl	_printk
 	cmp	w20, #1
-	b.lt	.LBB55_7
+	b.lt	.LBB56_8
 	add	x8, x21, x24, lsl #5
-	mov	x27, xzr
-	add	x28, x25, x8
-.LBB55_6:
-	ldrb	w1, [x28, w27, sxtw]
+	mov	x28, xzr
+	add	x19, x26, x8
+.LBB56_7:
+	ldrb	w1, [x19, w28, sxtw]
 	mov	x0, x23
 	bl	_printk
-	add	x27, x27, #1024
-	cmp	x26, x27
-	b.ne	.LBB55_6
-.LBB55_7:
+	add	x28, x28, #1024
+	cmp	x27, x28
+	b.ne	.LBB56_7
+.LBB56_8:
 	add	x24, x24, #1
 	cmp	x24, #32
-	b.ne	.LBB55_4
+	b.ne	.LBB56_5
 	add	x21, x21, #1
 	cmp	x21, #32
-	b.ne	.LBB55_3
-	b	.LBB55_1
-.Lfunc_end55:
-	.size	wf_data_write, .Lfunc_end55-wf_data_write
+	b.ne	.LBB56_4
+	mov	w8, #1
+	ldr	x19, [sp, #8]
+	b	.LBB56_2
+.Lfunc_end56:
+	.size	wf_data_write, .Lfunc_end56-wf_data_write
 
 	.p2align	2
 	.type	overlay_wf_data_write,@function
@@ -13352,9 +13525,9 @@ overlay_wf_data_write:
 	str	x30, [x18], #8
 	stp	x29, x30, [sp, #-96]!
 	adrp	x8, global_ebc
-	adrp	x1, .L.str.241
+	adrp	x1, .L.str.248
 	mov	x0, x2
-	add	x1, x1, :lo12:.L.str.241
+	add	x1, x1, :lo12:.L.str.248
 	stp	x26, x25, [sp, #32]
 	mov	x29, sp
 	ldr	x8, [x8, :lo12:global_ebc]
@@ -13366,8 +13539,8 @@ overlay_wf_data_write:
 	stp	x22, x21, [sp, #64]
 	ldr	w20, [x8, #1804]
 	bl	strstr
-	cbnz	x0, .LBB56_2
-.LBB56_1:
+	cbnz	x0, .LBB57_2
+.LBB57_1:
 	mov	x0, x19
 	ldp	x20, x19, [sp, #80]
 	ldp	x22, x21, [sp, #64]
@@ -13377,46 +13550,46 @@ overlay_wf_data_write:
 	ldp	x29, x30, [sp], #96
 	ldr	x30, [x18, #-8]!
 	ret
-.LBB56_2:
-	adrp	x0, .L.str.245
+.LBB57_2:
+	adrp	x0, .L.str.252
 	mov	w1, w20
-	add	x0, x0, :lo12:.L.str.245
+	add	x0, x0, :lo12:.L.str.252
 	bl	_printk
-	adrp	x22, .L.str.246
-	adrp	x23, .L.str.247
+	adrp	x22, .L.str.253
+	adrp	x23, .L.str.254
 	mov	x21, xzr
 	lsl	x26, x20, #10
-	add	x22, x22, :lo12:.L.str.246
-	add	x23, x23, :lo12:.L.str.247
-.LBB56_3:
+	add	x22, x22, :lo12:.L.str.253
+	add	x23, x23, :lo12:.L.str.254
+.LBB57_3:
 	mov	x24, xzr
-.LBB56_4:
+.LBB57_4:
 	mov	x0, x22
 	mov	w1, w24
 	mov	w2, w21
 	bl	_printk
 	cmp	w20, #1
-	b.lt	.LBB56_7
+	b.lt	.LBB57_7
 	add	x8, x21, x24, lsl #5
 	mov	x27, xzr
 	add	x28, x25, x8
-.LBB56_6:
+.LBB57_6:
 	ldrb	w1, [x28, w27, sxtw]
 	mov	x0, x23
 	bl	_printk
 	add	x27, x27, #1024
 	cmp	x26, x27
-	b.ne	.LBB56_6
-.LBB56_7:
+	b.ne	.LBB57_6
+.LBB57_7:
 	add	x24, x24, #1
 	cmp	x24, #32
-	b.ne	.LBB56_4
+	b.ne	.LBB57_4
 	add	x21, x21, #1
 	cmp	x21, #32
-	b.ne	.LBB56_3
-	b	.LBB56_1
-.Lfunc_end56:
-	.size	overlay_wf_data_write, .Lfunc_end56-overlay_wf_data_write
+	b.ne	.LBB57_3
+	b	.LBB57_1
+.Lfunc_end57:
+	.size	overlay_wf_data_write, .Lfunc_end57-overlay_wf_data_write
 
 	.p2align	2
 	.type	ori_wf_data_write,@function
@@ -13443,98 +13616,98 @@ ori_wf_data_write:
 	stp	xzr, xzr, [sp, #24]
 	str	xzr, [sp, #16]
 	bl	kmalloc_large
-	cbnz	x0, .LBB57_2
-	adrp	x0, .L.str.250
-	add	x0, x0, :lo12:.L.str.250
+	cbnz	x0, .LBB58_2
+	adrp	x0, .L.str.257
+	add	x0, x0, :lo12:.L.str.257
 	bl	_printk
-	b	.LBB57_17
-.LBB57_2:
-	adrp	x1, .L.str.241
+	b	.LBB58_17
+.LBB58_2:
+	adrp	x1, .L.str.248
 	mov	x20, x0
 	str	x0, [sp, #40]
-	add	x1, x1, :lo12:.L.str.241
+	add	x1, x1, :lo12:.L.str.248
 	mov	x0, x21
 	bl	strstr
-	cbnz	x0, .LBB57_4
-	adrp	x0, .L.str.253
-	add	x0, x0, :lo12:.L.str.253
-	b	.LBB57_16
-.LBB57_4:
-	adrp	x1, .L.str.251
+	cbnz	x0, .LBB58_4
+	adrp	x0, .L.str.260
+	add	x0, x0, :lo12:.L.str.260
+	b	.LBB58_16
+.LBB58_4:
+	adrp	x1, .L.str.258
 	add	x2, sp, #12
-	add	x1, x1, :lo12:.L.str.251
+	add	x1, x1, :lo12:.L.str.258
 	add	x3, sp, #8
 	mov	x0, x21
 	bl	sscanf
 	ldp	w3, w2, [sp, #8]
-	adrp	x0, .L.str.252
+	adrp	x0, .L.str.259
 	adrp	x1, .L__func__.ori_wf_data_write
-	add	x0, x0, :lo12:.L.str.252
+	add	x0, x0, :lo12:.L.str.259
 	add	x1, x1, :lo12:.L__func__.ori_wf_data_write
 	bl	_printk
 	ldr	w1, [sp, #12]
 	cmp	w1, #8
-	b.hi	.LBB57_15
+	b.hi	.LBB58_15
 	ldr	w2, [sp, #8]
-	tbnz	w2, #31, .LBB57_15
+	tbnz	w2, #31, .LBB58_15
 	cmp	w2, #50
-	b.gt	.LBB57_15
+	b.gt	.LBB58_15
 	add	x0, sp, #16
 	mov	w3, #32
 	bl	epd_lut_get_original
 	ldr	w21, [sp, #16]
-	adrp	x0, .L.str.245
-	add	x0, x0, :lo12:.L.str.245
+	adrp	x0, .L.str.252
+	add	x0, x0, :lo12:.L.str.252
 	mov	w1, w21
 	bl	_printk
-	adrp	x23, .L.str.246
-	adrp	x24, .L.str.247
+	adrp	x23, .L.str.253
+	adrp	x24, .L.str.254
 	mov	x22, xzr
 	lsl	x26, x21, #10
-	add	x23, x23, :lo12:.L.str.246
-	add	x24, x24, :lo12:.L.str.247
-.LBB57_8:
+	add	x23, x23, :lo12:.L.str.253
+	add	x24, x24, :lo12:.L.str.254
+.LBB58_8:
 	mov	x25, xzr
-.LBB57_9:
+.LBB58_9:
 	mov	x0, x23
 	mov	w1, w25
 	mov	w2, w22
 	bl	_printk
 	cmp	w21, #1
-	b.lt	.LBB57_12
+	b.lt	.LBB58_12
 	add	x8, x22, x25, lsl #5
 	mov	x27, xzr
 	add	x28, x20, x8
-.LBB57_11:
+.LBB58_11:
 	ldrb	w1, [x28, w27, sxtw]
 	mov	x0, x24
 	bl	_printk
 	add	x27, x27, #1024
 	cmp	x26, x27
-	b.ne	.LBB57_11
-.LBB57_12:
+	b.ne	.LBB58_11
+.LBB58_12:
 	add	x25, x25, #1
 	cmp	x25, #32
-	b.ne	.LBB57_9
+	b.ne	.LBB58_9
 	add	x22, x22, #1
 	cmp	x22, #32
-	b.ne	.LBB57_8
+	b.ne	.LBB58_8
 	mov	x0, x20
 	bl	kfree
-	b	.LBB57_17
-.LBB57_15:
-	adrp	x0, .L.str.254
-	add	x0, x0, :lo12:.L.str.254
-.LBB57_16:
+	b	.LBB58_17
+.LBB58_15:
+	adrp	x0, .L.str.261
+	add	x0, x0, :lo12:.L.str.261
+.LBB58_16:
 	adrp	x1, .L__func__.ori_wf_data_write
 	add	x1, x1, :lo12:.L__func__.ori_wf_data_write
 	bl	_printk
-.LBB57_17:
+.LBB58_17:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldur	x9, [x29, #-8]
 	cmp	x8, x9
-	b.ne	.LBB57_19
+	b.ne	.LBB58_19
 	mov	x0, x19
 	ldp	x20, x19, [sp, #144]
 	ldp	x22, x21, [sp, #128]
@@ -13545,10 +13718,10 @@ ori_wf_data_write:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #160
 	ret
-.LBB57_19:
+.LBB58_19:
 	bl	__stack_chk_fail
-.Lfunc_end57:
-	.size	ori_wf_data_write, .Lfunc_end57-ori_wf_data_write
+.Lfunc_end58:
+	.size	ori_wf_data_write, .Lfunc_end58-ori_wf_data_write
 
 	.p2align	2
 	.type	auto_frame_state_read,@function
@@ -13560,34 +13733,34 @@ auto_frame_state_read:
 	ldr	x8, [x8, :lo12:global_ebc]
 	ldp	w10, w9, [x8, #188]
 	mul	w9, w10, w9
-	cbz	w9, .LBB58_4
+	cbz	w9, .LBB59_4
 	ldr	x11, [x8, #1480]
 	mov	w10, wzr
-.LBB58_2:
+.LBB59_2:
 	ldrb	w8, [x11, w10, sxtw]
-	cbnz	w8, .LBB58_5
+	cbnz	w8, .LBB59_5
 	add	w10, w10, #1
 	cmp	w9, w10
-	b.ne	.LBB58_2
-.LBB58_4:
+	b.ne	.LBB59_2
+.LBB59_4:
 	mov	w8, #2608
 	mov	w0, #2
 	strb	wzr, [x2, #2]
 	strh	w8, [x2]
-	b	.LBB58_6
-.LBB58_5:
-	adrp	x1, .L.str.230
+	b	.LBB59_6
+.LBB59_5:
+	adrp	x1, .L.str.237
 	mov	x0, x2
-	add	x1, x1, :lo12:.L.str.230
+	add	x1, x1, :lo12:.L.str.237
 	mov	w2, w8
 	bl	sprintf
 	sxtw	x0, w0
-.LBB58_6:
+.LBB59_6:
 	ldp	x29, x30, [sp], #16
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end58:
-	.size	auto_frame_state_read, .Lfunc_end58-auto_frame_state_read
+.Lfunc_end59:
+	.size	auto_frame_state_read, .Lfunc_end59-auto_frame_state_read
 
 	.p2align	2
 	.type	ebc_debug_level_read,@function
@@ -13595,9 +13768,9 @@ ebc_debug_level_read:
 	str	x30, [x18], #8
 	stp	x29, x30, [sp, #-16]!
 	adrp	x8, global_ebc
-	adrp	x1, .L.str.230
+	adrp	x1, .L.str.237
 	mov	x0, x2
-	add	x1, x1, :lo12:.L.str.230
+	add	x1, x1, :lo12:.L.str.237
 	mov	x29, sp
 	ldr	x8, [x8, :lo12:global_ebc]
 	ldr	w2, [x8, #2088]
@@ -13606,8 +13779,8 @@ ebc_debug_level_read:
 	ldp	x29, x30, [sp], #16
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end59:
-	.size	ebc_debug_level_read, .Lfunc_end59-ebc_debug_level_read
+.Lfunc_end60:
+	.size	ebc_debug_level_read, .Lfunc_end60-ebc_debug_level_read
 
 	.p2align	2
 	.type	ebc_debug_level_write,@function
@@ -13630,15 +13803,15 @@ ebc_debug_level_write:
 	ldr	x21, [x9, :lo12:global_ebc]
 	str	wzr, [sp, #4]
 	bl	kstrtouint
-	cbnz	w0, .LBB60_4
+	cbnz	w0, .LBB61_4
 	ldr	w8, [sp, #4]
 	str	w8, [x21, #2088]
-.LBB60_2:
+.LBB61_2:
 	mrs	x8, SP_EL0
 	ldr	x8, [x8, #1584]
 	ldr	x9, [sp, #8]
 	cmp	x8, x9
-	b.ne	.LBB60_5
+	b.ne	.LBB61_5
 	mov	x0, x19
 	ldr	x21, [sp, #32]
 	ldp	x20, x19, [sp, #48]
@@ -13646,18 +13819,18 @@ ebc_debug_level_write:
 	ldr	x30, [x18, #-8]!
 	add	sp, sp, #64
 	ret
-.LBB60_4:
-	adrp	x1, .L.str.232
+.LBB61_4:
+	adrp	x1, .L.str.239
 	ldr	x0, [x21, #304]
-	add	x1, x1, :lo12:.L.str.232
+	add	x1, x1, :lo12:.L.str.239
 	mov	x2, x20
 	bl	_dev_err
 	mov	x19, #-1
-	b	.LBB60_2
-.LBB60_5:
+	b	.LBB61_2
+.LBB61_5:
 	bl	__stack_chk_fail
-.Lfunc_end60:
-	.size	ebc_debug_level_write, .Lfunc_end60-ebc_debug_level_write
+.Lfunc_end61:
+	.size	ebc_debug_level_write, .Lfunc_end61-ebc_debug_level_write
 
 	.p2align	2
 	.type	ebc_suspend,@function
@@ -13670,21 +13843,21 @@ ebc_suspend:
 	mov	x29, sp
 	ldr	x0, [x19, #16]
 	str	w8, [x19, #2116]
-	cbz	x0, .LBB61_2
+	cbz	x0, .LBB62_2
 	ldr	x8, [x0, #40]
 	blr	x8
-.LBB61_2:
-	adrp	x1, .L.str.258
+.LBB62_2:
+	adrp	x1, .L.str.265
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.258
+	add	x1, x1, :lo12:.L.str.265
 	bl	_dev_info
 	ldr	x19, [sp, #16]
 	mov	w0, wzr
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end61:
-	.size	ebc_suspend, .Lfunc_end61-ebc_suspend
+.Lfunc_end62:
+	.size	ebc_suspend, .Lfunc_end62-ebc_suspend
 
 	.p2align	2
 	.type	ebc_resume,@function
@@ -13695,13 +13868,13 @@ ebc_resume:
 	ldr	x19, [x0, #120]
 	mov	x29, sp
 	ldr	x0, [x19, #16]
-	cbz	x0, .LBB62_2
+	cbz	x0, .LBB63_2
 	ldr	x8, [x0, #48]
 	blr	x8
-.LBB62_2:
-	adrp	x1, .L.str.259
+.LBB63_2:
+	adrp	x1, .L.str.266
 	ldr	x0, [x19, #304]
-	add	x1, x1, :lo12:.L.str.259
+	add	x1, x1, :lo12:.L.str.266
 	str	wzr, [x19, #2116]
 	bl	_dev_info
 	ldr	x19, [sp, #16]
@@ -13709,8 +13882,8 @@ ebc_resume:
 	ldp	x29, x30, [sp], #32
 	ldr	x30, [x18, #-8]!
 	ret
-.Lfunc_end62:
-	.size	ebc_resume, .Lfunc_end62-ebc_resume
+.Lfunc_end63:
+	.size	ebc_resume, .Lfunc_end63-ebc_resume
 
 	.type	ebc_driver,@object
 	.data
@@ -13836,7 +14009,7 @@ ebc_pm:
 
 	.type	.L.str.2,@object
 .L.str.2:
-	.asciz	"10.12"
+	.asciz	"10.13"
 	.size	.L.str.2, 6
 
 	.type	global_ebc,@object
@@ -14552,343 +14725,378 @@ _8_8bit_mask:
 
 	.type	.L.str.130,@object
 .L.str.130:
-	.asciz	"/data/dump/prev_dsp_buf_Y8_%d_%d.yuv"
-	.size	.L.str.130, 37
+	.asciz	"[%s] ebc hw power on res:%d\n"
+	.size	.L.str.130, 29
 
 	.type	.L.str.131,@object
 .L.str.131:
-	.asciz	"/data/dump/curr_dsp_buf_Y8_%d_%d.yuv"
-	.size	.L.str.131, 37
+	.asciz	"POWER"
+	.size	.L.str.131, 6
 
 	.type	.L.str.132,@object
 .L.str.132:
-	.asciz	"/data/dump/auto_image_old_Y8_%d_%d.yuv"
-	.size	.L.str.132, 39
+	.asciz	"[%s] ebc hw power off res:%d\n"
+	.size	.L.str.132, 30
 
 	.type	.L.str.133,@object
 .L.str.133:
-	.asciz	"/data/dump/auto_image_new_Y8_%d_%d.yuv"
-	.size	.L.str.133, 39
+	.asciz	"[%s] lut mode flip buffer\n"
+	.size	.L.str.133, 27
 
 	.type	.L.str.134,@object
 .L.str.134:
-	.asciz	"/data/dump/auto_frame_count_Y8_%d_%d.yuv"
-	.size	.L.str.134, 41
+	.asciz	"FLIP"
+	.size	.L.str.134, 5
 
 	.type	.L.str.135,@object
 .L.str.135:
-	.asciz	"/data/dump/auto_image_ghost_Y8_%d_%d.yuv"
-	.size	.L.str.135, 41
+	.asciz	"/data/dump/lut_buffer_pre_Y8_%d_%d.yuv"
+	.size	.L.str.135, 39
 
 	.type	.L.str.136,@object
 .L.str.136:
-	.asciz	"/data/dump/auto_wf_index_Y8_%d_%d.yuv"
-	.size	.L.str.136, 38
+	.asciz	"/data/dump/lut_buffer_cur_Y8_%d_%d.yuv"
+	.size	.L.str.136, 39
 
 	.type	.L.str.137,@object
 .L.str.137:
-	.asciz	"/data/dump/direct_buffer_Y8_%d_%d.yuv"
-	.size	.L.str.137, 38
+	.asciz	"[%s] lut has diff\n"
+	.size	.L.str.137, 19
 
 	.type	.L.str.138,@object
 .L.str.138:
-	.asciz	"/data/dump/curr_osd_buf_Y8_%d_%d.yuv"
-	.size	.L.str.138, 37
+	.asciz	"\0013Data size %zu is less than 4 bytes\n"
+	.size	.L.str.138, 38
 
 	.type	.L.str.139,@object
 .L.str.139:
-	.asciz	"\0013Data size %zu is less than 4 bytes\n"
-	.size	.L.str.139, 38
+	.asciz	"\0013Failed to open file: %s\n"
+	.size	.L.str.139, 27
 
 	.type	.L.str.140,@object
 .L.str.140:
-	.asciz	"\0013Failed to open file: %s\n"
-	.size	.L.str.140, 27
+	.asciz	"\0013Failed to write to file: %ld\n"
+	.size	.L.str.140, 32
 
 	.type	.L.str.141,@object
 .L.str.141:
-	.asciz	"\0013Failed to write to file: %ld\n"
-	.size	.L.str.141, 32
+	.asciz	"\0013Failed to write index: %ld\n"
+	.size	.L.str.141, 30
 
 	.type	.L.str.142,@object
 .L.str.142:
-	.asciz	"\0013Failed to write index: %ld\n"
-	.size	.L.str.142, 30
+	.asciz	"\0016Successfully wrote %zu bytes to %s\n"
+	.size	.L.str.142, 38
 
 	.type	.L.str.143,@object
 .L.str.143:
-	.asciz	"\0016Successfully wrote %zu bytes to %s\n"
-	.size	.L.str.143, 38
+	.asciz	"[%s] frame count: %d (size: %d) over flow in lut mode\n"
+	.size	.L.str.143, 55
 
 	.type	.L.str.144,@object
 .L.str.144:
-	.asciz	"[%s] ebc hw power on res:%d\n"
-	.size	.L.str.144, 29
+	.asciz	"LUT UPDATE"
+	.size	.L.str.144, 11
 
 	.type	.L.str.145,@object
 .L.str.145:
-	.asciz	"POWER"
-	.size	.L.str.145, 6
+	.asciz	"\001c[%d-->%d]: "
+	.size	.L.str.145, 14
 
 	.type	.L.str.146,@object
 .L.str.146:
-	.asciz	"[%s] ebc hw power off res:%d\n"
-	.size	.L.str.146, 30
+	.asciz	"\001c%d, "
+	.size	.L.str.146, 7
 
 	.type	.L.str.147,@object
 .L.str.147:
-	.asciz	"[%s] lut mode flip buffer\n"
-	.size	.L.str.147, 27
+	.asciz	"\n"
+	.size	.L.str.147, 2
 
 	.type	.L.str.148,@object
 .L.str.148:
-	.asciz	"FLIP"
-	.size	.L.str.148, 5
+	.asciz	"/data/dump/prev_dsp_buf_Y8_%d_%d.yuv"
+	.size	.L.str.148, 37
 
 	.type	.L.str.149,@object
 .L.str.149:
-	.asciz	"Failed to set lut in lut mode:%d\n"
-	.size	.L.str.149, 34
+	.asciz	"/data/dump/curr_dsp_buf_Y8_%d_%d.yuv"
+	.size	.L.str.149, 37
 
 	.type	.L.str.150,@object
 .L.str.150:
-	.asciz	"[%s] update lut in lut mode:%d\n"
-	.size	.L.str.150, 32
+	.asciz	"/data/dump/auto_image_old_Y8_%d_%d.yuv"
+	.size	.L.str.150, 39
 
 	.type	.L.str.151,@object
 .L.str.151:
-	.asciz	"[%s] direct mode flip buffer index: %d\n"
-	.size	.L.str.151, 40
+	.asciz	"/data/dump/auto_image_new_Y8_%d_%d.yuv"
+	.size	.L.str.151, 39
 
 	.type	.L.str.152,@object
 .L.str.152:
-	.asciz	"[%s] Ghost exists, needs to be cleared in fast mode.\n"
-	.size	.L.str.152, 54
+	.asciz	"/data/dump/auto_frame_count_Y8_%d_%d.yuv"
+	.size	.L.str.152, 41
 
 	.type	.L.str.153,@object
 .L.str.153:
-	.asciz	"AUTO UPDATE"
-	.size	.L.str.153, 12
+	.asciz	"/data/dump/auto_image_ghost_Y8_%d_%d.yuv"
+	.size	.L.str.153, 41
 
 	.type	.L.str.154,@object
 .L.str.154:
-	.asciz	"[%s] No new ghost needs to be cleared in fast mode.\n"
-	.size	.L.str.154, 53
+	.asciz	"/data/dump/auto_wf_index_Y8_%d_%d.yuv"
+	.size	.L.str.154, 38
 
 	.type	.L.str.155,@object
 .L.str.155:
-	.asciz	"[%s] No ghost needs to be cleared in fast mode.\n"
-	.size	.L.str.155, 49
+	.asciz	"/data/dump/direct_buffer_Y8_%d_%d.yuv"
+	.size	.L.str.155, 38
 
 	.type	.L.str.156,@object
 .L.str.156:
-	.asciz	"[%s] ebc buffer mode %d not support!\n"
-	.size	.L.str.156, 38
+	.asciz	"/data/dump/curr_osd_buf_Y8_%d_%d.yuv"
+	.size	.L.str.156, 37
 
 	.type	.L.str.157,@object
 .L.str.157:
-	.asciz	"[%s] force temperature = %d\n"
-	.size	.L.str.157, 29
+	.asciz	"[%s] direct mode flip buffer index: %d\n"
+	.size	.L.str.157, 40
 
 	.type	.L.str.158,@object
 .L.str.158:
-	.asciz	"[%s] temperature = %d, out of range0~50 ,use 0 \n"
-	.size	.L.str.158, 49
+	.asciz	"[%s] Ghost exists, needs to be cleared in fast mode.\n"
+	.size	.L.str.158, 54
 
 	.type	.L.str.159,@object
 .L.str.159:
-	.asciz	"[%s] temperature = %d, out of range0~50 ,use 50 \n"
-	.size	.L.str.159, 50
+	.asciz	"AUTO UPDATE"
+	.size	.L.str.159, 12
 
 	.type	.L.str.160,@object
 .L.str.160:
-	.asciz	"[%s] ebc_pmic_read_temp failed, ret = %d, use 25 \n"
-	.size	.L.str.160, 51
+	.asciz	"[%s] No new ghost needs to be cleared in fast mode.\n"
+	.size	.L.str.160, 53
 
 	.type	.L.str.161,@object
 .L.str.161:
-	.asciz	"[%s] overlay_temperature_fix(%d) overflow, use origin temperature(%d)\n"
-	.size	.L.str.161, 71
+	.asciz	"[%s] No ghost needs to be cleared in fast mode.\n"
+	.size	.L.str.161, 49
 
 	.type	.L.str.162,@object
 .L.str.162:
-	.asciz	"[%s] normal_temperature_fix(%d) overflow, use origin temperature(%d)\n"
-	.size	.L.str.162, 70
+	.asciz	"[%s] ebc buffer mode %d not support!\n"
+	.size	.L.str.162, 38
 
 	.type	.L.str.163,@object
 .L.str.163:
-	.asciz	"[%s] lut update use overlay_temperature_fix = %d normal_temperature_fix = %d, origin temperature = %d\n"
-	.size	.L.str.163, 103
+	.asciz	"[%s] force temperature = %d\n"
+	.size	.L.str.163, 29
 
 	.type	.L.str.164,@object
 .L.str.164:
-	.asciz	"[%s] get lut data failed\n"
-	.size	.L.str.164, 26
+	.asciz	"[%s] temperature = %d, out of range0~50 ,use 0 \n"
+	.size	.L.str.164, 49
 
 	.type	.L.str.165,@object
 .L.str.165:
-	.asciz	"[%s] osd lut data update\n"
-	.size	.L.str.165, 26
+	.asciz	"[%s] temperature = %d, out of range0~50 ,use 50 \n"
+	.size	.L.str.165, 50
 
 	.type	.L.str.166,@object
 .L.str.166:
-	.asciz	"[%s] dsp lut data update\n"
-	.size	.L.str.166, 26
+	.asciz	"[%s] ebc_pmic_read_temp failed, ret = %d, use 25 \n"
+	.size	.L.str.166, 51
 
 	.type	.L.str.167,@object
 .L.str.167:
-	.asciz	"[%s] break part or full mode to auto mode\n"
-	.size	.L.str.167, 43
+	.asciz	"[%s] overlay_temperature_fix(%d) overflow, use origin temperature(%d)\n"
+	.size	.L.str.167, 71
 
 	.type	.L.str.168,@object
 .L.str.168:
-	.asciz	"MODE CHANGE"
-	.size	.L.str.168, 12
+	.asciz	"[%s] normal_temperature_fix(%d) overflow, use origin temperature(%d)\n"
+	.size	.L.str.168, 70
 
 	.type	.L.str.169,@object
 .L.str.169:
-	.asciz	"[%s] part or full mode to auto(full) mode\n"
-	.size	.L.str.169, 43
+	.asciz	"[%s] lut update use overlay_temperature_fix = %d normal_temperature_fix = %d, origin temperature = %d\n"
+	.size	.L.str.169, 103
 
 	.type	.L.str.170,@object
 .L.str.170:
-	.asciz	"[%s] part or full mode to auto(%s) mode\n"
-	.size	.L.str.170, 41
+	.asciz	"[%s] get lut data failed\n"
+	.size	.L.str.170, 26
 
 	.type	.L.str.171,@object
 .L.str.171:
-	.asciz	"part"
-	.size	.L.str.171, 5
+	.asciz	"[%s] osd lut data update\n"
+	.size	.L.str.171, 26
 
 	.type	.L.str.172,@object
 .L.str.172:
-	.asciz	"fast"
-	.size	.L.str.172, 5
+	.asciz	"[%s] dsp lut data update\n"
+	.size	.L.str.172, 26
 
 	.type	.L.str.173,@object
 .L.str.173:
-	.asciz	"[%s] overlay osd buffer to auto_image (%d, %d, %d, %d), complete: %s, overlay_enable: %d\n"
-	.size	.L.str.173, 90
+	.asciz	"[%s] break part or full mode to auto mode\n"
+	.size	.L.str.173, 43
 
 	.type	.L.str.174,@object
 .L.str.174:
-	.asciz	"[%s] update fast buffer to auto_image\n"
-	.size	.L.str.174, 39
+	.asciz	"MODE CHANGE"
+	.size	.L.str.174, 12
 
 	.type	.L.str.175,@object
 .L.str.175:
-	.asciz	"[%s] auto(part) mode to part or full mode\n"
+	.asciz	"[%s] part or full mode to auto(full) mode\n"
 	.size	.L.str.175, 43
 
 	.type	.L.str.176,@object
 .L.str.176:
-	.asciz	"[%s] auto(full) mode to part or full mode\n"
-	.size	.L.str.176, 43
+	.asciz	"[%s] part or full mode to auto(%s) mode\n"
+	.size	.L.str.176, 41
 
 	.type	.L.str.177,@object
 .L.str.177:
-	.asciz	"[%s] auto(fast) mode to part or full mode\n"
-	.size	.L.str.177, 43
+	.asciz	"part"
+	.size	.L.str.177, 5
 
 	.type	.L.str.178,@object
 .L.str.178:
-	.asciz	"[%s] update %s buffer to auto_image, complete: %s\n"
-	.size	.L.str.178, 51
+	.asciz	"fast"
+	.size	.L.str.178, 5
 
 	.type	.L.str.179,@object
 .L.str.179:
-	.asciz	"full"
-	.size	.L.str.179, 5
+	.asciz	"[%s] overlay osd buffer to auto_image (%d, %d, %d, %d), complete: %s, overlay_enable: %d\n"
+	.size	.L.str.179, 90
 
 	.type	.L.str.180,@object
 .L.str.180:
-	.asciz	"[%s] transition type = %d, step = %d\n"
-	.size	.L.str.180, 38
+	.asciz	"[%s] update fast buffer to auto_image\n"
+	.size	.L.str.180, 39
 
 	.type	.L.str.181,@object
 .L.str.181:
-	.asciz	"TRANSITION"
-	.size	.L.str.181, 11
+	.asciz	"[%s] auto(part) mode to part or full mode\n"
+	.size	.L.str.181, 43
 
 	.type	.L.str.182,@object
 .L.str.182:
-	.asciz	"ebc"
-	.size	.L.str.182, 4
+	.asciz	"[%s] auto(full) mode to part or full mode\n"
+	.size	.L.str.182, 43
 
 	.type	.L.str.183,@object
 .L.str.183:
-	.asciz	"ulogo_addr="
-	.size	.L.str.183, 12
+	.asciz	"[%s] auto(fast) mode to part or full mode\n"
+	.size	.L.str.183, 43
 
 	.type	.L.str.184,@object
 .L.str.184:
-	.asciz	"klogo_addr="
-	.size	.L.str.184, 12
+	.asciz	"[%s] update %s buffer to auto_image, complete: %s\n"
+	.size	.L.str.184, 51
 
 	.type	.L.str.185,@object
 .L.str.185:
-	.asciz	"memory-region"
-	.size	.L.str.185, 14
+	.asciz	"full"
+	.size	.L.str.185, 5
 
 	.type	.L.str.186,@object
 .L.str.186:
-	.asciz	"Couldn't address to resource for reserved memory\n"
-	.size	.L.str.186, 50
+	.asciz	"[%s] transition type = %d, step = %d\n"
+	.size	.L.str.186, 38
 
 	.type	.L.str.187,@object
 .L.str.187:
-	.asciz	"reserved memory not enough, need 0x%x\n"
-	.size	.L.str.187, 39
+	.asciz	"TRANSITION"
+	.size	.L.str.187, 11
 
 	.type	.L.str.188,@object
 .L.str.188:
-	.asciz	"Couldn't remap for reserved memory\n"
-	.size	.L.str.188, 36
+	.asciz	"[%s] update lut in lut mode\n"
+	.size	.L.str.188, 29
 
 	.type	.L.str.189,@object
 .L.str.189:
-	.asciz	"ulogo_addr=0x%x"
-	.size	.L.str.189, 16
+	.asciz	"ebc"
+	.size	.L.str.189, 4
 
 	.type	.L.str.190,@object
 .L.str.190:
-	.asciz	"have ulogo display, ulogo addr = 0x%x\n"
-	.size	.L.str.190, 39
+	.asciz	"ulogo_addr="
+	.size	.L.str.190, 12
 
 	.type	.L.str.191,@object
 .L.str.191:
-	.asciz	"malloc ulogo buffer failed\n"
-	.size	.L.str.191, 28
+	.asciz	"klogo_addr="
+	.size	.L.str.191, 12
 
 	.type	.L.str.192,@object
 .L.str.192:
-	.asciz	"klogo_addr=0x%x"
-	.size	.L.str.192, 16
+	.asciz	"memory-region"
+	.size	.L.str.192, 14
 
 	.type	.L.str.193,@object
 .L.str.193:
-	.asciz	"need show klogo, klogo addr = 0x%x\n"
-	.size	.L.str.193, 36
+	.asciz	"Couldn't address to resource for reserved memory\n"
+	.size	.L.str.193, 50
 
 	.type	.L.str.194,@object
 .L.str.194:
-	.asciz	"malloc klogo buffer failed\n"
-	.size	.L.str.194, 28
+	.asciz	"reserved memory not enough, need 0x%x\n"
+	.size	.L.str.194, 39
 
 	.type	.L.str.195,@object
 .L.str.195:
-	.asciz	"no uboot logo, panel init\n"
-	.size	.L.str.195, 27
+	.asciz	"Couldn't remap for reserved memory\n"
+	.size	.L.str.195, 36
 
 	.type	.L.str.196,@object
 .L.str.196:
-	.asciz	"ebc_dev_logo"
-	.size	.L.str.196, 13
+	.asciz	"ulogo_addr=0x%x"
+	.size	.L.str.196, 16
 
 	.type	.L.str.197,@object
 .L.str.197:
+	.asciz	"have ulogo display, ulogo addr = 0x%x\n"
+	.size	.L.str.197, 39
+
+	.type	.L.str.198,@object
+.L.str.198:
+	.asciz	"malloc ulogo buffer failed\n"
+	.size	.L.str.198, 28
+
+	.type	.L.str.199,@object
+.L.str.199:
+	.asciz	"klogo_addr=0x%x"
+	.size	.L.str.199, 16
+
+	.type	.L.str.200,@object
+.L.str.200:
+	.asciz	"need show klogo, klogo addr = 0x%x\n"
+	.size	.L.str.200, 36
+
+	.type	.L.str.201,@object
+.L.str.201:
+	.asciz	"malloc klogo buffer failed\n"
+	.size	.L.str.201, 28
+
+	.type	.L.str.202,@object
+.L.str.202:
+	.asciz	"no uboot logo, panel init\n"
+	.size	.L.str.202, 27
+
+	.type	.L.str.203,@object
+.L.str.203:
+	.asciz	"ebc_dev_logo"
+	.size	.L.str.203, 13
+
+	.type	.L.str.204,@object
+.L.str.204:
 	.asciz	"ebc_dev_reset"
-	.size	.L.str.197, 14
+	.size	.L.str.204, 14
 
 	.type	ebc_misc,@object
 	.data
@@ -14896,7 +15104,7 @@ _8_8bit_mask:
 ebc_misc:
 	.word	243
 	.zero	4
-	.xword	.L.str.182
+	.xword	.L.str.189
 	.xword	ebc_ops
 	.zero	16
 	.xword	0
@@ -14912,7 +15120,7 @@ ebc_misc:
 waveform_misc:
 	.word	244
 	.zero	4
-	.xword	.L.str.223
+	.xword	.L.str.230
 	.xword	waveform_ops
 	.zero	16
 	.xword	0
@@ -14928,7 +15136,7 @@ waveform_misc:
 transition_lut_misc:
 	.word	245
 	.zero	4
-	.xword	.L.str.225
+	.xword	.L.str.232
 	.xword	transition_lut_ops
 	.zero	16
 	.xword	0
@@ -14942,7 +15150,7 @@ transition_lut_misc:
 	.type	dev_attr_waveform_version,@object
 	.p2align	3
 dev_attr_waveform_version:
-	.xword	.L.str.227
+	.xword	.L.str.234
 	.hword	292
 	.zero	6
 	.xword	waveform_version_read
@@ -14952,7 +15160,7 @@ dev_attr_waveform_version:
 	.type	dev_attr_pmic_name,@object
 	.p2align	3
 dev_attr_pmic_name:
-	.xword	.L.str.228
+	.xword	.L.str.235
 	.hword	292
 	.zero	6
 	.xword	pmic_name_read
@@ -14962,7 +15170,7 @@ dev_attr_pmic_name:
 	.type	dev_attr_pmic_temp,@object
 	.p2align	3
 dev_attr_pmic_temp:
-	.xword	.L.str.229
+	.xword	.L.str.236
 	.hword	292
 	.zero	6
 	.xword	pmic_temp_read
@@ -14972,7 +15180,7 @@ dev_attr_pmic_temp:
 	.type	dev_attr_pmic_vcom,@object
 	.p2align	3
 dev_attr_pmic_vcom:
-	.xword	.L.str.231
+	.xword	.L.str.238
 	.hword	420
 	.zero	6
 	.xword	pmic_vcom_read
@@ -14982,7 +15190,7 @@ dev_attr_pmic_vcom:
 	.type	dev_attr_ebc_version,@object
 	.p2align	3
 dev_attr_ebc_version:
-	.xword	.L.str.234
+	.xword	.L.str.241
 	.hword	292
 	.zero	6
 	.xword	ebc_version_read
@@ -14992,7 +15200,7 @@ dev_attr_ebc_version:
 	.type	dev_attr_ebc_state,@object
 	.p2align	3
 dev_attr_ebc_state:
-	.xword	.L.str.235
+	.xword	.L.str.242
 	.hword	292
 	.zero	6
 	.xword	ebc_state_read
@@ -15002,7 +15210,7 @@ dev_attr_ebc_state:
 	.type	dev_attr_ebc_buf_state,@object
 	.p2align	3
 dev_attr_ebc_buf_state:
-	.xword	.L.str.240
+	.xword	.L.str.247
 	.hword	420
 	.zero	6
 	.xword	ebc_buf_state_read
@@ -15012,7 +15220,7 @@ dev_attr_ebc_buf_state:
 	.type	dev_attr_auto_frame_state,@object
 	.p2align	3
 dev_attr_auto_frame_state:
-	.xword	.L.str.255
+	.xword	.L.str.262
 	.hword	292
 	.zero	6
 	.xword	auto_frame_state_read
@@ -15022,7 +15230,7 @@ dev_attr_auto_frame_state:
 	.type	dev_attr_ebc_debug_level,@object
 	.p2align	3
 dev_attr_ebc_debug_level:
-	.xword	.L.str.257
+	.xword	.L.str.264
 	.hword	420
 	.zero	6
 	.xword	ebc_debug_level_read
@@ -15069,136 +15277,136 @@ ebc_ops:
 	.xword	0
 	.size	ebc_ops, 272
 
-	.type	.L.str.199,@object
+	.type	.L.str.206,@object
 	.section	.rodata.str1.1,"aMS",@progbits,1
-.L.str.199:
+.L.str.206:
 	.asciz	"%s: argp NULL\n"
-	.size	.L.str.199, 15
+	.size	.L.str.206, 15
 
 	.type	.L__func__.ebc_io_ctl,@object
 .L__func__.ebc_io_ctl:
 	.asciz	"ebc_io_ctl"
 	.size	.L__func__.ebc_io_ctl, 11
 
-	.type	.L.str.200,@object
-.L.str.200:
-	.asciz	"%s\n"
-	.size	.L.str.200, 4
-
-	.type	.L.str.201,@object
-.L.str.201:
-	.asciz	"[%s] EBC_GET_OSD_BUFFER\n"
-	.size	.L.str.201, 25
-
-	.type	.L.str.202,@object
-.L.str.202:
-	.asciz	"IOCTL"
-	.size	.L.str.202, 6
-
-	.type	.L.str.203,@object
-.L.str.203:
-	.asciz	"[%s] EBC_GET_BUFFER\n"
-	.size	.L.str.203, 21
-
-	.type	.L.str.204,@object
-.L.str.204:
-	.asciz	"[%s] EBC_SEND_BUFFER\n"
-	.size	.L.str.204, 22
-
-	.type	.L.str.205,@object
-.L.str.205:
-	.asciz	"[%s] EBC_SEND_OSD_BUFFER\n"
-	.size	.L.str.205, 26
-
-	.type	.L.str.206,@object
-.L.str.206:
-	.asciz	"EBC_GET_BUFFER_INFO failed\n"
-	.size	.L.str.206, 28
-
 	.type	.L.str.207,@object
 .L.str.207:
-	.asciz	"[%s] EBC_FB_BLANK\n"
-	.size	.L.str.207, 19
+	.asciz	"%s\n"
+	.size	.L.str.207, 4
 
 	.type	.L.str.208,@object
 .L.str.208:
-	.asciz	"[%s] EBC_FB_UNBLANK\n"
-	.size	.L.str.208, 21
+	.asciz	"[%s] EBC_GET_OSD_BUFFER\n"
+	.size	.L.str.208, 25
 
 	.type	.L.str.209,@object
 .L.str.209:
-	.asciz	"[%s] EBC_BW_REPAIR_SPEED = %d\n"
-	.size	.L.str.209, 31
+	.asciz	"IOCTL"
+	.size	.L.str.209, 6
 
 	.type	.L.str.210,@object
 .L.str.210:
-	.asciz	"[%s] EBC_BW_BALANCE_CTL = %d\n"
-	.size	.L.str.210, 30
+	.asciz	"[%s] EBC_GET_BUFFER\n"
+	.size	.L.str.210, 21
 
 	.type	.L.str.211,@object
 .L.str.211:
-	.asciz	"[%s] EBC_BW_GHOST_RM_LEVEL = %d\n"
-	.size	.L.str.211, 33
+	.asciz	"[%s] EBC_SEND_BUFFER\n"
+	.size	.L.str.211, 22
 
 	.type	.L.str.212,@object
 .L.str.212:
-	.asciz	"[%s] EBC_BW_GHOST_RM_TYPE = %d\n"
-	.size	.L.str.212, 32
+	.asciz	"[%s] EBC_SEND_OSD_BUFFER\n"
+	.size	.L.str.212, 26
 
 	.type	.L.str.213,@object
 .L.str.213:
-	.asciz	"[%s] EBC_SET_TRANSITION_WIDTH = %d\n"
-	.size	.L.str.213, 36
+	.asciz	"EBC_GET_BUFFER_INFO failed\n"
+	.size	.L.str.213, 28
 
 	.type	.L.str.214,@object
 .L.str.214:
-	.asciz	"[%s] EBC_SET_TRANSITION_TYPE = %d\n"
-	.size	.L.str.214, 35
+	.asciz	"[%s] EBC_FB_BLANK\n"
+	.size	.L.str.214, 19
 
 	.type	.L.str.215,@object
 .L.str.215:
-	.asciz	"[%s] EBC_SET_FORCE_TEMPERATURE = %d\n"
-	.size	.L.str.215, 37
+	.asciz	"[%s] EBC_FB_UNBLANK\n"
+	.size	.L.str.215, 21
 
 	.type	.L.str.216,@object
 .L.str.216:
-	.asciz	"[%s] EBC_ENABLE_WAVEFORM_FIX = %d\n"
-	.size	.L.str.216, 35
+	.asciz	"[%s] EBC_BW_REPAIR_SPEED = %d\n"
+	.size	.L.str.216, 31
 
 	.type	.L.str.217,@object
 .L.str.217:
-	.asciz	"[%s] EBC_SET_REGAL_TYPE = %d\n"
+	.asciz	"[%s] EBC_BW_BALANCE_CTL = %d\n"
 	.size	.L.str.217, 30
 
 	.type	.L.str.218,@object
 .L.str.218:
-	.asciz	"[%s] EBC_FORCE_FULL_USE_REGAL = %d\n"
-	.size	.L.str.218, 36
+	.asciz	"[%s] EBC_BW_GHOST_RM_LEVEL = %d\n"
+	.size	.L.str.218, 33
 
 	.type	.L.str.219,@object
 .L.str.219:
-	.asciz	"[%s] EBC_ENABLE_OVERLAY, overlay_enable_control = %d\n"
-	.size	.L.str.219, 54
+	.asciz	"[%s] EBC_BW_GHOST_RM_TYPE = %d\n"
+	.size	.L.str.219, 32
 
 	.type	.L.str.220,@object
 .L.str.220:
-	.asciz	"[%s] EBC_DISABLE_OVERLAY, overlay_enable_control = %d\n"
-	.size	.L.str.220, 55
+	.asciz	"[%s] EBC_SET_TRANSITION_WIDTH = %d\n"
+	.size	.L.str.220, 36
 
 	.type	.L.str.221,@object
 .L.str.221:
-	.asciz	"[%s] EBC_PEN_PROXIMITY = %d, overlay_enable_control = %d\n"
-	.size	.L.str.221, 58
+	.asciz	"[%s] EBC_SET_TRANSITION_TYPE = %d\n"
+	.size	.L.str.221, 35
 
 	.type	.L.str.222,@object
 .L.str.222:
-	.asciz	"%s: unknown cmd\n"
-	.size	.L.str.222, 17
+	.asciz	"[%s] EBC_SET_FORCE_TEMPERATURE = %d\n"
+	.size	.L.str.222, 37
 
 	.type	.L.str.223,@object
 .L.str.223:
+	.asciz	"[%s] EBC_ENABLE_WAVEFORM_FIX = %d\n"
+	.size	.L.str.223, 35
+
+	.type	.L.str.224,@object
+.L.str.224:
+	.asciz	"[%s] EBC_SET_REGAL_TYPE = %d\n"
+	.size	.L.str.224, 30
+
+	.type	.L.str.225,@object
+.L.str.225:
+	.asciz	"[%s] EBC_FORCE_FULL_USE_REGAL = %d\n"
+	.size	.L.str.225, 36
+
+	.type	.L.str.226,@object
+.L.str.226:
+	.asciz	"[%s] EBC_ENABLE_OVERLAY, overlay_enable_control = %d\n"
+	.size	.L.str.226, 54
+
+	.type	.L.str.227,@object
+.L.str.227:
+	.asciz	"[%s] EBC_DISABLE_OVERLAY, overlay_enable_control = %d\n"
+	.size	.L.str.227, 55
+
+	.type	.L.str.228,@object
+.L.str.228:
+	.asciz	"[%s] EBC_PEN_PROXIMITY = %d, overlay_enable_control = %d\n"
+	.size	.L.str.228, 58
+
+	.type	.L.str.229,@object
+.L.str.229:
+	.asciz	"%s: unknown cmd\n"
+	.size	.L.str.229, 17
+
+	.type	.L.str.230,@object
+.L.str.230:
 	.asciz	"waveform"
-	.size	.L.str.223, 9
+	.size	.L.str.230, 9
 
 	.type	waveform_ops,@object
 	.section	.rodata,"a",@progbits
@@ -15240,11 +15448,11 @@ waveform_ops:
 	.xword	0
 	.size	waveform_ops, 272
 
-	.type	.L.str.225,@object
+	.type	.L.str.232,@object
 	.section	.rodata.str1.1,"aMS",@progbits,1
-.L.str.225:
+.L.str.232:
 	.asciz	"transition_lut"
-	.size	.L.str.225, 15
+	.size	.L.str.232, 15
 
 	.type	transition_lut_ops,@object
 	.section	.rodata,"a",@progbits
@@ -15305,87 +15513,87 @@ transition_lut_vm_ops:
 	.xword	0
 	.size	transition_lut_vm_ops, 112
 
-	.type	.L.str.227,@object
-	.section	.rodata.str1.1,"aMS",@progbits,1
-.L.str.227:
-	.asciz	"waveform_version"
-	.size	.L.str.227, 17
-
-	.type	.L.str.228,@object
-.L.str.228:
-	.asciz	"pmic_name"
-	.size	.L.str.228, 10
-
-	.type	.L.str.229,@object
-.L.str.229:
-	.asciz	"pmic_temp"
-	.size	.L.str.229, 10
-
-	.type	.L.str.230,@object
-.L.str.230:
-	.asciz	"%d\n"
-	.size	.L.str.230, 4
-
-	.type	.L.str.231,@object
-.L.str.231:
-	.asciz	"pmic_vcom"
-	.size	.L.str.231, 10
-
-	.type	.L.str.232,@object
-.L.str.232:
-	.asciz	"invalid value = %s\n"
-	.size	.L.str.232, 20
-
-	.type	.L.str.233,@object
-.L.str.233:
-	.asciz	"set vcom value failed\n"
-	.size	.L.str.233, 23
-
 	.type	.L.str.234,@object
+	.section	.rodata.str1.1,"aMS",@progbits,1
 .L.str.234:
-	.asciz	"ebc_version"
-	.size	.L.str.234, 12
+	.asciz	"waveform_version"
+	.size	.L.str.234, 17
 
 	.type	.L.str.235,@object
 .L.str.235:
-	.asciz	"ebc_state"
+	.asciz	"pmic_name"
 	.size	.L.str.235, 10
 
 	.type	.L.str.236,@object
 .L.str.236:
-	.asciz	"wake_lock: %d\n"
-	.size	.L.str.236, 15
+	.asciz	"pmic_temp"
+	.size	.L.str.236, 10
 
 	.type	.L.str.237,@object
 .L.str.237:
-	.asciz	"app_enable_overlay: %d\n"
-	.size	.L.str.237, 24
+	.asciz	"%d\n"
+	.size	.L.str.237, 4
 
 	.type	.L.str.238,@object
 .L.str.238:
-	.asciz	"overlay_enable: %d\n"
-	.size	.L.str.238, 20
+	.asciz	"pmic_vcom"
+	.size	.L.str.238, 10
 
 	.type	.L.str.239,@object
 .L.str.239:
-	.asciz	"auto_refresh_done: %d\n"
-	.size	.L.str.239, 23
+	.asciz	"invalid value = %s\n"
+	.size	.L.str.239, 20
 
 	.type	.L.str.240,@object
 .L.str.240:
-	.asciz	"ebc_buf_state"
-	.size	.L.str.240, 14
+	.asciz	"set vcom value failed\n"
+	.size	.L.str.240, 23
 
 	.type	.L.str.241,@object
 .L.str.241:
+	.asciz	"ebc_version"
+	.size	.L.str.241, 12
+
+	.type	.L.str.242,@object
+.L.str.242:
+	.asciz	"ebc_state"
+	.size	.L.str.242, 10
+
+	.type	.L.str.243,@object
+.L.str.243:
+	.asciz	"wake_lock: %d\n"
+	.size	.L.str.243, 15
+
+	.type	.L.str.244,@object
+.L.str.244:
+	.asciz	"app_enable_overlay: %d\n"
+	.size	.L.str.244, 24
+
+	.type	.L.str.245,@object
+.L.str.245:
+	.asciz	"overlay_enable: %d\n"
+	.size	.L.str.245, 20
+
+	.type	.L.str.246,@object
+.L.str.246:
+	.asciz	"auto_refresh_done: %d\n"
+	.size	.L.str.246, 23
+
+	.type	.L.str.247,@object
+.L.str.247:
+	.asciz	"ebc_buf_state"
+	.size	.L.str.247, 14
+
+	.type	.L.str.248,@object
+.L.str.248:
 	.asciz	"603893"
-	.size	.L.str.241, 7
+	.size	.L.str.248, 7
 
 	.type	dev_attr_dump_buffer,@object
 	.data
 	.p2align	3
 dev_attr_dump_buffer:
-	.xword	.L.str.242
+	.xword	.L.str.249
 	.hword	128
 	.zero	6
 	.xword	0
@@ -15395,7 +15603,7 @@ dev_attr_dump_buffer:
 	.type	dev_attr_force_overlay,@object
 	.p2align	3
 dev_attr_force_overlay:
-	.xword	.L.str.243
+	.xword	.L.str.250
 	.hword	128
 	.zero	6
 	.xword	0
@@ -15405,7 +15613,7 @@ dev_attr_force_overlay:
 	.type	dev_attr_wf_data,@object
 	.p2align	3
 dev_attr_wf_data:
-	.xword	.L.str.244
+	.xword	.L.str.251
 	.hword	128
 	.zero	6
 	.xword	0
@@ -15415,7 +15623,7 @@ dev_attr_wf_data:
 	.type	dev_attr_overlay_wf_data,@object
 	.p2align	3
 dev_attr_overlay_wf_data:
-	.xword	.L.str.248
+	.xword	.L.str.255
 	.hword	128
 	.zero	6
 	.xword	0
@@ -15425,119 +15633,119 @@ dev_attr_overlay_wf_data:
 	.type	dev_attr_ori_wf_data,@object
 	.p2align	3
 dev_attr_ori_wf_data:
-	.xword	.L.str.249
+	.xword	.L.str.256
 	.hword	128
 	.zero	6
 	.xword	0
 	.xword	ori_wf_data_write
 	.size	dev_attr_ori_wf_data, 32
 
-	.type	.L.str.242,@object
-	.section	.rodata.str1.1,"aMS",@progbits,1
-.L.str.242:
-	.asciz	"dump_buffer"
-	.size	.L.str.242, 12
-
-	.type	.L.str.243,@object
-.L.str.243:
-	.asciz	"force_overlay"
-	.size	.L.str.243, 14
-
-	.type	.L.str.244,@object
-.L.str.244:
-	.asciz	"wf_data"
-	.size	.L.str.244, 8
-
-	.type	.L.str.245,@object
-.L.str.245:
-	.asciz	"lutdata: %d frames\n"
-	.size	.L.str.245, 20
-
-	.type	.L.str.246,@object
-.L.str.246:
-	.asciz	"[%d-->%d]: \n"
-	.size	.L.str.246, 13
-
-	.type	.L.str.247,@object
-.L.str.247:
-	.asciz	"\001c\0017%d, "
-	.size	.L.str.247, 9
-
-	.type	.L.str.248,@object
-.L.str.248:
-	.asciz	"overlay_wf_data"
-	.size	.L.str.248, 16
-
 	.type	.L.str.249,@object
+	.section	.rodata.str1.1,"aMS",@progbits,1
 .L.str.249:
-	.asciz	"ori_wf_data"
+	.asciz	"dump_buffer"
 	.size	.L.str.249, 12
 
 	.type	.L.str.250,@object
 .L.str.250:
-	.asciz	"malloc wf_table buffer failed\n"
-	.size	.L.str.250, 31
+	.asciz	"force_overlay"
+	.size	.L.str.250, 14
 
 	.type	.L.str.251,@object
 .L.str.251:
-	.asciz	"603893 %d %d"
-	.size	.L.str.251, 13
+	.asciz	"wf_data"
+	.size	.L.str.251, 8
 
 	.type	.L.str.252,@object
 .L.str.252:
+	.asciz	"lutdata: %d frames\n"
+	.size	.L.str.252, 20
+
+	.type	.L.str.253,@object
+.L.str.253:
+	.asciz	"[%d-->%d]: \n"
+	.size	.L.str.253, 13
+
+	.type	.L.str.254,@object
+.L.str.254:
+	.asciz	"\001c\0017%d, "
+	.size	.L.str.254, 9
+
+	.type	.L.str.255,@object
+.L.str.255:
+	.asciz	"overlay_wf_data"
+	.size	.L.str.255, 16
+
+	.type	.L.str.256,@object
+.L.str.256:
+	.asciz	"ori_wf_data"
+	.size	.L.str.256, 12
+
+	.type	.L.str.257,@object
+.L.str.257:
+	.asciz	"malloc wf_table buffer failed\n"
+	.size	.L.str.257, 31
+
+	.type	.L.str.258,@object
+.L.str.258:
+	.asciz	"603893 %d %d"
+	.size	.L.str.258, 13
+
+	.type	.L.str.259,@object
+.L.str.259:
 	.asciz	"%s: wf mode %d on temp %d\n"
-	.size	.L.str.252, 27
+	.size	.L.str.259, 27
 
 	.type	.L__func__.ori_wf_data_write,@object
 .L__func__.ori_wf_data_write:
 	.asciz	"ori_wf_data_write"
 	.size	.L__func__.ori_wf_data_write, 18
 
-	.type	.L.str.253,@object
-.L.str.253:
+	.type	.L.str.260,@object
+.L.str.260:
 	.asciz	"%s: err code\n"
-	.size	.L.str.253, 14
+	.size	.L.str.260, 14
 
-	.type	.L.str.254,@object
-.L.str.254:
+	.type	.L.str.261,@object
+.L.str.261:
 	.asciz	"%s: err lut_type or temp\n"
-	.size	.L.str.254, 26
+	.size	.L.str.261, 26
 
-	.type	.L.str.255,@object
-.L.str.255:
+	.type	.L.str.262,@object
+.L.str.262:
 	.asciz	"auto_frame_state"
-	.size	.L.str.255, 17
+	.size	.L.str.262, 17
 
-	.type	.L.str.256,@object
-.L.str.256:
+	.type	.L.str.263,@object
+.L.str.263:
 	.asciz	"0\n"
-	.size	.L.str.256, 3
+	.size	.L.str.263, 3
 
-	.type	.L.str.257,@object
-.L.str.257:
+	.type	.L.str.264,@object
+.L.str.264:
 	.asciz	"ebc_debug_level"
-	.size	.L.str.257, 16
+	.size	.L.str.264, 16
 
-	.type	.L.str.258,@object
-.L.str.258:
+	.type	.L.str.265,@object
+.L.str.265:
 	.asciz	"device suspend\n"
-	.size	.L.str.258, 16
+	.size	.L.str.265, 16
 
-	.type	.L.str.259,@object
-.L.str.259:
+	.type	.L.str.266,@object
+.L.str.266:
 	.asciz	"device resume\n"
-	.size	.L.str.259, 15
+	.size	.L.str.266, 15
 
-	.type	.Lswitch.table.ebc_probe.261,@object
+	.type	.Lswitch.table.ebc_probe.268,@object
 	.section	.rodata,"a",@progbits
 	.p2align	2
-.Lswitch.table.ebc_probe.261:
+.Lswitch.table.ebc_probe.268:
 	.word	3566
 	.word	3576
 	.word	3572
 	.word	3506
 	.word	3326
-	.size	.Lswitch.table.ebc_probe.261, 20
+	.size	.Lswitch.table.ebc_probe.268, 20
 
 	.type	.Lswitch.table.get_ebc_mode_and_fix_buf_mode,@object
 	.p2align	2
