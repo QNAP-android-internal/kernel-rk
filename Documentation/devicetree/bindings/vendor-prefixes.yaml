@@ -883,6 +883,8 @@ patternProperties:
     description: Netron DY
   "^netronix,.*":
     description: Netronix, Inc.
+  "^netsol,.*":
+    description: Netsol Corporation
   "^netxeon,.*":
     description: Shenzhen Netxeon Technology CO., LTD
   "^neweast,.*":
