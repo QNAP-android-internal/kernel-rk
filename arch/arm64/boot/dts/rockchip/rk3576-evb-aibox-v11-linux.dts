@@ -116,23 +116,14 @@
 	gpio = <&gpio0 RK_PD2 GPIO_ACTIVE_HIGH>;
 };
 
-/* 1. RK1828 RST signals moved to pmuio domain, default GPIO control */
-&pcie0 {
-	reset-gpios = <&gpio0 RK_PD3 GPIO_ACTIVE_LOW>;
-};
-
-&pcie1 {
-	reset-gpios = <&gpio0 RK_PC4 GPIO_ACTIVE_LOW>;
-};
-
-/* 2. Add UART1_M1 pin header for MOS multi-system debug */
+/* 1. Add UART1_M1 pin header for MOS multi-system debug */
 &uart1 {
 	status = "okay";
 	pinctrl-names = "default";
 	pinctrl-0 = <&uart1m1_xfer>;
 };
 
-/* 3. Deserializer PWDNB changed to GPIO2_D6 / GPIO2_D7 */
+/* 2. Deserializer PWDNB changed to GPIO2_D6 / GPIO2_D7 */
 &max96712_dphy0_pwdn_regulator {
 	gpio = <&gpio2 RK_PD6 GPIO_ACTIVE_HIGH>;
 };
@@ -141,32 +132,13 @@
 	gpio = <&gpio2 RK_PD7 GPIO_ACTIVE_HIGH>;
 };
 
-/* 4. Headphone detection changed to GPIO2_D1 */
+/* 3. Headphone detection changed to GPIO2_D1 */
 &rk730_sound {
 	hp-det-gpio = <&gpio2 RK_PD1 GPIO_ACTIVE_LOW>;
 };
 
-/* 5. Update pinctrl for V11 board */
+/* 4. Update pinctrl for V11 board */
 &pinctrl {
-	/* RK1828 RST moved to pmuio */
-	rk182x {
-		rk182x_rst: rk182x-rst {
-			rockchip,pins = <0 RK_PD3 RK_FUNC_GPIO &pcfg_pull_none>;
-		};
-
-		pcie0_perstn_a: pcie0-perstn-a {
-			rockchip,pins = <0 RK_PD3 RK_FUNC_GPIO &pcfg_pull_up>;
-		};
-
-		rk182x_b_rst: rk182x-b-rst {
-			rockchip,pins = <0 RK_PC4 RK_FUNC_GPIO &pcfg_pull_none>;
-		};
-
-		pcie1_perstn_a: pcie1-perstn-a {
-			rockchip,pins = <0 RK_PC4 RK_FUNC_GPIO &pcfg_pull_up>;
-		};
-	};
-
 	/* Headphone detection pin */
 	headphone {
 		hp_det: hp-det {
@@ -192,7 +164,7 @@
 	};
 };
 
-/* 6. Add FSYNC to deserializer pinctrl groups */
+/* 5. Add FSYNC to deserializer pinctrl groups */
 &max96712_dphy0 {
 	pinctrl-0 = <&max96712_dphy0_errb>, <&max96712_dphy0_lock>, <&max96712_dphy0_fsync>;
 };
