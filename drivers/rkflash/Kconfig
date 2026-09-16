@@ -87,7 +87,7 @@ config RK_SFC_NOR_MTD
 config RK_SPI_FLASH_AUTO_MERGE
 	bool "SPI flash auto merge two flash in one"
 	default n
-	depends on RK_SFC_NOR_MTD && !SPI_ROCKCHIP_SFC
+	depends on (RK_SFC_NOR_MTD || RK_SFC_NAND_MTD) && !SPI_ROCKCHIP_SFC
 	help
 	  Enable the auto merge the two SPI flash in one.
 

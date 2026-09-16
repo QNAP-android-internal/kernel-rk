@@ -215,6 +215,7 @@ static struct nand_info spi_nand_tbl[] = {
 static struct nand_info *p_nand_info;
 static u32 *gp_page_buf;
 static struct SFNAND_DEV sfc_nand_dev;
+static u8 cur_cs;
 
 static struct nand_info *sfc_nand_get_info(u8 *nand_id)
 {
@@ -241,6 +242,7 @@ static int sfc_nand_write_en(void)
 
 	op.sfcmd.d32 = 0;
 	op.sfcmd.b.cmd = CMD_WRITE_EN;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
 
@@ -274,6 +276,7 @@ static int sfc_nand_read_feature(u8 addr, u8 *data)
 	op.sfcmd.d32 = 0;
 	op.sfcmd.b.cmd = 0x0F;
 	op.sfcmd.b.addrbits = SFC_ADDR_XBITS;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
 	op.sfctrl.b.addrbits = 8;
@@ -299,6 +302,7 @@ static int sfc_nand_write_feature(u32 addr, u8 status)
 	op.sfcmd.b.cmd = 0x1F;
 	op.sfcmd.b.addrbits = SFC_ADDR_XBITS;
 	op.sfcmd.b.rw = SFC_WRITE;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
 	op.sfctrl.b.addrbits = 8;
@@ -780,11 +784,17 @@ u32 sfc_nand_erase_block(u8 cs, u32 addr)
 	struct rk_sfc_op op;
 	u8 status;
 
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	cur_cs = (addr >= sfc_nand_dev.capacity / sfc_nand_dev.page_size) ? 1 : 0;
+	addr -= cur_cs * sfc_nand_dev.capacity / sfc_nand_dev.page_size;
+#endif
+
 	rkflash_print_dio("%s %x\n", __func__, addr);
 	op.sfcmd.d32 = 0;
 	op.sfcmd.b.cmd = 0xd8;
 	op.sfcmd.b.addrbits = SFC_ADDR_24BITS;
 	op.sfcmd.b.rw = SFC_WRITE;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
 
@@ -807,14 +817,29 @@ static u32 sfc_nand_read_cache(u32 row, u32 *p_page_buf, u32 column, u32 len)
 	int ret;
 	u32 plane;
 	struct rk_sfc_op op;
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	u8 page_read_cmd, read_lines;
+
+	if (cur_cs) {
+		page_read_cmd = sfc_nand_dev.page_read_cmd_cs1;
+		read_lines = sfc_nand_dev.read_lines_cs1;
+	} else {
+		page_read_cmd = sfc_nand_dev.page_read_cmd;
+		read_lines = sfc_nand_dev.read_lines;
+	}
+#else
+	u8 page_read_cmd = sfc_nand_dev.page_read_cmd;
+	u8 read_lines = sfc_nand_dev.read_lines;
+#endif
 
 	op.sfcmd.d32 = 0;
-	op.sfcmd.b.cmd = sfc_nand_dev.page_read_cmd;
+	op.sfcmd.b.cmd = page_read_cmd;
 	op.sfcmd.b.addrbits = SFC_ADDR_XBITS;
 	op.sfcmd.b.dummybits = 8;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
-	op.sfctrl.b.datalines = sfc_nand_dev.read_lines;
+	op.sfctrl.b.datalines = read_lines;
 	op.sfctrl.b.addrbits = 16;
 
 	plane = p_nand_info->plane_per_die == 2 ? ((row >> 6) & 0x1) << 12 : 0;
@@ -834,22 +859,40 @@ u32 sfc_nand_prog_page_raw(u8 cs, u32 addr, u32 *p_page_buf)
 	u8 status;
 	u32 page_size = SFC_NAND_SECTOR_FULL_SIZE * p_nand_info->sec_per_page;
 	u32 data_area_size = SFC_NAND_SECTOR_SIZE * p_nand_info->sec_per_page;
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	u8 page_prog_cmd, prog_lines;
+
+	cur_cs = (addr >= sfc_nand_dev.capacity / sfc_nand_dev.page_size) ? 1 : 0;
+	addr -= cur_cs * sfc_nand_dev.capacity / sfc_nand_dev.page_size;
+
+	if (cur_cs) {
+		page_prog_cmd = sfc_nand_dev.page_prog_cmd_cs1;
+		prog_lines = sfc_nand_dev.prog_lines_cs1;
+	} else {
+		page_prog_cmd = sfc_nand_dev.page_prog_cmd;
+		prog_lines = sfc_nand_dev.prog_lines;
+	}
+#else
+	u8 page_prog_cmd = sfc_nand_dev.page_prog_cmd;
+	u8 prog_lines = sfc_nand_dev.prog_lines;
+#endif
 
 	rkflash_print_dio("%s %x %x\n", __func__, addr, p_page_buf[0]);
 	sfc_nand_write_en();
 
-	if (sfc_nand_dev.prog_lines == DATA_LINES_X4 &&
+	if (prog_lines == DATA_LINES_X4 &&
 	    p_nand_info->feature & FEA_SOFT_QOP_BIT &&
 	    sfc_get_version() < SFC_VER_3)
 		sfc_nand_rw_preset();
 
 	op.sfcmd.d32 = 0;
-	op.sfcmd.b.cmd = sfc_nand_dev.page_prog_cmd;
+	op.sfcmd.b.cmd = page_prog_cmd;
 	op.sfcmd.b.addrbits = SFC_ADDR_XBITS;
 	op.sfcmd.b.rw = SFC_WRITE;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
-	op.sfctrl.b.datalines = sfc_nand_dev.prog_lines;
+	op.sfctrl.b.datalines = prog_lines;
 	op.sfctrl.b.addrbits = 16;
 	op.sfctrl.b.enbledma = 0;
 	plane = p_nand_info->plane_per_die == 2 ? ((addr >> 6) & 0x1) << 12 : 0;
@@ -874,6 +917,7 @@ u32 sfc_nand_prog_page_raw(u8 cs, u32 addr, u32 *p_page_buf)
 	op.sfcmd.b.cmd = 0x10;
 	op.sfcmd.b.addrbits = SFC_ADDR_24BITS;
 	op.sfcmd.b.rw = SFC_WRITE;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
 	ret = sfc_request(&op, addr, p_page_buf, 0);
@@ -918,34 +962,56 @@ u32 sfc_nand_read(u32 row, u32 *p_page_buf, u32 column, u32 len)
 	struct rk_sfc_op op;
 	u32 ecc_result;
 	u8 status;
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	u8 page_read_cmd, read_lines, manufacturer;
+
+	cur_cs = (row >= sfc_nand_dev.capacity / sfc_nand_dev.page_size) ? 1 : 0;
+	row -= cur_cs * sfc_nand_dev.capacity / sfc_nand_dev.page_size;
+
+	if (cur_cs) {
+		page_read_cmd = sfc_nand_dev.page_read_cmd_cs1;
+		read_lines = sfc_nand_dev.read_lines_cs1;
+		manufacturer = sfc_nand_dev.manufacturer_cs1;
+	} else {
+		page_read_cmd = sfc_nand_dev.page_read_cmd;
+		read_lines = sfc_nand_dev.read_lines;
+		manufacturer = sfc_nand_dev.manufacturer;
+	}
+#else
+	u8 page_read_cmd = sfc_nand_dev.page_read_cmd;
+	u8 read_lines = sfc_nand_dev.read_lines;
+	u8 manufacturer = sfc_nand_dev.manufacturer;
+#endif
 
 	op.sfcmd.d32 = 0;
 	op.sfcmd.b.cmd = 0x13;
 	op.sfcmd.b.rw = SFC_WRITE;
 	op.sfcmd.b.addrbits = SFC_ADDR_24BITS;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
 
 	sfc_request(&op, row, p_page_buf, 0);
 
-	if (sfc_nand_dev.read_lines == DATA_LINES_X4 &&
+	if (read_lines == DATA_LINES_X4 &&
 	    p_nand_info->feature & FEA_SOFT_QOP_BIT &&
 	    sfc_get_version() < SFC_VER_3)
 		sfc_nand_rw_preset();
 
 	sfc_nand_wait_busy_sleep(&status, 1000 * 1000, 50);
-	if (sfc_nand_dev.manufacturer == 0x01 && status)
+	if (manufacturer == 0x01 && status)
 		sfc_nand_wait_busy_sleep(&status, 1000 * 1000, 50);
 
 	ecc_result = p_nand_info->ecc_status();
 
 	op.sfcmd.d32 = 0;
-	op.sfcmd.b.cmd = sfc_nand_dev.page_read_cmd;
+	op.sfcmd.b.cmd = page_read_cmd;
 	op.sfcmd.b.addrbits = SFC_ADDR_XBITS;
 	op.sfcmd.b.dummybits = 8;
+	op.sfcmd.b.cs = cur_cs;
 
 	op.sfctrl.d32 = 0;
-	op.sfctrl.b.datalines = sfc_nand_dev.read_lines;
+	op.sfctrl.b.datalines = read_lines;
 	op.sfctrl.b.addrbits = 16;
 	op.sfctrl.b.enbledma = 0;
 
@@ -1136,6 +1202,103 @@ static int sfc_nand_enable_QE(void)
 	return sfc_nand_write_feature(0xB0, status);
 }
 
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+int sfc_nand_read_id_cs1(u8 *data)
+{
+	int ret;
+	struct rk_sfc_op op;
+
+	op.sfcmd.d32 = 0;
+	op.sfcmd.b.cmd = CMD_READ_JEDECID;
+	op.sfcmd.b.addrbits = SFC_ADDR_XBITS;
+	op.sfcmd.b.cs = 1;
+
+	op.sfctrl.d32 = 0;
+	op.sfctrl.b.addrbits = 8;
+
+	ret = sfc_request(&op, 0, data, 3);
+
+	return ret;
+}
+
+u32 sfc_nand_init_cs1(void)
+{
+	u8 id_byte[8];
+	struct nand_info *p_cs1_nand_info;
+
+	sfc_nand_read_id_cs1(id_byte);
+	rkflash_print_error("sfc_nand cs1 id: %x %x %x\n",
+			    id_byte[0], id_byte[1], id_byte[2]);
+
+	if (id_byte[0] == 0xFF || id_byte[0] == 0x00) {
+		sfc_nand_dev.capacity_cs1 = 0;
+		rkflash_print_error("cs1 not exist\n");
+		return (u32)FTL_NO_FLASH;
+	}
+
+	p_cs1_nand_info = sfc_nand_get_info(id_byte);
+
+	if (!p_cs1_nand_info) {
+		pr_err("The cs1 device not support yet!\n");
+		sfc_nand_dev.capacity_cs1 = 0;
+
+		return (u32)FTL_UNSUPPORTED_FLASH;
+	}
+
+	/*
+	 * The io path shares p_nand_info geometry between cs0 and cs1,
+	 * so cs1 must match cs0 except for the density, otherwise
+	 * disable cs1 and fall back to cs0 only.
+	 */
+	if (p_cs1_nand_info->sec_per_page != p_nand_info->sec_per_page ||
+	    p_cs1_nand_info->page_per_blk != p_nand_info->page_per_blk ||
+	    p_cs1_nand_info->plane_per_die != p_nand_info->plane_per_die ||
+	    p_cs1_nand_info->ecc_status != p_nand_info->ecc_status ||
+	    memcmp(&p_cs1_nand_info->meta, &p_nand_info->meta,
+		   sizeof(p_cs1_nand_info->meta))) {
+		pr_err("The cs1 geometry mismatch with cs0!\n");
+		sfc_nand_dev.capacity_cs1 = 0;
+
+		return (u32)FTL_UNSUPPORTED_FLASH;
+	}
+
+	sfc_nand_dev.manufacturer_cs1 = id_byte[0];
+	sfc_nand_dev.mem_type_cs1 = id_byte[1];
+	sfc_nand_dev.capacity_cs1 = 1 << p_cs1_nand_info->density;
+
+	/* disable block lock */
+	sfc_nand_write_feature(0xA0, 0);
+
+	sfc_nand_dev.read_lines_cs1 = DATA_LINES_X1;
+	sfc_nand_dev.prog_lines_cs1 = DATA_LINES_X1;
+	sfc_nand_dev.page_read_cmd_cs1 = 0x03;
+	sfc_nand_dev.page_prog_cmd_cs1 = 0x02;
+
+	if (p_cs1_nand_info->feature & FEA_4BIT_READ) {
+		if ((p_cs1_nand_info->has_qe_bits &&
+		     sfc_nand_enable_QE() == SFC_OK) ||
+		    !p_cs1_nand_info->has_qe_bits) {
+			sfc_nand_dev.read_lines_cs1 = DATA_LINES_X4;
+			sfc_nand_dev.page_read_cmd_cs1 = 0x6b;
+		}
+	}
+
+	if (p_cs1_nand_info->feature & FEA_4BIT_PROG &&
+	    sfc_nand_dev.read_lines_cs1 == DATA_LINES_X4) {
+		sfc_nand_dev.prog_lines_cs1 = DATA_LINES_X4;
+		sfc_nand_dev.page_prog_cmd_cs1 = 0x32;
+	}
+
+	rkflash_print_error("cs1 read_lines: %x\n", sfc_nand_dev.read_lines_cs1);
+	rkflash_print_error("cs1 prog_lines: %x\n", sfc_nand_dev.prog_lines_cs1);
+	rkflash_print_error("cs1 capacity: %x\n", sfc_nand_dev.capacity_cs1);
+	rkflash_print_error("total capacity: %x\n",
+			    sfc_nand_dev.capacity + sfc_nand_dev.capacity_cs1);
+
+	return SFC_OK;
+}
+#endif
+
 u32 sfc_nand_init(void)
 {
 	u8 status, id_byte[8];
@@ -1162,7 +1325,7 @@ u32 sfc_nand_init(void)
 
 	sfc_nand_dev.manufacturer = id_byte[0];
 	sfc_nand_dev.mem_type = id_byte[1];
-	sfc_nand_dev.capacity = p_nand_info->density;
+	sfc_nand_dev.capacity = 1 << p_nand_info->density;
 	sfc_nand_dev.block_size = p_nand_info->page_per_blk * p_nand_info->sec_per_page;
 	sfc_nand_dev.page_size = p_nand_info->sec_per_page;
 
@@ -1201,6 +1364,14 @@ u32 sfc_nand_init(void)
 	rkflash_print_info("prog_lines = %x\n", sfc_nand_dev.prog_lines);
 	rkflash_print_info("page_read_cmd = %x\n", sfc_nand_dev.page_read_cmd);
 	rkflash_print_info("page_prog_cmd = %x\n", sfc_nand_dev.page_prog_cmd);
+
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	cur_cs = 1;
+	sfc_nand_init_cs1();
+	sfc_nand_dev.capacity_total = sfc_nand_dev.capacity +
+				      sfc_nand_dev.capacity_cs1;
+	cur_cs = 0;
+#endif
 
 	return SFC_OK;
 }
