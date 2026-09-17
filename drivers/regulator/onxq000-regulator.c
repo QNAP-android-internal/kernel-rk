@@ -284,6 +284,50 @@ static int onxq000_regulator_is_enabled_regmap(struct regulator_dev *rdev)
 	return val;
 }
 
+static int __maybe_unused onxq000_suspend(struct device *dev)
+{
+	struct onxq000 *onxq000 = dev_get_drvdata(dev);
+
+	return regmap_read(onxq000->regmap, ONXQ_REG_EN, &onxq000->suspend_reg);
+}
+
+static int __maybe_unused onxq000_resume(struct device *dev)
+{
+	struct onxq000 *onxq000 = dev_get_drvdata(dev);
+	int i, value;
+	int ret;
+
+	ret = onxq000_field_write(onxq000, ONXQ_EXTEN,
+				  onxq000->mode == ONXQ_MODE_GPIO);
+	if (ret)
+		return ret;
+
+	if (onxq000->mode == ONXQ_MODE_I2C) {
+		for (i = 0; i < ONXQ000_REGULATOR_COUNT; i++) {
+			value = !!(onxq000->suspend_reg & BIT(i));
+			ret = onxq000_field_write(onxq000, ONXQ_EN1 + i, value);
+			if (ret)
+				return ret;
+		}
+
+		return 0;
+	}
+
+	for (i = 0; i < ONXQ000_REGULATOR_COUNT; i++) {
+		if (onxq000->ena_gpiods[i])
+			gpiod_set_value(onxq000->ena_gpiods[i],
+					onxq000->ena_gpio_states[i]);
+	}
+
+	dev_dbg(dev, "ONXQ000 state restored after resume\n");
+
+	return 0;
+}
+
+static const struct dev_pm_ops onxq000_pm_ops = {
+	SET_SYSTEM_SLEEP_PM_OPS(onxq000_suspend, onxq000_resume)
+};
+
 static int onxq000_device_init(struct onxq000 *onxq000)
 {
 	int i = 0;
@@ -392,6 +436,7 @@ static struct i2c_driver onxq000_i2c_driver = {
 	.driver = {
 		.name = "onxq000-regulator",
 		.of_match_table = of_match_ptr(onxq000_of_match),
+		.pm = &onxq000_pm_ops,
 	},
 	.probe    = onxq000_i2c_probe,
 };
