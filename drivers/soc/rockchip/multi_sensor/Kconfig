@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menuconfig ROCKCHIP_MULTI_SENSOR_SYNC
+	bool "Rockchip Multi-sensor sync Support"
+	help
+	  This enables Multi-sensor sync feature.
+
+if ROCKCHIP_MULTI_SENSOR_SYNC
+
+config ROCKCHIP_MULTI_SENSOR_NET_SYNC
+	tristate "UDP sync trigger receiver/scheduler"
+	depends on INET && NETFILTER && PWM
+	select LIBCRC32C
+	help
+	  This module receives synchronization UDP control packets via netfilter,
+	  validates packet integrity with CRC32C, and drives an in-kernel real-time
+	  sampling loop with absolute CLOCK_TAI scheduling. All participating
+	  systems must use the same, correctly configured TAI offset.
+
+	  The packet state machine is:
+	    IDLE -> ARMED -> RUNNING -> STOPPING
+
+	  To compile this driver as a module, choose M here. The module will be
+	  called rk_net_sync. To compile this driver into kernel, choose Y here.
+
+endif # ROCKCHIP_MULTI_SENSOR_SYNC
