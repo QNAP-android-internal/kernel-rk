@@ -10,6 +10,7 @@
 #include <linux/regulator/driver.h>
 
 #define ONXQ000_REGULATOR_COUNT 4   /* Number of regulators in onxq000 */
+#define ONXQ_REG_EN	0x02
 
 enum onxq_mode {
 	ONXQ_MODE_I2C = 0,              /* output voltage is controlled by register */
@@ -84,6 +85,7 @@ struct onxq000 {
 
 	struct gpio_desc *ena_gpiods[ONXQ000_REGULATOR_COUNT];
 	int ena_gpio_states[ONXQ000_REGULATOR_COUNT];
+	unsigned int suspend_reg;
 };
 
 #endif /* __ONXQ000_REGULATOR_H__ */

@@ -422,7 +422,7 @@ static int rockchip_sfc_xfer_setup(struct rockchip_sfc *sfc,
 {
 	u32 ctrl = 0, cmd = 0, cmd_ext = 0, dummy_ext = 0;
 	u8 cs = mem->spi->chip_select;
-	u32 voltage;
+	u32 voltage, val;
 
 	/* set CMD */
 	if (op->cmd.nbytes == 2) {
@@ -432,7 +432,13 @@ static int rockchip_sfc_xfer_setup(struct rockchip_sfc *sfc,
 		cmd = op->cmd.opcode;
 	}
 
-	ctrl |= (find_first_bit((unsigned long *)&op->cmd.buswidth, 8) << SFC_CTRL_CMD_BITS_SHIFT);
+	/*
+	 * DATA_BITS is initially set to the same value as CMD_BITS to ensure CMD_BITS
+	 * takes effect; this does not prevent the value from being subsequently
+	 * overridden by a larger one based on `data->width` as the spi-mem protocol.
+	 */
+	val = find_first_bit((unsigned long *)&op->cmd.buswidth, 8);
+	ctrl |= (val << SFC_CTRL_CMD_BITS_SHIFT) | (val << SFC_CTRL_DATA_BITS_SHIFT);
 	ctrl |= (!op->cmd.dtr) << SFC_CTRL_CMD_STR_SHIFT;
 
 	/* set ADDR */

@@ -13,6 +13,7 @@
 
 static void __iomem *g_sfc_reg;
 static u32 sfc_version;
+static u16 s_cs_dll_cells[SFC_MAX_CHIP_SELECT_NUM];
 
 static void sfc_reset(void)
 {
@@ -51,11 +52,14 @@ u32 sfc_get_max_dll_cells(void)
 	case SFC_VER_4:
 		return SCLK_SMP_SEL_MAX_V4;
 	default:
+		if (sfc_get_version() > SFC_VER_8)
+			return SCLK_SMP_SEL_MAX_V4;
+
 		return 0;
 	}
 }
 
-void sfc_set_delay_lines(u16 cells)
+void sfc_set_delay_lines(u16 cells, u8 cs)
 {
 	u16 cell_max = (u16)sfc_get_max_dll_cells();
 	u32 val = 0;
@@ -65,6 +69,9 @@ void sfc_set_delay_lines(u16 cells)
 
 	if (cells)
 		val = SCLK_SMP_SEL_EN | cells;
+	if (cs >= SFC_MAX_CHIP_SELECT_NUM)
+		return;
+	s_cs_dll_cells[cs] = cells;
 
 	writel(val, g_sfc_reg + SFC_DLL_CTRL0);
 }
@@ -77,6 +84,9 @@ int sfc_init(void __iomem *reg_addr)
 	if (sfc_get_version() >= SFC_VER_4)
 		writel(1, g_sfc_reg + SFC_LEN_CTRL);
 	sfc_version = sfc_get_version();
+
+	writel(0xFFFFFFFF, g_sfc_reg + SFC_ICLR);
+	writel(0xFFFFFFFF, g_sfc_reg + SFC_IMR);
 
 	return SFC_OK;
 }
@@ -95,6 +105,8 @@ int sfc_request(struct rk_sfc_op *op, u32 addr, void *data, u32 size)
 	int timeout = 0;
 	u32 *p_data = (u32 *)data;
 	u32 temp = 0;
+
+	rksfc_set_cs_gpio(op->sfcmd.b.cs, true);
 
 	reg = readl(g_sfc_reg + SFC_FSR);
 
@@ -133,6 +145,10 @@ int sfc_request(struct rk_sfc_op *op, u32 addr, void *data, u32 size)
 	/* shift in the data at negedge sclk_out */
 	op->sfctrl.d32 |= 0x2;
 	cmd.b.datasize = size;
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	sfc_set_delay_lines(s_cs_dll_cells[op->sfcmd.b.cs], op->sfcmd.b.cs);
+	cmd.b.cs = 0; /* Only CS0 is natively supported; other CS lines are expanded using GPIOs. */
+#endif
 
 	if (sfc_version >= SFC_VER_4)
 		writel(size, g_sfc_reg + SFC_LEN_EXT);
@@ -280,5 +296,6 @@ exit_wait:
 	}
 
 	sfc_delay(1); /* CS# High Time (read/write) >100ns */
+	rksfc_set_cs_gpio(op->sfcmd.b.cs, false);
 	return ret;
 }

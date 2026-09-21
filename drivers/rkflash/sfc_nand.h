@@ -83,6 +83,16 @@ struct SFNAND_DEV {
 	u8 page_read_cmd;
 	u8 page_prog_cmd;
 	u8 *recheck_buffer;
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	u32 capacity_cs1;
+	u32 capacity_total;
+	u8 manufacturer_cs1;
+	u8 mem_type_cs1;
+	u8 read_lines_cs1;
+	u8 prog_lines_cs1;
+	u8 page_read_cmd_cs1;
+	u8 page_prog_cmd_cs1;
+#endif
 };
 
 struct nand_mega_area {
@@ -116,6 +126,9 @@ extern struct nand_phy_info	g_nand_phy_info;
 extern struct nand_ops		g_nand_ops;
 
 u32 sfc_nand_init(void);
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+u32 sfc_nand_init_cs1(void);
+#endif
 void sfc_nand_deinit(void);
 int sfc_nand_read_id(u8 *buf);
 u32 sfc_nand_erase_block(u8 cs, u32 addr);

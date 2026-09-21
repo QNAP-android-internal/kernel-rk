@@ -14142,7 +14142,8 @@ void vop3_setup_dynamic_metadata_for_emp(struct vop2_video_port *vp, uint32_t *d
 	}
 
 	metadata_kvaddr = (u32 *)vp->hdr_dynamic_metadata_gem_obj->kvaddr + offset;
-	metadata_mst = vp->hdr_dynamic_metadata_gem_obj->dma_addr;
+	metadata_mst = vp->hdr_dynamic_metadata_gem_obj->dma_addr +
+		       offset * sizeof(*metadata_kvaddr);
 
 	for (i = 0; i < len; i++)
 		*metadata_kvaddr++ = data[i];
@@ -14239,6 +14240,7 @@ static void vop3_setup_hdr_data(struct vop2_video_port *vp, uint8_t win_phys_id,
 		length = RK_HDRVIVID_TONE_SCA_AXI_TAB_LENGTH;
 		hdr_format = hdr_extend->hdr_type & RK_HDR_TYPE_MASK;
 		hdrvivid_dynamic_metadata = hdrvivid_data->hdrvivid_dynamic_metadata;
+		adapt_mode = (hdr_extend->hdr_type & RK_HDR_ADAPT_MODE_MASK) >> 16;
 
 		if (hdr_mode > SDR2HLG && hdr_mode != SDR2HDR10_USERSPACE &&
 		    hdr_mode != SDR2HLG_USERSPACE) {

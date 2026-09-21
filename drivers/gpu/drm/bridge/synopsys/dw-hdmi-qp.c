@@ -3843,6 +3843,7 @@ static void dw_hdmi_connector_atomic_commit(struct drm_connector *connector,
 	struct dw_hdmi_qp *hdmi =
 		container_of(connector, struct dw_hdmi_qp, connector);
 	void *data = hdmi->plat_data->phy_data;
+	bool emp_tx_enabled;
 	u32 val;
 
 	if (hdmi->update) {
@@ -3864,10 +3865,12 @@ static void dw_hdmi_connector_atomic_commit(struct drm_connector *connector,
 		if (hdmi->hdmi_changed_status & HDMI_VSIF_CHANGED)
 			hdmi_config_vendor_specific_infoframe(hdmi, connector);
 
-		if (hdmi->emp_enabled) {
-			if (hdmi_readl(hdmi, RK_PLUS_GRF_CON0) & HDMTX_EMP_MEM_LEN_BYPASS)
-				return;
+		emp_tx_enabled = !!(hdmi_readl(hdmi, PKTSCHED_PKT_EN) &
+				     PKTSCHED_EMP_EXTMEM_TX_EN);
+		if (emp_tx_enabled == hdmi->emp_enabled)
+			return;
 
+		if (hdmi->emp_enabled) {
 			hdmi_writel(hdmi, 0, PKT_EMP_CONTROL0);
 			hdmi_writel(hdmi, 0, PKT_EMP_CONTROL1);
 			if (hdmi->plat_data->dw_hdmi_qp_version >= DW_HDMI_QP_V2) {
@@ -3877,6 +3880,7 @@ static void dw_hdmi_connector_atomic_commit(struct drm_connector *connector,
 						    HDMTX_EMP_MEM_LEN_LEN);
 				hdmi_writel(hdmi, val, RK_PLUS_GRF_CON0);
 			}
+
 			if (hdmi->plat_data->set_emp_bypass)
 				hdmi->plat_data->set_emp_bypass(data, true);
 			hdmi_modb(hdmi, PKTSCHED_EMP_EXTMEM_TX_EN,
@@ -3887,9 +3891,20 @@ static void dw_hdmi_connector_atomic_commit(struct drm_connector *connector,
 						    HDMTX_EMP_MEM_LEN_LEN);
 				hdmi_writel(hdmi, val, RK_PLUS_GRF_CON0);
 			}
+			/*
+			 * PKTSCHED_EMP_EXTMEM_TX_EN must be cleared during vblank to
+			 * stop EMP transmission. Clearing it outside vblank only stops
+			 * the HDMI controller from fetching EMP data from external RAM,
+			 * while the current EMP transfer remains active. Since no more
+			 * data is fetched, the transfer cannot reach its programmed
+			 * length and finish. If PKTSCHED_EMP_EXTMEM_TX_EN is set to 1
+			 * again at this point, EMP transmission will stop instead.
+			 */
+			if (hdmi->plat_data->wait_vblank)
+				hdmi->plat_data->wait_vblank(hdmi->plat_data->phy_data);
+			hdmi_modb(hdmi, 0, PKTSCHED_EMP_EXTMEM_TX_EN, PKTSCHED_PKT_EN);
 			if (hdmi->plat_data->set_emp_bypass)
 				hdmi->plat_data->set_emp_bypass(data, false);
-			hdmi_modb(hdmi, 0, PKTSCHED_EMP_EXTMEM_TX_EN, PKTSCHED_PKT_EN);
 		}
 	}
 }

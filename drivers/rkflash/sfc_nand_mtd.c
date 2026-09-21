@@ -344,7 +344,7 @@ static struct mtd_partition def_nand_part[] = {};
 int sfc_nand_mtd_init(struct SFNAND_DEV *p_dev, struct mutex *lock)
 {
 	int ret, i, part_num = 0;
-	int capacity;
+	u64 capacity;
 	struct snand_mtd_dev *nand = kzalloc(sizeof(*nand), GFP_KERNEL);
 
 	if (!nand) {
@@ -353,7 +353,11 @@ int sfc_nand_mtd_init(struct SFNAND_DEV *p_dev, struct mutex *lock)
 	}
 
 	nand->snand = p_dev;
-	capacity = (1 << p_dev->capacity) << 9;
+#ifdef CONFIG_RK_SPI_FLASH_AUTO_MERGE
+	capacity = (u64)p_dev->capacity_total << 9;
+#else
+	capacity = (u64)p_dev->capacity << 9;
+#endif
 	nand->mtd.name = "spi-nand0";
 	nand->mtd.type = MTD_NANDFLASH;
 	nand->mtd.writesize = p_dev->page_size * SFC_NAND_SECTOR_SIZE;
