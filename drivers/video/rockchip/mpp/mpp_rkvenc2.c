@@ -1110,13 +1110,13 @@ static int rkvenc_extract_task_msg(struct mpp_session *session,
 	mpp_debug(DEBUG_TASK_INFO, "w_req_cnt=%d, r_req_cnt=%d\n",
 		  task->w_req_cnt, task->r_req_cnt);
 
-	mpp_debug_enter();
+	mpp_debug_leave();
 	return 0;
 
 fail:
 	rkvenc_free_class_msg(task);
 
-	mpp_debug_enter();
+	mpp_debug_leave();
 	return ret;
 }
 
