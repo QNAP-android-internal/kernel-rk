@@ -308,6 +308,26 @@ uvc_function_setup(struct usb_function *f, const struct usb_ctrlrequest *ctrl)
 		  le16_to_cpu(ctrl->wIndex), le16_to_cpu(ctrl->wLength));
 
 	if ((ctrl->bRequestType & USB_TYPE_MASK) != USB_TYPE_CLASS) {
+		if (ctrl->bRequest == USB_REQ_CLEAR_FEATURE &&
+		    ctrl->bRequestType == (USB_DIR_OUT | USB_TYPE_STANDARD |
+					   USB_RECIP_ENDPOINT)) {
+			struct f_uvc_opts *opts = fi_to_f_uvc_opts(f->fi);
+			u16 w_value = le16_to_cpu(ctrl->wValue);
+			u8 ep_addr = le16_to_cpu(ctrl->wIndex) & 0xff;
+
+			if (opts->streaming_bulk && w_value == USB_ENDPOINT_HALT &&
+			    uvc->video.ep && ep_addr == uvc->video.ep->address) {
+				if (uvc->state == UVC_STATE_STREAMING) {
+					memset(&v4l2_event, 0, sizeof(v4l2_event));
+					v4l2_event.type = UVC_EVENT_STREAMOFF;
+					v4l2_event_queue(&uvc->vdev, &v4l2_event);
+					uvcg_info(f, "Send UVC STREAM OFF event\n");
+				}
+
+				return 0;
+			}
+		}
+
 		uvcg_info(f, "invalid request type\n");
 		return -EINVAL;
 	}

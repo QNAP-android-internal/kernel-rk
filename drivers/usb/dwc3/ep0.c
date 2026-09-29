@@ -566,6 +566,32 @@ static int dwc3_ep0_handle_endpoint(struct dwc3 *dwc,
 		if (ret)
 			return -EINVAL;
 
+		/*
+		 * Halt is already cleared, so ignore errors: functions
+		 * return -EOPNOTSUPP/-EINVAL for requests they don't
+		 * handle, and stalling here would break valid host
+		 * clear-halt requests.
+		 */
+
+		if (!set && (dep->number > 1) && dwc->async_callbacks &&
+		    dwc->gadget_driver && dwc->gadget_driver->setup) {
+			struct usb_gadget_driver *driver = dwc->gadget_driver;
+
+			spin_unlock(&dwc->lock);
+			ret = driver->setup(dwc->gadget, ctrl);
+			spin_lock(&dwc->lock);
+
+			if (ret == USB_GADGET_DELAYED_STATUS) {
+				/*
+				 * Function driver owns the status phase;
+				 * stop dwc3_gadget_endpoint_command_complete()
+				 * from sending it again after CLEAR_STALL.
+				 */
+				dwc->clear_stall_protocol = 0;
+				return USB_GADGET_DELAYED_STATUS;
+			}
+		}
+
 		/* ClearFeature(Halt) may need delayed status */
 		if (!set && (dep->flags & DWC3_EP_END_TRANSFER_PENDING))
 			return USB_GADGET_DELAYED_STATUS;

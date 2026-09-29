@@ -198,7 +198,7 @@ static int jpgenc_extract_task_msg(struct jpgenc_task *task, struct mpp_task_msg
 			ret = mpp_check_req(req, 0, sizeof(task->reg), off_s, off_e);
 
 			if (ret)
-				continue;
+				return ret;
 
 			if (copy_from_user((u8 *)task->reg + req->offset, req->data, req->size)) {
 				mpp_err("copy_from_user reg failed\n");
@@ -218,7 +218,9 @@ static int jpgenc_extract_task_msg(struct jpgenc_task *task, struct mpp_task_msg
 			memcpy(&task->r_reqs[task->r_req_cnt++], req, sizeof(*req));
 		} break;
 		case MPP_CMD_SET_REG_ADDR_OFFSET: {
-			mpp_extract_reg_offset_info(&task->off_inf, req);
+			ret = mpp_extract_reg_offset_info(&task->off_inf, req);
+			if (ret)
+				return ret;
 		} break;
 		default:
 			break;

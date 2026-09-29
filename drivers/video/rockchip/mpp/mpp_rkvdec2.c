@@ -297,7 +297,13 @@ static int mpp_extract_rcb_info(struct rkvdec2_rcb_info *rcb_inf,
 				struct mpp_request *req)
 {
 	u32 max_size = ARRAY_SIZE(rcb_inf->elem);
-	u32 cnt = req->size / sizeof(rcb_inf->elem[0]);
+	u32 cnt, i;
+
+	if (req->size % sizeof(rcb_inf->elem[0])) {
+		mpp_err("error: req_size %x\n", req->size);
+		return -EINVAL;
+	}
+	cnt = req->size / sizeof(rcb_inf->elem[0]);
 
 	if (req->size > sizeof(rcb_inf->elem)) {
 		mpp_err("count %d,max_size %d\n", cnt, max_size);
@@ -306,6 +312,15 @@ static int mpp_extract_rcb_info(struct rkvdec2_rcb_info *rcb_inf,
 	if (copy_from_user(rcb_inf->elem, req->data, req->size)) {
 		mpp_err("copy_from_user failed\n");
 		return -EINVAL;
+	}
+
+	for (i = 0; i < cnt; i++) {
+		if (rcb_inf->elem[i].index >= RKVDEC_REG_NUM) {
+			mpp_err("invalid rcb reg_idx %u\n",
+				rcb_inf->elem[i].index);
+			rcb_inf->cnt = 0;
+			return -EINVAL;
+		}
 	}
 	rcb_inf->cnt = cnt;
 
@@ -334,7 +349,7 @@ static int rkvdec2_extract_task_msg(struct mpp_session *session,
 			off_e = hw_info->reg_end * sizeof(u32);
 			ret = mpp_check_req(req, 0, sizeof(task->reg), off_s, off_e);
 			if (ret)
-				continue;
+				return ret;
 			if (copy_from_user((u8 *)task->reg + req->offset,
 					   req->data, req->size)) {
 				mpp_err("copy_from_user reg failed\n");
@@ -361,13 +376,18 @@ static int rkvdec2_extract_task_msg(struct mpp_session *session,
 			memcpy(&task->r_reqs[task->r_req_cnt++], req, sizeof(*req));
 		} break;
 		case MPP_CMD_SET_REG_ADDR_OFFSET: {
-			mpp_extract_reg_offset_info(&task->off_inf, req);
+			ret = mpp_extract_reg_offset_info(&task->off_inf, req);
+			if (ret)
+				return ret;
 		} break;
 		case MPP_CMD_SET_RCB_INFO: {
 			struct rkvdec2_session_priv *priv = session->priv;
 
-			if (priv)
-				mpp_extract_rcb_info(&priv->rcb_inf, req);
+			if (priv) {
+				ret = mpp_extract_rcb_info(&priv->rcb_inf, req);
+				if (ret)
+					return ret;
+			}
 		} break;
 		default:
 			break;
@@ -400,7 +420,12 @@ int mpp_set_rcbbuf(struct mpp_dev *mpp, struct mpp_session *session,
 		for (i = 0; i < rcb_inf->cnt; i++) {
 			reg_idx = rcb_inf->elem[i].index;
 			rcb_size = rcb_inf->elem[i].size;
-			if ((rcb_offset + rcb_size) > dec->rcb_size) {
+			if (reg_idx >= RKVDEC_REG_NUM) {
+				mpp_err("invalid rcb reg_idx %u\n", reg_idx);
+				continue;
+			}
+			if (rcb_offset >= dec->rcb_size ||
+			    rcb_size > dec->rcb_size - rcb_offset) {
 				mpp_debug(DEBUG_SRAM_INFO,
 					  "rcb: reg %d use original buffer\n", reg_idx);
 				continue;
