@@ -138,6 +138,7 @@ static const struct sensor_register ov5640_mipi_init_regs[] = {
 
 	{0x3103, 0x11},
 	{0x3008, 0x82},
+	{DELAY_MS, 20},
 	{0x3008, 0x42},//stop stream
 	{0x3103, 0x03},
 	{0x3017, 0x00},
